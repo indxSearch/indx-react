@@ -29,6 +29,9 @@ export interface SearchFieldProps extends React.InputHTMLAttributes<HTMLInputEle
    *  in the field. Turn it off where the page draws its own Clear (intrface's SearchInput, whose
    *  Clear also resets the filters). */
   clearable?: boolean;
+  /** A filled field, the grey of a checkbox, with no line: for a search inside a panel (a long
+   *  facet's own search), where the plain field would read as the page's own search. */
+  filled?: boolean;
   children?: React.ReactNode;
 }
 
@@ -42,6 +45,7 @@ export function SearchField({
   inputSize = 'default',
   showFocusBorder = false,
   clearable = true,
+  filled = false,
   children,
   id: providedId,
   type = 'search',
@@ -101,7 +105,7 @@ export function SearchField({
   const sizeClass = inputSize === 'micro' ? styles.sizeMicro : styles.sizeDefault;
 
   return (
-    <div className={`${styles.wrapper} ${className}`}>
+    <div className={`${styles.wrapper} ${filled ? styles.filled : ''} ${className}`}>
       {label && (
         <label htmlFor={inputId} className={styles.label}>
           {label}

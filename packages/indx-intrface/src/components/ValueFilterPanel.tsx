@@ -44,7 +44,7 @@ export interface ValueFilterPanelProps {
    * scanned faster than searched.
    */
   searchable?: boolean | 'auto';
-  /** The search field's placeholder; default "Search {n} values". */
+  /** The search field's placeholder; default "Type to search". */
   searchPlaceholder?: string;
   displayCondition?: (context: {
     query: string;
@@ -441,7 +441,9 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   // The search field, and while it holds text what it found: the ticked values first, then the rest.
   const showSearch = control !== 'toggle' && (searchable === true || (searchable === 'auto' && allEntries.length > limit && allEntries.length >= AUTO_SEARCH_FROM));
   const typed = showSearch ? valueText.trim() : '';
-  const answer = typed && found?.text === typed ? found : null;
+  // The last answer stays until the next arrives: between keystrokes the list would otherwise
+  // jump back to the facet's own values and then to the new answer.
+  const answer = typed && found ? found : null;
   const searchEntries: [string, number | null][] | null = answer
     ? [
         ...selectedValues.map(v => [v, mergedValuesMap.get(v) ?? null] as [string, number | null]),
@@ -452,10 +454,10 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   const searchField = showSearch && (
     <div className={styles.search}>
       <SearchField
-        inputSize="micro"
+        filled
         value={valueText}
         onChange={e => setValueText(e.target.value)}
-        placeholder={searchPlaceholder ?? `Search ${nf.format(allEntries.length)} values`}
+        placeholder={searchPlaceholder ?? 'Type to search'}
         aria-label={`Search ${label ?? field}`}
       />
     </div>
@@ -472,7 +474,7 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
         {searchField}
         {searchEntries.length === 0 ? (
           <p className={styles.searchNote}>
-            {`Nothing in these results matches "${typed}".`}
+            {`Nothing in these results matches "${answer!.text}".`}
             {answer!.outside > 0 && ` ${answer!.outside >= 10 ? 'More' : nf.format(answer!.outside)} ${answer!.outside === 1 ? 'matches' : 'match'} outside them.`}
           </p>
         ) : (
