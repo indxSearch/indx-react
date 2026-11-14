@@ -14,7 +14,7 @@ export interface MatchSetup {
   threeEditsFrom?: number;
   /** Where the cursor is in the text: the word it is in is the one being typed. Null: the last word. */
   cursorAt?: number | null;
-  /** The word being typed also as the start of a longer word from this many letters (3), and within one edit from (6). */
+  /** The word being typed also as the start of a longer word from this many letters (2), and within one edit from (6). */
   typingPrefixFrom?: number;
   typingPrefixOneEditFrom?: number;
   /** Words written together or apart count as the word. Default true. */

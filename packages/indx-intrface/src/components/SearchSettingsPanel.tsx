@@ -14,7 +14,7 @@ const MATCH_DEFAULTS: Required<Omit<MatchSetup, 'cursorAt'>> = {
   oneEditFrom: 3,
   twoEditsFrom: 6,
   threeEditsFrom: 9,
-  typingPrefixFrom: 3,
+  typingPrefixFrom: 2,
   typingPrefixOneEditFrom: 6,
   joinedWords: true,
 };
