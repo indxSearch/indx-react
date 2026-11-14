@@ -5,7 +5,6 @@ import type { MatchSetup, CandidateSetup, RankingProxy, ToleranceCounts, PageFil
 import type { SearchErrorInfo } from './searchError';
 import { useIndxAuth } from './useIndxAuth';
 import { useSearchExecution } from './useSearchExecution';
-import { buildFilterProxy } from './buildFilterProxy';
 import type { ValueMatch, NumericRange } from './buildFilterProxy';
 
 export type { ValueMatch, NumericRange };
@@ -132,12 +131,14 @@ export interface SearchContextType {
   /** Searches the typed text as it is, this once: the way back from a rewrite ("Search for your exact words"). */
   searchAsTyped?: () => void;
   /** The values of a facetable field that match what was typed into its panel's own search field,
-   *  with Indx's matching (typos, word starts, any word of the value), the most records first
-   *  (`POST facets/{field}/search`, server 6.0). `within` true counts them in the current search's
-   *  records and leaves out values it holds none of; false counts every record. Optional so a
-   *  context built by hand stays valid; ValueFilterPanel then matches among the values it holds, as
-   *  it does when this answers null (a server before 6.0, without the route). */
-  searchFacetValues?: (field: string, text: string, rows: number, within?: boolean) => Promise<FacetValueHit[] | null>;
+   *  with Indx's matching (typos, word starts, any word of the value) (`POST facets/{field}/search`,
+   *  server 6.0). `among`: match only among these values, as a panel sends the values its facet holds
+   *  for the current search (at most 3,000); left out, among every value of the field. The counts
+   *  are over every record: a panel shows its own. `fallback` says no value held every word typed and
+   *  the values come closest first. Optional so a context built by hand stays valid; ValueFilterPanel
+   *  then matches among the values it holds, as it does when this answers null (a server before 6.0,
+   *  without the route). */
+  searchFacetValues?: (field: string, text: string, rows: number, among?: string[]) => Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
 }
 
 /** A value a facet search found, with how many records hold it. */
@@ -518,27 +519,18 @@ export const SearchProvider: React.FC<{
     });
   }, []);
 
-  // A facet's own search field (ValueFilterPanel). Counted as the panel counts: an OR field without
-  // its own selection, so its other values keep their counts, as the panel's own facet search does.
-  const searchFacetValues = useCallback(async (field: string, text: string, rows: number, within = true): Promise<FacetValueHit[] | null> => {
-    let search: Record<string, unknown> | undefined;
-    if (within) {
-      const own = state.valueMatch[field] === 'any';
-      const filter = await buildFilterProxy(
-        own ? { ...state.filters, [field]: [] } : state.filters, state.rangeFilters, url, team, dataset, authenticatedFetch,
-        state.valueMatch, state.bucketFilters, state.fieldTypes);
-      const s = state.searchSettings;
-      search = { text: textOf(state.query), mode: s.mode, match: s.match, candidates: s.candidates, ranking: s.ranking, ...(filter ? { filter } : {}) };
-    }
+  // A facet's own search field (ValueFilterPanel): the panel names the values it holds, and keeps its
+  // own counts, so the server only matches (14 Nov 2026).
+  const searchFacetValues = useCallback(async (field: string, text: string, rows: number, among?: string[]) => {
     const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/facets/${encodeURIComponent(field)}/search`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, rows, ...(search ? { search } : {}) }),
+      body: JSON.stringify({ text, rows, ...(among ? { values: among } : {}) }),
     });
     if (!response.ok) return null;
-    const body = await response.json() as { values?: FacetValueHit[] };
-    return body.values ?? [];
-  }, [state.filters, state.rangeFilters, state.bucketFilters, state.valueMatch, state.fieldTypes, state.searchSettings, state.query, textOf, url, team, dataset, authenticatedFetch]);
+    const body = await response.json() as { values?: FacetValueHit[]; fallback?: boolean };
+    return { values: body.values ?? [], fallback: body.fallback === true };
+  }, [url, team, dataset, authenticatedFetch]);
 
   // Function to set the sort field and direction
   const setSort = useCallback((field: string | null, ascending: boolean) => {

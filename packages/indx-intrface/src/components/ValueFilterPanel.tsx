@@ -103,32 +103,44 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
     setVisibleCount(limit);
   }, [facets?.[field], limit]);
 
-  // The panel's own search field: the server's facet search (Indx's matching, counted in the current
-  // search), or, where the context has none, the values the panel holds that contain the text. Asked
-  // again when the facets change, so the counts follow a new search or a ticked value.
+  // The panel's own search field: the server matches with Indx's matching among the values this
+  // panel holds for the current search, and the panel shows its own counts; where the context has no
+  // facet search (a mock) or the server no route, the values held that contain the text. No debounce:
+  // every keystroke asks, and an answer overtaken by a newer one is dropped.
   const [valueText, setValueText] = useState('');
   const [found, setFound] = useState<{ text: string; values: [string, number][]; outside: number } | null>(null);
+  const asked = useRef(0);
   useEffect(() => {
     const text = valueText.trim();
     if (!text) { setFound(null); return; }
-    let live = true;
-    const timer = setTimeout(async () => {
+    const id = ++asked.current;
+    const held = new Map<string, number>();
+    for (const f of (Array.isArray(facets?.[field]) ? facets[field] : []) as any[])
+      if (typeof f.key === 'string' && (f.value ?? 0) > 0) held.set(f.key, f.value);
+    const among = held.size > 0 && held.size <= 3000 ? Array.from(held.keys()) : undefined;
+    (async () => {
+      const served = searchFacetValues ? await searchFacetValues(field, text, among ? Math.max(limit, 10) : 100, among) : null;
+      if (id !== asked.current) return;
       let values: [string, number][];
       let outside = 0;
-      const served = searchFacetValues ? await searchFacetValues(field, text, Math.max(limit, 10)) : null;
       if (served) {
-        values = served.map(v => [v.value, v.count]);
-        // Nothing here: whether the name is in records outside this search, so the panel can say so.
-        if (values.length === 0) outside = (await searchFacetValues!(field, text, 10, false))?.length ?? 0;
+        const here = served.values.filter(v => held.has(v.value));
+        values = here.map(v => [v.value, held.get(v.value)!] as [string, number]);
+        // Most records first, unless no value held every word: then closest first, as served.
+        if (!served.fallback) values.sort((a, b) => b[1] - a[1]);
+        outside = served.values.length - here.length;
+        // Nothing here: shown at once, then whether records outside this search hold it.
+        if (values.length === 0 && among) {
+          setFound({ text, values, outside: 0 });
+          outside = (await searchFacetValues!(field, text, 10))?.values.length ?? 0;
+          if (id !== asked.current) return;
+        }
       } else {
         const needle = text.toLowerCase();
-        const held: any[] = Array.isArray(facets?.[field]) ? facets[field] : [];
-        values = held.filter(f => typeof f.key === 'string' && f.key.toLowerCase().includes(needle) && (f.value ?? 0) > 0)
-          .map(f => [f.key, f.value]);
+        values = Array.from(held.entries()).filter(([k]) => k.toLowerCase().includes(needle));
       }
-      if (live) setFound({ text, values, outside });
-    }, 150);
-    return () => { live = false; clearTimeout(timer); };
+      setFound({ text, values: values.slice(0, Math.max(limit, 10)), outside });
+    })();
   }, [valueText, field, limit, searchFacetValues, facets?.[field]]);
 
   // Don't show if query is empty and allowEmptySearch is false
@@ -458,6 +470,8 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
         inputSize="micro"
         value={valueText}
         onChange={e => setValueText(e.target.value)}
+        // An empty search builds the field's index on the server, so the first letter does not wait.
+        onFocus={() => { void searchFacetValues?.(field, '', 1); }}
         placeholder={searchPlaceholder ?? 'Type to search'}
         aria-label={`Search ${label ?? field}`}
       />
