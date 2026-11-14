@@ -5,6 +5,7 @@ import type { MatchSetup, CandidateSetup, RankingProxy, ToleranceCounts, PageFil
 import type { SearchErrorInfo } from './searchError';
 import { useIndxAuth } from './useIndxAuth';
 import { useSearchExecution } from './useSearchExecution';
+import { buildFilterProxy } from './buildFilterProxy';
 import type { ValueMatch, NumericRange } from './buildFilterProxy';
 
 export type { ValueMatch, NumericRange };
@@ -130,6 +131,19 @@ export interface SearchContextType {
   showPicks?: (picks: AskPicks | null) => void;
   /** Searches the typed text as it is, this once: the way back from a rewrite ("Search for your exact words"). */
   searchAsTyped?: () => void;
+  /** The values of a facetable field that match what was typed into its panel's own search field,
+   *  with Indx's matching (typos, word starts, any word of the value), the most records first
+   *  (`POST facets/{field}/search`, server 6.0). `within` true counts them in the current search's
+   *  records and leaves out values it holds none of; false counts every record. Optional so a
+   *  context built by hand stays valid; ValueFilterPanel then matches among the values it holds, as
+   *  it does when this answers null (a server before 6.0, without the route). */
+  searchFacetValues?: (field: string, text: string, rows: number, within?: boolean) => Promise<FacetValueHit[] | null>;
+}
+
+/** A value a facet search found, with how many records hold it. */
+export interface FacetValueHit {
+  value: string;
+  count: number;
 }
 
 /** The field's placeholder unless the page sets one. SearchInput says "Search or ask" instead
@@ -504,6 +518,28 @@ export const SearchProvider: React.FC<{
     });
   }, []);
 
+  // A facet's own search field (ValueFilterPanel). Counted as the panel counts: an OR field without
+  // its own selection, so its other values keep their counts, as the panel's own facet search does.
+  const searchFacetValues = useCallback(async (field: string, text: string, rows: number, within = true): Promise<FacetValueHit[] | null> => {
+    let search: Record<string, unknown> | undefined;
+    if (within) {
+      const own = state.valueMatch[field] === 'any';
+      const filter = await buildFilterProxy(
+        own ? { ...state.filters, [field]: [] } : state.filters, state.rangeFilters, url, team, dataset, authenticatedFetch,
+        state.valueMatch, state.bucketFilters, state.fieldTypes);
+      const s = state.searchSettings;
+      search = { text: textOf(state.query), mode: s.mode, match: s.match, candidates: s.candidates, ranking: s.ranking, ...(filter ? { filter } : {}) };
+    }
+    const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/facets/${encodeURIComponent(field)}/search`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, rows, ...(search ? { search } : {}) }),
+    });
+    if (!response.ok) return null;
+    const body = await response.json() as { values?: FacetValueHit[] };
+    return body.values ?? [];
+  }, [state.filters, state.rangeFilters, state.bucketFilters, state.valueMatch, state.fieldTypes, state.searchSettings, state.query, textOf, url, team, dataset, authenticatedFetch]);
+
   // Function to set the sort field and direction
   const setSort = useCallback((field: string | null, ascending: boolean) => {
     setState(prev => ({
@@ -550,6 +586,7 @@ export const SearchProvider: React.FC<{
         picks: picked && picked.query === state.query ? picked.picks : null,
         showPicks: (p: AskPicks | null) => setPicked(p ? { picks: p, query: state.query } : null),
         searchAsTyped: () => setAsTyped(state.query),
+        searchFacetValues,
       }}
     >
       {children}

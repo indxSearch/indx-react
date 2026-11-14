@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './ValueFilterPanel.module.css';
 import { useSearchContext } from '../context/SearchContext';
-import { Checkbox, Button, ToggleSwitch, RadioButton, FilterPanelBase } from '@indxsearch/systm';
+import { Checkbox, Button, ToggleSwitch, RadioButton, FilterPanelBase, SearchField } from '@indxsearch/systm';
 import { FilterPanelSkeleton } from './FilterPanelSkeleton';
 import { FilterPanelNotice } from './FilterPanelNotice';
 
@@ -35,12 +35,26 @@ export interface ValueFilterPanelProps {
    */
   match?: 'all' | 'any';
   displayIfEmptyQuery?: boolean;
+  /**
+   * A search field at the top of the panel, for a field with more values than it lists (actors,
+   * authors, brands). What is typed is matched on the server with Indx's own matching, typos and
+   * the start of a word included, and the values that match are listed with their counts in the
+   * current search, the most first; what is ticked stays at the top. `'auto'` (default) shows it
+   * when the field has more values than `limit` and at least 50: a list of nineteen genres is
+   * scanned faster than searched.
+   */
+  searchable?: boolean | 'auto';
+  /** The search field's placeholder; default "Search {n} values". */
+  searchPlaceholder?: string;
   displayCondition?: (context: {
     query: string;
     filters: Record<string, string[]>;
     facets: any;
   }) => boolean;
 }
+
+/** The values from which `searchable: 'auto'` gives a panel its search field. */
+const AUTO_SEARCH_FROM = 50;
 
 export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   field,
@@ -59,6 +73,8 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   showNull = false,
   match = 'all',
   displayIfEmptyQuery = true,
+  searchable = 'auto',
+  searchPlaceholder,
   displayCondition = (_: { query: string; filters: any; facets: any }) => true
 }) => {
   const {
@@ -67,7 +83,8 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
     setValueMatch,
     authError,
     isFetchingInitial,
-    allowEmptySearch
+    allowEmptySearch,
+    searchFacetValues
   } = useSearchContext();
 
   const control = controlProp ?? displayType ?? 'checkbox';
@@ -85,6 +102,34 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   useEffect(() => {
     setVisibleCount(limit);
   }, [facets?.[field], limit]);
+
+  // The panel's own search field: the server's facet search (Indx's matching, counted in the current
+  // search), or, where the context has none, the values the panel holds that contain the text. Asked
+  // again when the facets change, so the counts follow a new search or a ticked value.
+  const [valueText, setValueText] = useState('');
+  const [found, setFound] = useState<{ text: string; values: [string, number][]; outside: number } | null>(null);
+  useEffect(() => {
+    const text = valueText.trim();
+    if (!text) { setFound(null); return; }
+    let live = true;
+    const timer = setTimeout(async () => {
+      let values: [string, number][];
+      let outside = 0;
+      const served = searchFacetValues ? await searchFacetValues(field, text, Math.max(limit, 10)) : null;
+      if (served) {
+        values = served.map(v => [v.value, v.count]);
+        // Nothing here: whether the name is in records outside this search, so the panel can say so.
+        if (values.length === 0) outside = (await searchFacetValues!(field, text, 10, false))?.length ?? 0;
+      } else {
+        const needle = text.toLowerCase();
+        const held: any[] = Array.isArray(facets?.[field]) ? facets[field] : [];
+        values = held.filter(f => typeof f.key === 'string' && f.key.toLowerCase().includes(needle) && (f.value ?? 0) > 0)
+          .map(f => [f.key, f.value]);
+      }
+      if (live) setFound({ text, values, outside });
+    }, 150);
+    return () => { live = false; clearTimeout(timer); };
+  }, [valueText, field, limit, searchFacetValues, facets?.[field]]);
 
   // Don't show if query is empty and allowEmptySearch is false
   if (!allowEmptySearch && !query) {
@@ -393,6 +438,52 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   // Determine whether to actually collapse based on `collapsible` + `startCollapsed`
   const actualCollapsed = collapsible ? startCollapsed : false;
 
+  // The search field, and while it holds text what it found: the ticked values first, then the rest.
+  const showSearch = control !== 'toggle' && (searchable === true || (searchable === 'auto' && allEntries.length > limit && allEntries.length >= AUTO_SEARCH_FROM));
+  const typed = showSearch ? valueText.trim() : '';
+  const answer = typed && found?.text === typed ? found : null;
+  const searchEntries: [string, number | null][] | null = answer
+    ? [
+        ...selectedValues.map(v => [v, mergedValuesMap.get(v) ?? null] as [string, number | null]),
+        ...answer.values.filter(([v]) => !selectedValues.includes(v)),
+      ]
+    : null;
+  const nf = new Intl.NumberFormat('en');
+  const searchField = showSearch && (
+    <div className={styles.search}>
+      <SearchField
+        inputSize="micro"
+        value={valueText}
+        onChange={e => setValueText(e.target.value)}
+        placeholder={searchPlaceholder ?? `Search ${nf.format(allEntries.length)} values`}
+        aria-label={`Search ${label ?? field}`}
+      />
+    </div>
+  );
+
+  if (searchEntries) {
+    return (
+      <FilterPanelBase
+        title={label}
+        collapsible={collapsible}
+        collapsed={actualCollapsed}
+        className={showActivePanel && selectedValues.length > 0 ? styles.active : undefined}
+      >
+        {searchField}
+        {searchEntries.length === 0 ? (
+          <p className={styles.searchNote}>
+            {`Nothing in these results matches "${typed}".`}
+            {answer!.outside > 0 && ` ${answer!.outside >= 10 ? 'More' : nf.format(answer!.outside)} ${answer!.outside === 1 ? 'matches' : 'match'} outside them.`}
+          </p>
+        ) : (
+          <ul className={layout === 'grid' ? styles.grid : styles.list} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {searchEntries.map(([key, count]) => <li key={key}>{renderControl(key, count)}</li>)}
+          </ul>
+        )}
+      </FilterPanelBase>
+    );
+  }
+
   return (
     <FilterPanelBase
       title={label}
@@ -400,6 +491,7 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
       collapsed={actualCollapsed}
       className={showActivePanel && selectedValues.length > 0 ? styles.active : undefined}
     >
+      {searchField}
       <ul
         className={layout === 'grid' ? styles.grid : styles.list}
         style={{ listStyle: 'none', padding: 0, margin: 0 }}
