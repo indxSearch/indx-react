@@ -45,6 +45,7 @@ import SearchInputPage from './search-input/page';
 import SearchResultsStatesPage from './search-results-states/page';
 import FilterPanelStatesPage from './filter-panel-states/page';
 import ValueFilterPanelPage from './value-filter-panel/page';
+import BrowsingJourneysMockup from './browsing-journeys/page';
 import RangeFilterPanelPage from './range-filter-panel/page';
 import BucketFilterPanelPage from './bucket-filter-panel/page';
 import SortByPanelPage from './sort-by-panel/page';
@@ -153,6 +154,7 @@ export default function App() {
         <Route path="/search-results-states" element={<SearchResultsStatesPage />} />
         <Route path="/filter-panel-states" element={<FilterPanelStatesPage />} />
         <Route path="/value-filter-panel" element={<ValueFilterPanelPage />} />
+        <Route path="/browsing-journeys" element={<BrowsingJourneysMockup />} />
         <Route path="/range-filter-panel" element={<RangeFilterPanelPage />} />
         <Route path="/bucket-filter-panel" element={<BucketFilterPanelPage />} />
         <Route path="/sort-by-panel" element={<SortByPanelPage />} />

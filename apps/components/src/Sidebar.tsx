@@ -130,6 +130,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Console with Sidebar', path: '/console-sidebar' },
       { label: 'Get started', path: '/get-started' },
       { label: 'Analytics dashboard', path: '/analytics-dashboard' },
+      { label: 'Browsing journeys', path: '/browsing-journeys' },
       { label: 'Dataset card', path: '/dataset-card' },
       { label: 'Question suggestions', path: '/question-suggestions' },
       { label: 'Support', path: '/support' },
