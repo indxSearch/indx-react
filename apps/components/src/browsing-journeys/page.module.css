@@ -35,3 +35,18 @@
 .typedRow { display: flex; justify-content: space-between; gap: 8px; font: var(--text-xs); color: var(--lv7); }
 .typedChip { display: inline-flex; align-items: baseline; gap: 4px; margin-right: 10px; font: var(--text-xs); color: var(--lv5); }
 .typedChip code, .typedRow code, td code { font-family: var(--font-mono); color: var(--lv7); }
+
+/* D: a menu of starts, one journey as a tree, a panel */
+.journeyLayout { display: grid; grid-template-columns: 260px minmax(0, 1fr) 280px; gap: 16px; }
+@media (max-width: 1100px) { .journeyLayout { grid-template-columns: 220px minmax(0, 1fr); } .journeyLayout > aside { grid-column: 1 / -1; } }
+@media (max-width: 700px) { .journeyLayout { grid-template-columns: minmax(0, 1fr); } }
+.menu { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.menuList { display: flex; flex-direction: column; gap: 1px; max-height: 470px; overflow-y: auto; }
+.menuItem {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px;
+  background: none; border: none; border-radius: var(--radius); cursor: pointer; text-align: left;
+  font: var(--text-xs); color: var(--lv7);
+}
+.menuItem:hover { background: var(--lv2); }
+.menuText { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menuFigure { font-variant-numeric: tabular-nums; color: var(--lv5); white-space: nowrap; }

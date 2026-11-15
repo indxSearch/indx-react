@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Icicle, Stat, StatGroup, Table, TableHeader, TableRow, Tabs, TreeCanvas, type IcicleNode, type TreeNode } from '@indxsearch/systm';
+import { Icicle, SearchField, SegmentedControl, Stat, StatGroup, Table, TableHeader, TableRow, Tabs, TreeCanvas, type IcicleNode, type TreeNode } from '@indxsearch/systm';
 import { Click_select, Filter, Search, Search_as_you_type, Shopping_cart } from '@indxsearch/pixl';
 import { facetSearches, journeys, type JourneyNode, type Step } from './data';
 import styles from './page.module.css';
@@ -10,9 +10,10 @@ import styles from './page.module.css';
 // conversion, or nothing. The facet search (facets/{field}/search) adds a step the search alone
 // never saw: what visitors typed to find a value. Generated data: 2,400 visits to a film site.
 
-type Variant = 'columns' | 'tree' | 'icicle';
+type Variant = 'journey' | 'columns' | 'tree' | 'icicle';
 
 const ABOUT: Record<Variant, string> = {
+  journey: "A and B together: the ways visits start, in a menu to search and sort, and one of them opened as a tree. One start at a time keeps the tree to what followed it, and a step with many next steps shows the most taken and a step to the rest, so thousands of searches never flood the canvas. Sort by No click to find the starts that lead nowhere.",
   columns: "As analytics tools draw a path exploration: the steps of a visit as columns, the first step's choices on the left, each choice opening the next column. A funnel above says how many visits got how far.",
   tree: "The browsing paths Statistics has now, drawn on the same canvas, with every kind of step in it: searches, filters, facet searches with the value picked, and where each path ended. A step opens a panel with how often it led to a click or a conversion, and for a facet search what visitors typed to get there.",
   icicle: "Built on what only Indx's facet search knows: the journeys as an icicle, each block as wide as its visits and toned by how many went on, and beside it what visitors typed into facets, which value they picked, typos and word starts included, and what they typed that the catalogue does not hold.",
@@ -43,7 +44,7 @@ export default function BrowsingJourneysMockup() {
   // ?variant=columns|tree|icicle opens one, so each can be linked to.
   const [variant, setVariant] = useState<Variant>(() => {
     const asked = new URLSearchParams(window.location.search).get('variant');
-    return asked === 'columns' || asked === 'icicle' ? asked : 'tree';
+    return asked === 'columns' || asked === 'icicle' || asked === 'tree' ? asked : 'journey';
   });
   const choose = (v: string) => {
     setVariant(v as Variant);
@@ -63,11 +64,13 @@ export default function BrowsingJourneysMockup() {
         </p>
       </div>
       <Tabs value={variant} onValueChange={choose} items={[
+        { label: 'D · One journey at a time', value: 'journey' },
         { label: 'A · Path exploration', value: 'columns' },
         { label: 'B · Our tree', value: 'tree' },
         { label: 'C · What only Indx knows', value: 'icicle' },
       ]} />
       <p className={styles.note}>{ABOUT[variant]}</p>
+      {variant === 'journey' && <JourneyVariant root={root} visits={visits} />}
       {variant === 'columns' && <ColumnsVariant root={root} visits={visits} />}
       {variant === 'tree' && <TreeVariant root={root} visits={visits} />}
       {variant === 'icicle' && <IcicleVariant root={root} visits={visits} />}
@@ -147,39 +150,96 @@ function find(n: JourneyNode, id: string): JourneyNode | undefined {
   return undefined;
 }
 
-function TreeVariant({ root, visits }: Props) {
-  const roots = useMemo(() => root.children.map(toTree), [root]);
-  const [selected, setSelected] = useState(root.children[0].id);
-  const node = find(root, selected) ?? root;
+/** A step's numbers, what was typed to reach a facet value, and where visits went next. */
+function StepPanel({ node, visits }: { node: JourneyNode; visits: Step[][] }) {
   const typed = node.step.kind === 'facet'
     ? visits.flatMap(v => v.filter(s => s.kind === 'facet' && s.label === node.step.label).map(s => s.typed![s.typed!.length - 1]))
     : [];
   const typedCounts = [...typed.reduce((m, t) => m.set(t, (m.get(t) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
   return (
+    <aside className={styles.panel}>
+      <span className={styles.panelTitle}>{sentence(node.step)}</span>
+      <StatGroup columns={3}>
+        <Stat label="Visits" value={nf.format(node.visits)} />
+        <Stat label="Clicked" value={pct(node.clicked, node.visits)} hint={`${nf.format(node.clicked)} went on to click a result`} />
+        <Stat label="Converted" value={pct(node.converted, node.visits)} hint={`${nf.format(node.converted)} added to a watchlist`} />
+      </StatGroup>
+      {typedCounts.length > 0 && (
+        <div className={styles.typed}>
+          <span className={styles.faint}>What visitors typed to find {node.step.label}</span>
+          {typedCounts.map(([t, n]) => <span key={t} className={styles.typedRow}><code>{t}</code><span className={styles.faint}>{nf.format(n)}</span></span>)}
+        </div>
+      )}
+      {node.children.length > 0 && (
+        <div className={styles.typed}>
+          <span className={styles.faint}>Next</span>
+          {node.children.slice(0, 6).map(c => (
+            <span key={c.id} className={styles.typedRow}>{sentence(c.step)}<span className={styles.faint}>{pct(c.visits, node.visits)}</span></span>
+          ))}
+        </div>
+      )}
+    </aside>
+  );
+}
+
+function TreeVariant({ root, visits }: Props) {
+  const roots = useMemo(() => root.children.map(toTree), [root]);
+  const [selected, setSelected] = useState(root.children[0].id);
+  const node = find(root, selected) ?? root;
+  return (
     <div className={styles.treeLayout} data-tree-fullscreen>
       <TreeCanvas roots={roots} selected={selected} onSelect={setSelected} openDepth={2} zoom={1} aria-label="Browsing journeys" className={styles.canvas} />
-      <aside className={styles.panel}>
-        <span className={styles.panelTitle}>{sentence(node.step)}</span>
-        <StatGroup columns={3}>
-          <Stat label="Visits" value={nf.format(node.visits)} />
-          <Stat label="Clicked" value={pct(node.clicked, node.visits)} hint={`${nf.format(node.clicked)} went on to click a result`} />
-          <Stat label="Converted" value={pct(node.converted, node.visits)} hint={`${nf.format(node.converted)} added to a watchlist`} />
-        </StatGroup>
-        {typedCounts.length > 0 && (
-          <div className={styles.typed}>
-            <span className={styles.faint}>What visitors typed to find {node.step.label}</span>
-            {typedCounts.map(([t, n]) => <span key={t} className={styles.typedRow}><code>{t}</code><span className={styles.faint}>{nf.format(n)}</span></span>)}
-          </div>
-        )}
-        {node.children.length > 0 && (
-          <div className={styles.typed}>
-            <span className={styles.faint}>Next</span>
-            {node.children.slice(0, 6).map(c => (
-              <span key={c.id} className={styles.typedRow}>{sentence(c.step)}<span className={styles.faint}>{pct(c.visits, node.visits)}</span></span>
-            ))}
-          </div>
-        )}
-      </aside>
+      <StepPanel node={node} visits={visits} />
+    </div>
+  );
+}
+
+// ── D: one journey at a time ───────────────────────────────────────────────────────────────────
+
+type Order = 'visits' | 'converted' | 'noclick';
+
+function JourneyVariant({ root, visits }: Props) {
+  const [text, setText] = useState('');
+  const [order, setOrder] = useState<Order>('visits');
+  const starts = useMemo(() => {
+    const needle = text.trim().toLowerCase();
+    const shown = root.children.filter(c => !needle || sentence(c.step).toLowerCase().includes(needle));
+    const key = (c: JourneyNode) => order === 'visits' ? c.visits
+      : order === 'converted' ? c.converted / c.visits
+      : (c.visits - c.clicked) / c.visits;
+    // Rates only for starts with enough visits to mean something.
+    return shown.filter(c => order === 'visits' || c.visits >= 20).sort((a, b) => key(b) - key(a));
+  }, [root, text, order]);
+  const [start, setStart] = useState(root.children[0].id);
+  const [selected, setSelected] = useState(root.children[0].id);
+  const startNode = find(root, start) ?? root.children[0];
+  const tree = useMemo(() => [toTree(startNode)], [startNode]);
+  const node = find(startNode, selected) ?? startNode;
+  const open = (id: string) => { setStart(id); setSelected(id); };
+  const figure = (c: JourneyNode) => order === 'visits' ? nf.format(c.visits)
+    : order === 'converted' ? pct(c.converted, c.visits) : pct(c.visits - c.clicked, c.visits);
+  return (
+    <div className={styles.journeyLayout} data-tree-fullscreen>
+      <nav className={styles.menu} aria-label="How visits start">
+        <SearchField filled inputSize="micro" placeholder="Type to search" value={text} onChange={e => setText(e.target.value)} />
+        <SegmentedControl<Order> size="micro" value={order} onChange={setOrder} items={[
+          { value: 'visits', label: 'Visits' },
+          { value: 'converted', label: 'Converts' },
+          { value: 'noclick', label: 'No click' },
+        ]} />
+        <span className={styles.faint}>{nf.format(starts.length)} of {nf.format(root.children.length)} starts</span>
+        <div className={styles.menuList}>
+          {starts.slice(0, 60).map(c => (
+            <button key={c.id} type="button" className={`${styles.menuItem} ${start === c.id ? styles.chosen : ''}`} onClick={() => open(c.id)}>
+              <span className={styles.menuText}>{sentence(c.step)}</span>
+              <span className={styles.menuFigure}>{figure(c)}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+      <TreeCanvas key={start} roots={tree} selected={selected} onSelect={setSelected} openDepth={3} maxChildren={5} zoom={1}
+                  aria-label={`What followed ${sentence(startNode.step)}`} className={styles.canvas} />
+      <StepPanel node={node} visits={visits} />
     </div>
   );
 }

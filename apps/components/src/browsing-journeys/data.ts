@@ -50,13 +50,21 @@ const ACTOR_TYPING: Record<string, string[][]> = {
 // Typed into a facet and found nothing: names the catalogue does not hold.
 const NOT_FOUND = ['sydney sweeney', 'zendaya coleman', 'pedro pascal jr'];
 
-const SEARCHES: [string, number][] = [['war', 26], ['christmas', 14], ['titanic', 12], ['space', 10], ['tom hanks', 8], ['horror 80s', 6]];
+// The head of what is searched, then a long tail of searches made once or twice, as on a real site.
+const TAIL = ['batman', 'inception', 'alien', 'jaws', 'godfather', 'matrix', 'pixar', 'ghibli', 'zombie', 'heist',
+  'western', 'noir', 'musical', 'shark', 'dinosaur', 'pirates', 'vampire', 'robot', 'boxing', 'submarine',
+  'kaurismaki', 'bergman', 'kurosawa', 'hitchcock', 'nolan', 'tarantino', 'scorsese', 'wes anderson', 'christopher nolan',
+  'feel good', 'sad movies', 'oscar winners', 'best of 2023', 'short films', 'french comedy', 'korean thriller',
+  'mamma mia', 'love actually', 'die hard', 'gladiator', 'top gun', 'rocky', 'casablanca', 'vertigo', 'psycho'];
+const SEARCHES: [string, number][] = [['war', 26], ['christmas', 14], ['titanic', 12], ['space', 10], ['tom hanks', 8], ['horror 80s', 6],
+  ...TAIL.map((t, i) => [t, 2.2 / (1 + i * 0.15)] as [string, number])];
 const FILMS: Record<string, string[]> = {
   war: ['Saving Private Ryan', '1917', 'Dunkirk'], christmas: ['Home Alone', 'Elf', 'The Polar Express'],
   titanic: ['Titanic', 'Raise the Titanic'], space: ['Interstellar', 'Gravity', 'The Martian'],
   'tom hanks': ['Forrest Gump', 'Cast Away', 'Big'], 'horror 80s': ['The Thing', 'Poltergeist'],
   '': ['Oppenheimer', 'Barbie', 'Dune: Part Two'],
 };
+const filmsFor = (text: string) => FILMS[text] ?? ['Oppenheimer', 'Inception', 'The Dark Knight'];
 const ACTOR_FILMS: Record<string, string[]> = {
   'Tom Hanks': ['Saving Private Ryan', 'Forrest Gump', 'The Polar Express'], 'Leonardo DiCaprio': ['Titanic', 'Inception'],
   'Kate Winslet': ['Titanic', 'Eternal Sunshine'], 'Meryl Streep': ['Mamma Mia!', 'The Devil Wears Prada'], 'Liv Ullmann': ['Persona'],
@@ -67,7 +75,7 @@ function visit(r: () => number): Step[] {
   const steps: Step[] = [];
   const text = r() < 0.18 ? '' : pick(r, SEARCHES);
   steps.push(text ? { kind: 'search', label: `"${text}"` } : { kind: 'browse', label: 'Browsed, no search' });
-  let films = FILMS[text];
+  let films = filmsFor(text);
   if (r() < 0.45) steps.push({ kind: 'tick', label: pick(r, [['genres = Drama', 4], ['genres = Horror', 2], ['decade = 1990', 2], ['language = English', 3]]) });
   if (r() < 0.38) {
     if (r() < 0.12) {
