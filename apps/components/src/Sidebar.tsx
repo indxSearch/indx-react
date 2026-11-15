@@ -131,6 +131,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Get started', path: '/get-started' },
       { label: 'Analytics dashboard', path: '/analytics-dashboard' },
       { label: 'Browsing journeys', path: '/browsing-journeys' },
+      { label: 'Statistics: Browsing', path: '/statistics-browsing' },
       { label: 'Dataset card', path: '/dataset-card' },
       { label: 'Question suggestions', path: '/question-suggestions' },
       { label: 'Support', path: '/support' },

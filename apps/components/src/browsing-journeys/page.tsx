@@ -133,7 +133,7 @@ function ColumnsVariant({ root, visits }: Props) {
 
 // ── B: our tree ────────────────────────────────────────────────────────────────────────────────
 
-function toTree(n: JourneyNode): TreeNode {
+export function toTree(n: JourneyNode): TreeNode {
   return {
     id: n.id,
     label: sentence(n.step),
@@ -144,14 +144,14 @@ function toTree(n: JourneyNode): TreeNode {
   };
 }
 
-function find(n: JourneyNode, id: string): JourneyNode | undefined {
+export function find(n: JourneyNode, id: string): JourneyNode | undefined {
   if (n.id === id) return n;
   for (const c of n.children) { const f = find(c, id); if (f) return f; }
   return undefined;
 }
 
 /** A step's numbers, what was typed to reach a facet value, and where visits went next. */
-function StepPanel({ node, visits }: { node: JourneyNode; visits: Step[][] }) {
+export function StepPanel({ node, visits }: { node: JourneyNode; visits: Step[][] }) {
   const typed = node.step.kind === 'facet'
     ? visits.flatMap(v => v.filter(s => s.kind === 'facet' && s.label === node.step.label).map(s => s.typed![s.typed!.length - 1]))
     : [];
@@ -198,7 +198,7 @@ function TreeVariant({ root, visits }: Props) {
 
 type Order = 'visits' | 'converted' | 'noclick';
 
-function JourneyVariant({ root, visits }: Props) {
+export function JourneyVariant({ root, visits, initialStart }: Props & { initialStart?: string }) {
   const [text, setText] = useState('');
   const [order, setOrder] = useState<Order>('visits');
   const starts = useMemo(() => {
@@ -210,8 +210,8 @@ function JourneyVariant({ root, visits }: Props) {
     // Rates only for starts with enough visits to mean something.
     return shown.filter(c => order === 'visits' || c.visits >= 20).sort((a, b) => key(b) - key(a));
   }, [root, text, order]);
-  const [start, setStart] = useState(root.children[0].id);
-  const [selected, setSelected] = useState(root.children[0].id);
+  const [start, setStart] = useState(initialStart ?? root.children[0].id);
+  const [selected, setSelected] = useState(initialStart ?? root.children[0].id);
   const startNode = find(root, start) ?? root.children[0];
   const tree = useMemo(() => [toTree(startNode)], [startNode]);
   const node = find(startNode, selected) ?? startNode;
