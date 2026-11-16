@@ -38,6 +38,8 @@ export type { UseSearchOrAskOptions, SearchOrAskState, QuickState, OfferRow, Off
 export { useFilterSuggestion } from './hooks/useFilterSuggestion';
 export type { FilterSuggestion, FilterSuggestionResult } from './hooks/useFilterSuggestion';
 export { useAsk } from './hooks/useAsk';
+export { useAskFlow } from './hooks/useAskFlow';
+export type { AskFlow, UseAskFlowOptions } from './hooks/useAskFlow';
 export type { AskSource, AskStatus, AskState, AskStep, AskTurn, AskFilters, AskPick, AskPicks } from './hooks/useAsk';
 export { AskPanel } from './components/AskPanel';
 export { AskOffer, defaultOfferWords } from './components/AskOffer';

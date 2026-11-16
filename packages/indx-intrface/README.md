@@ -370,6 +370,25 @@ What it leaves out keeps the English default.
 `useSearchOrAsk` also gives the same as data (`door`, `offerRow`, `offerKind`, `enterAsks`) for a
 page that draws its own offer. `QuickAnswer` is the old name of `AskOffer`, deprecated.
 
+### The conversation on the page: `useAskFlow`
+
+What happens around an answer is the same in every layout, and has details that are easy to get
+wrong, so `useAskFlow` keeps it: asking turns the page to the answer; the page then waits for the
+assistant (its answer, then your search with the filters it read, until the list has settled, so
+the question's own longer list does not flash first); typing hands the field back to the search;
+a proactive start leaves the page as the visitor has it; and Clear takes off an order the assistant
+put on (with `restore`, your page's own start).
+
+```tsx
+const sor = useSearchOrAsk();
+const flow = useAskFlow({ searchOrAsk: sor });
+
+<SearchInput askOffer="door" {...flow.inputProps} />
+{flow.offerShown && <AskOffer searchOrAsk={sor} onAsk={flow.ask} />}
+{flow.question && <AskPanel key={flow.run} {...flow.panelProps} followUps />}
+{flow.waiting ? <p>The assistant is searching…</p> : <SearchResults searchOrAsk={sor} />}
+```
+
 ## Search statistics
 
 The dataset's **Statistics** tab shows what people search for, what they find nothing for, and what they choose. The page takes part in two ways:

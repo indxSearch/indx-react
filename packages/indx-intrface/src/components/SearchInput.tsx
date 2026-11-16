@@ -37,6 +37,9 @@ export interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputEle
    *    or ask is on. Put `AskOffer` above the results instead.
    *  In every case Enter asks on the sure offer, and proactive still answers on its own. */
   askOffer?: 'chip' | 'door' | 'below' | 'none';
+  /** Called when the visitor clears the field with its Clear button, after the query and filters
+   *  are reset (useAskFlow uses it to take off an order the assistant put on). */
+  onClear?: () => void;
 }
 
 export const SearchInput: React.FC<SearchInputProps> = ({
@@ -49,6 +52,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   onAsk,
   searchOrAsk,
   askOffer = 'chip',
+  onClear,
   onKeyDown,
   ...rest
 }) => {
@@ -120,6 +124,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
     showPicks?.(null);
     setQuery('');
     if (filterCount > 0) resetFilters();
+    onClear?.();
   };
 
   // Asked by hand counts as started, so proactive does not ask the same text again on its own.
