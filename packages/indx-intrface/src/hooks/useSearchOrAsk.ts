@@ -24,10 +24,6 @@ export interface UseSearchOrAskOptions {
   /** Proactive: how long the visitor must have been still before an answer starts on its own, at
    *  least the pause. Default 1000 ms: a typing pause is a breath, this is having stopped. */
   answerAfterMs?: number;
-  /** false: this page starts no answer on its own, whatever the dataset's mode; a proactive dataset
-   *  is inviting here. For a layout where an answer replaces the page (SearchOrAsk's global), too big
-   *  a jump for a visitor who did not ask (16 Nov 2026). Default true. */
-  proactive?: boolean;
 }
 
 export interface SearchOrAskState {
@@ -154,7 +150,7 @@ const IDLE: SearchOrAskState = { available: false, offer: 'none', p: null, answe
  * for the text it was made on (27 Oct 2026).
  */
 export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAskState {
-  const { enabled = true, pauseMs = 300, prefetch = true, mode: chosenMode, answerAfterMs = 1000, proactive: allowProactive = true } = options;
+  const { enabled = true, pauseMs = 300, prefetch = true, mode: chosenMode, answerAfterMs = 1000 } = options;
   const ctx = useSearchContext();
   const { url, team, dataset, authenticatedFetch, isFetchingInitial, authError, state: search } = ctx;
   // Read when the pause ends, so the judgement names the search the visitor is looking at.
@@ -171,12 +167,7 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
   const datasetMode = useRef<SearchOrAskMode>('soft');
   const chosenModeRef = useRef(chosenMode);
   chosenModeRef.current = chosenMode;
-  const allowProactiveRef = useRef(allowProactive);
-  allowProactiveRef.current = allowProactive;
-  const mode = { get current() {
-    const m = pageMode(datasetMode.current, chosenModeRef.current);
-    return m === 'proactive' && !allowProactiveRef.current ? 'inviting' : m;
-  } };
+  const mode = { get current() { return pageMode(datasetMode.current, chosenModeRef.current); } };
   // The coverage values the strict setup replaced, to put back when the offer drops.
   const relaxed = useRef<Record<string, unknown> | null>(null);
   const offerRef = useRef<Offer>('none');

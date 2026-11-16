@@ -1,5 +1,5 @@
-/* SearchOrAsk, layout side: the field and the results, and a column beside them that switches
-   between the filters and the assistant (the Indx demos' design, from the democenter). */
+/* SearchOrAsk: the field and the results, and a column beside them that switches between the
+   filters and the assistant (the Indx demos' design, from the democenter). */
 .wrapper { width: 100%; display: flex; justify-content: center; }
 .component { display: flex; gap: 5px; width: 100%; padding: var(--spacing); }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -15,8 +15,6 @@
 
 /* The column: wider than a filter column, since it also holds the answer. */
 .column { width: 340px; flex-shrink: 0; position: relative; }
-.column.railed { width: 384px; }
-.column.railed:has(.rail.labelled) { width: 410px; }
 /* Beside the results the panel fills the column without adding to its height (the results decide
    it), and sticks to the window at most a window high, so on a long list the follow-up field stays
    in view. Its two panels scroll inside it. */
@@ -27,7 +25,6 @@
 .frame .sideBody.assistant { min-height: 0; overflow: hidden; }
 
 .side { flex: 1; display: flex; flex-direction: column; gap: 10px; }
-.side.withRail { flex-direction: row; gap: 6px; }
 .sideHead { padding: 5px 0 4px; }
 .buttons { display: flex; gap: 6px; }
 .sidePanels { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -41,16 +38,6 @@
 .assistantEmpty > :last-child { margin-top: auto; }
 .assistantEmpty p { margin: 0; color: var(--lv5); font: var(--text-sm); }
 
-/* The switch as a rail on the panel's left edge. */
-.rail { display: flex; flex-direction: column; gap: 4px; padding-top: 5px; }
-.rail .railItem { position: relative; width: 30px; height: 30px; padding: 0; justify-content: center; color: var(--lv5); }
-.rail.labelled .railItem { width: 62px; height: auto; padding: 8px 0 6px; flex-direction: column; gap: 4px; }
-.rail.labelled .railItem.current, .rail.labelled .railItem.current:hover:not(:disabled) { background: var(--lv2); }
-.rail .railItem.current { color: var(--lv8); }
-.rail .railItem.current::after { content: ''; position: absolute; top: 5px; bottom: 5px; right: -3px; width: 2px; background: var(--lv8); }
-.railIcon { position: relative; display: flex; }
-.railLabel { font: var(--text-2xs); }
-
 /* A narrow screen: two buttons under the field, and the open panel in the results' place. */
 .mobileBar { display: flex; justify-content: flex-end; gap: 6px; padding: 6px var(--spacing) 0; }
 .mobilePanel { display: flex; flex-direction: column; gap: 10px; padding: var(--spacing); }
@@ -62,21 +49,3 @@
 /* A panel switched away stays hidden whatever else it is (the assistant's own display: flex above,
    of the same weight, showed the empty assistant under the filters, 16 Nov 2026). */
 .sidePanels > .sideBody[hidden] { display: none; }
-
-/* global and picks: the field on top, the page under it. */
-.global { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: var(--spacing); }
-.global > .header { padding-bottom: 4px; }
-.globalSearch { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
-.globalSearch[hidden], .globalAnswer[hidden] { display: none; }
-.global.narrow .globalSearch, .global.narrow .globalAnswer { grid-template-columns: minmax(0, 1fr); }
-/* The picks layout's column on the right a little wider than filters: a pick carries its why. */
-.globalSearch:has(> .filters > section) { grid-template-columns: minmax(0, 1fr) 300px; }
-.globalSearch:not(:has(> .filters)) { grid-template-columns: minmax(0, 1fr); }
-.filters { min-width: 0; }
-/* global's answer: the conversation, and beside it what the assistant found. */
-.globalAnswer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; padding: var(--spacing); }
-.conversation { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.found { min-width: 0; }
-.picksAnswer[hidden] { display: none; }
-.picksAnswer { margin-bottom: 12px; }
-@media (max-width: 800px) { .globalSearch, .globalAnswer { grid-template-columns: minmax(0, 1fr); } }

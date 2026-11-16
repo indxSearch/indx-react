@@ -370,16 +370,16 @@ What it leaves out keeps the English default.
 `useSearchOrAsk` also gives the same as data (`door`, `offerRow`, `offerKind`, `enterAsks`) for a
 page that draws its own offer. `QuickAnswer` is the old name of `AskOffer`, deprecated.
 
-### The whole page: `SearchOrAsk`
+### The whole component: `SearchOrAsk`
 
-`SearchOrAsk` puts it all together: the field with its quiet Ask, `AskOffer` above the results, the
-answer, the wait after asking, an empty assistant to start from, and a narrow screen. With
-`layout="side"`, the column beside the results switches between your filters and the assistant, and
-the list becomes what the assistant found.
+`SearchOrAsk` puts it all together as a search component: the field with its quiet Ask, `AskOffer`
+above the results, and beside them a column that two buttons switch between your filters and the
+assistant. The list becomes what the assistant found, the wait after asking is handled, an empty
+assistant offers questions to start from, and a narrow screen gets two buttons under the field.
 
 ```tsx
 <SearchProvider url={url} team={team} dataset={dataset} preAuthenticatedToken={token} allowEmptySearch>
-  <SearchOrAsk layout="side"
+  <SearchOrAsk
     filters={<><ValueFilterPanel field="genres" label="Genres" /></>}
     renderResult={item => <h3>{item.title}</h3>}
     intro="Ask about a film, or describe what you would like to watch."
@@ -387,24 +387,9 @@ the list becomes what the assistant found.
 </SearchProvider>
 ```
 
-Three layouts:
-
-- **`global`** (the default): one field on top that searches or asks, with Search | Ask beside it.
-  Asking turns the page into the answer, with what the assistant found beside it, and the same field
-  asks the follow-ups. Search brings the results and filters back. It never starts an answer on its
-  own: on a proactive dataset it offers instead.
-- **`side`**: the column beside the results switches between your filters and the assistant, and the
-  list becomes what the assistant found.
-- **`picks`**: once an answer comes, its picks take the filters' place, beside it. Started by
-  proactive, the answer is a card until the visitor asks a follow-up. The layout for proactive.
-
-`switcher` chooses how `side`'s column switches (`tabs`, `buttons`, `rail`, `rail-labels`), `words`
-the offer's words and `labels` the layout's own, `results` the rest of SearchResults' props, and
-`restore` your page's own start, which Clear runs again after the assistant put an order on.
-
-The parts are yours too, for a layout of your own: `AskPicksList` (the picks as a narrow list),
-`AskPanel`'s `variant="card"` and its handle's `followUp(text)` (ask the next question from a field of
-your own), and `useSearchOrAsk({ proactive: false })` for a page that should start no answer itself.
+`words` sets the offer's words and `labels` the component's own, `results` the rest of
+SearchResults' props, and `restore` your page's own start, which Clear runs again after the
+assistant put an order on.
 
 ### A support chat: `AskChat`
 

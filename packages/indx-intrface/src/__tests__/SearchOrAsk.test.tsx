@@ -1053,7 +1053,7 @@ describe('the surfaces: door, offerRow, offerKind, enterAsks', () => {
   });
 });
 
-describe('SearchOrAsk, layout side', () => {
+describe('SearchOrAsk', () => {
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
   function answers(text = 'You add them on the Synonyms tab.') {
@@ -1066,7 +1066,7 @@ describe('SearchOrAsk, layout side', () => {
   }
 
   const page = (props: Partial<React.ComponentProps<typeof SearchOrAsk>> = {}) => (
-    <SearchOrAsk layout="side" filters={<div>the filter panels</div>} renderResult={r => <div>{String(r.title)}</div>}
+    <SearchOrAsk filters={<div>the filter panels</div>} renderResult={r => <div>{String(r.title)}</div>}
                  intro="Ask about the catalogue." examples={['Who directed Titanic?']} {...props} />
   );
 
@@ -1094,7 +1094,7 @@ describe('SearchOrAsk, layout side', () => {
     judge({});
     const asked = answers();
     render(page(), { wrapper });
-    fireEvent.click(await screen.findByRole('tab', { name: /Assistant/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Assistant/ }));
     expect(screen.getByText('Ask about the catalogue.')).toBeTruthy();
     fireEvent.click(screen.getByText('Who directed Titanic?'));
     await screen.findByText(/You add them/);
@@ -1103,110 +1103,35 @@ describe('SearchOrAsk, layout side', () => {
     expect((screen.getAllByRole('textbox')[0] as HTMLInputElement).value).toBe('Who directed Titanic?');
   });
 
-  it('words the offer the page\'s way, and its own controls', async () => {
+  it('a page keeping each judgement in its own state does not loop', async () => {
     settings(true, true, 'soft');
     judge({ 'how do I add synonyms': 0.9 });
-    render(page({ words: () => ({ action: 'Spør assistenten' }), labels: { filters: 'Filtre', assistant: 'Assistent' } }), { wrapper });
-    expect(await screen.findByRole('tab', { name: /Filtre/ })).toBeTruthy();
-    const input = await screen.findByRole('textbox');
-    await new Promise(r => setTimeout(r, 50));
-    fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
-    expect(await screen.findByText('Spør assistenten')).toBeTruthy();
-  });
-});
-
-describe('SearchOrAsk, layouts global and picks', () => {
-  globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
-
-  /** The answers, recording each question and the history it came with; `picks` on the first. */
-  function answers(picks = false) {
-    const bodies: { question: string; history?: unknown[] }[] = [];
-    server.use(http.post(`${SOA}/ask`, async ({ request }) => {
-      bodies.push(await request.json() as { question: string; history?: unknown[] });
-      return sse([
-        ...(picks && bodies.length === 1 ? [['picks', { picks: [{ n: 1, documentKey: 11, title: 'Carol', why: 'Two women in love' }], search: null }] as [string, unknown]] : []),
-        ['text', { delta: `Answer ${bodies.length}.` }], ['done', { model: 'm', latencyMs: 1 }],
-      ]);
-    }));
-    return bodies;
-  }
-
-  const page = (props: Partial<React.ComponentProps<typeof SearchOrAsk>> = {}) => (
-    <SearchOrAsk filters={<div>the filter panels</div>} renderResult={r => <div>{String(r.title)}</div>} {...props} />
-  );
-
-  it('global is the default: asking turns the page to the answer, and the top field asks the follow-up', async () => {
-    settings(true, true, 'soft');
-    judge({ 'how do I add synonyms': 0.9 });
-    const bodies = answers();
-    render(page(), { wrapper });
-    const input = await screen.findByPlaceholderText('Search or ask');
-    await new Promise(r => setTimeout(r, 50));
-    fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
-    fireEvent.click(await screen.findByText('Ask the assistant'));
-    await screen.findByText(/Answer 1\./);
-    expect(screen.getByText('the filter panels').closest('[hidden]')).not.toBeNull();
-    const followUp = await screen.findByPlaceholderText('Ask a follow-up');
-    fireEvent.change(followUp, { target: { value: 'and in bulk?' } });
-    fireEvent.keyDown(followUp, { key: 'Enter' });
-    await screen.findByText(/Answer 2\./);
-    expect(bodies.map(b => b.question)).toEqual(['how do I add synonyms', 'and in bulk?']);
-    expect(bodies[1].history?.length).toBe(1);
-  });
-
-  for (const layout of ['global', 'side', 'picks'] as const) {
-    it(`${layout}: a page keeping each judgement in its own state does not loop`, async () => {
-      settings(true, true, 'soft');
-      judge({ 'how do I add synonyms': 0.9 });
-      const seen: number[] = [];
-      function Readout() {
-        // As the democenter's Scenarios bar: the judgement into the page's state, on every call.
-        const [judged, setJudged] = useState<unknown>(null);
-        return <>{page({ layout, onJudged: setJudged })}<span data-testid="judged">{judged ? 'yes' : 'no'}</span></>;
-      }
-      const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
-      render(<Readout />, { wrapper });
-      const input = await screen.findByPlaceholderText('Search or ask');
-      await new Promise(r => setTimeout(r, 50));
-      fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
-      await screen.findByText('Ask the assistant about this');
-      seen.push(errors.mock.calls.filter(c => String(c[0]).includes('Maximum update depth')).length);
-      errors.mockRestore();
-      expect(seen).toEqual([0]);
-      expect(screen.getByTestId('judged').textContent).toBe('yes');
-    });
-  }
-
-  it('global starts no answer on its own on a proactive dataset: it offers instead', async () => {
-    settings(true, true, 'proactive');
-    judge({ 'how do I add synonyms': 0.9 });
-    const bodies = answers();
-    render(page(), { wrapper });
+    function Readout() {
+      // As the democenter's Scenarios bar: the judgement into the page's state, on every call.
+      const [judged, setJudged] = useState<unknown>(null);
+      return <>{page({ onJudged: setJudged })}<span data-testid="judged">{judged ? 'yes' : 'no'}</span></>;
+    }
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<Readout />, { wrapper });
     const input = await screen.findByPlaceholderText('Search or ask');
     await new Promise(r => setTimeout(r, 50));
     fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
     await screen.findByText('Ask the assistant about this');
-    await new Promise(r => setTimeout(r, 1500));
-    expect(bodies).toEqual([]);
+    const loops = errors.mock.calls.filter(c => String(c[0]).includes('Maximum update depth')).length;
+    errors.mockRestore();
+    expect(loops).toBe(0);
+    expect(screen.getByTestId('judged').textContent).toBe('yes');
   });
 
-  it('picks: a proactive answer is a card with its picks in the filters\' column; a follow-up opens the conversation', async () => {
-    settings(true, true, 'proactive');
-    judge({ 'find queer movies': 0.9 });
-    answers(true);
-    render(page({ layout: 'picks' }), { wrapper });
-    const input = await screen.findByPlaceholderText('Search or ask');
+  it('words the offer the page\'s way, and its own controls', async () => {
+    settings(true, true, 'soft');
+    judge({ 'how do I add synonyms': 0.9 });
+    render(page({ words: () => ({ action: 'Spør assistenten' }), labels: { filters: 'Filtre', assistant: 'Assistent' } }), { wrapper });
+    expect(await screen.findByRole('button', { name: /Filtre/ })).toBeTruthy();
+    const input = await screen.findByRole('textbox');
     await new Promise(r => setTimeout(r, 50));
-    fireEvent.change(input, { target: { value: 'find queer movies' } });
-    await screen.findByText(/Answer 1\./, {}, { timeout: 3000 });
-    expect(await screen.findByText('Two women in love')).toBeTruthy();
-    expect(screen.queryByText('the filter panels')).toBeNull();
-    // A card: the answer without the question over it, no follow-up field yet.
-    expect(screen.queryByPlaceholderText('Ask a follow-up…')).toBeNull();
-    fireEvent.click(screen.getByText('Ask a follow-up'));
-    expect(await screen.findByPlaceholderText('Ask a follow-up…')).toBeTruthy();
-    fireEvent.click(screen.getByText('Search and filters'));
-    expect(await screen.findByText('the filter panels')).toBeTruthy();
+    fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
+    expect(await screen.findByText('Spør assistenten')).toBeTruthy();
   });
 });
 

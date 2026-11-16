@@ -76,11 +76,10 @@ function WithPicks() {
 }
 
 /** SearchOrAsk, layout side: the whole kit, the column switching between filters and the assistant. */
-function WithLayout({ layout = 'side' as 'global' | 'side' | 'picks', switcher = 'tabs' as 'tabs' | 'buttons' | 'rail' | 'rail-labels',
-  ask = 'answer' as AskBehaviour, mode = 'soft' as Mode }) {
+function WithLayout() {
   return (
-    <MockSearchProvider placeholderText="Type to search" resultCount={6} authenticatedFetch={mockFetch(ask, { mode })}>
-      <SearchOrAsk layout={layout} switcher={switcher} narrowBelow={500}
+    <MockSearchProvider placeholderText="Type to search" resultCount={6} authenticatedFetch={mockFetch('answer', { mode: 'soft' })}>
+      <SearchOrAsk narrowBelow={500}
                    filters={<div style={{ font: 'var(--text-sm)', color: 'var(--lv5)', padding: 12 }}>The page's filter panels</div>}
                    intro="Ask about the docs, or describe what you are looking for." examples={['How do I add synonyms?']}
                    results={{ resultsPerPage: 4 }}
@@ -186,20 +185,11 @@ export default function SearchOrAskPage() {
         <Row title="A catalogue's picks as the list" when={<>Type "find queer movies" and press Enter. A catalogue's answer with several searches chooses the records that answer by reading them, and the panel makes them the list through the provider, with no wiring on the page: <code>SearchResults</code> lists them, numbered as the answer cites them, each with why, and the field drops its Nearest chip, until the visitor types, clears or asks for the search.</>}>
           <WithPicks />
         </Row>
-        <Row title="SearchOrAsk, global (the default)" when={<>One field on top that searches or asks, with Search | Ask beside it. Type "how do I add synonyms" and ask: the page turns to the answer, with what the assistant found beside it, and the top field asks the follow-up. Search brings the results and filters back, the conversation kept. It starts no answer on its own.</>}>
-          <WithLayout layout="global" />
-        </Row>
-        <Row title="SearchOrAsk, picks (for proactive)" when={<>Mode proactive. Type "how do I add synonyms" and stop (this mock is sure of a question word, and answers every question with film picks): the answer starts on its own as a card, and its picks take the filters' column. Ask a follow-up opens the conversation; Search and filters goes back to the search.</>}>
-          <WithLayout layout="picks" ask="picks" mode="proactive" />
-        </Row>
         <Row title="AskChat, a support chat" when={<>For a help or docs site, apart from the search: Ask in the corner opens a chat window over it, the page usable beside it. The answer cites the articles it read; Talk to a person is the page's own way on (<code>actions</code>). Escape closes it, and the conversation is kept for when it opens again.</>}>
           <WithChat />
         </Row>
-        <Row title="SearchOrAsk, layout side" when={<>The whole kit in one component: the field with its quiet Ask, AskOffer above the results, and the column beside them switching between the filters and the assistant (the Indx demos' design). Type "how do I add synonyms" and ask: the column turns to the answer, the filters kept. Or open Assistant and start from an example.</>}>
+        <Row title="SearchOrAsk" when={<>The whole kit in one search component: the field with its quiet Ask, AskOffer above the results, and the column beside them, two buttons switching between the filters and the assistant (the Indx demos' design). Type "how do I add synonyms" and ask: the column turns to the answer, the filters kept. Or open Assistant and start from an example.</>}>
           <WithLayout />
-        </Row>
-        <Row title="SearchOrAsk, a rail" when={<><code>switcher="rail-labels"</code>: the switch as a rail on the column's edge.</>}>
-          <WithLayout switcher="rail-labels" />
         </Row>
         <Row title="Offer below the field (deprecated)" when={<><code>askOffer="below"</code>: the door in the field and AskOffer in a row of its own under it, its height kept. Deprecated: put AskOffer above the results.</>}>
           <Together askOffer="below" />
