@@ -66,7 +66,7 @@ export interface SearchOrAskProps {
 /** Hands each judgement to `onJudged`, once per change of what the judge read. Not on the state
  *  object itself: useSearchOrAsk returns a new one every render, so a page that keeps the judgement
  *  in its own state (the democenter's readout) re-rendered, judged anew and looped (16 Nov 2026). */
-function useJudged(onJudged: ((sor: SearchOrAskState) => void) | undefined, sor: SearchOrAskState) {
+export function useJudged(onJudged: ((sor: SearchOrAskState) => void) | undefined, sor: SearchOrAskState) {
   const latest = useRef(sor);
   latest.current = sor;
   useEffect(() => { onJudged?.(latest.current); },
@@ -75,7 +75,7 @@ function useJudged(onJudged: ((sor: SearchOrAskState) => void) | undefined, sor:
 }
 
 /** The layout's width, against the fold. */
-function useNarrow(ref: React.RefObject<HTMLElement | null>, below: number) {
+export function useNarrow(ref: React.RefObject<HTMLElement | null>, below: number) {
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     if (!ref.current || typeof ResizeObserver === 'undefined') return;

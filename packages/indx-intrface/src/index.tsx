@@ -44,6 +44,8 @@ export type { AskSource, AskStatus, AskState, AskStep, AskTurn, AskFilters, AskP
 export { AskPanel } from './components/AskPanel';
 export { SearchOrAsk } from './components/SearchOrAsk';
 export type { SearchOrAskProps, SearchOrAskLabels } from './components/SearchOrAsk';
+export { SearchPage } from './components/SearchPage';
+export type { SearchPageProps, SearchPageLabels } from './components/SearchPage';
 export { AskOffer, defaultOfferWords } from './components/AskOffer';
 export type { AskOfferProps, AskOfferData, AskOfferWords } from './components/AskOffer';
 export { QuickAnswer } from './components/QuickAnswer';

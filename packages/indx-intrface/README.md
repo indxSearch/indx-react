@@ -391,6 +391,24 @@ assistant offers questions to start from, and a narrow screen gets two buttons u
 SearchResults' props, and `restore` your page's own start, which Clear runs again after the
 assistant put an order on.
 
+### The whole page: `SearchPage`
+
+`SearchPage` is Search or ask as a search page rather than a component: a title, your filters on the
+left, and the field and the results on the right, with no background of its own. Asking puts the
+answer at the head of the results and the assistant's picks under it. While it answers, the left
+column shows what the assistant searched with: what it read from the question, how many it found and
+picked. Filters brings your filters back.
+
+```tsx
+<SearchProvider url={url} team={team} dataset={dataset} preAuthenticatedToken={token} allowEmptySearch>
+  <SearchPage
+    title="Films"
+    filters={<><ValueFilterPanel field="genres" label="Genres" /></>}
+    renderResult={item => <h3>{item.title}</h3>}
+    examples={['Films about grief', 'Who directed Titanic?']} />
+</SearchProvider>
+```
+
 ### A support chat: `AskChat`
 
 For a help or docs site, where visitors ask for help rather than for a list: a launcher in the page's

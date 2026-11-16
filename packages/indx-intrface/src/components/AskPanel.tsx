@@ -46,6 +46,9 @@ export interface AskPanelProps {
   /** How a filter reads on its chip. Default: a text value as itself, a yes/no by its field's
    *  name, a range by its bounds. */
   filterLabel?: (filter: AskFilters['filters'][number]) => string;
+  /** Show under each answer what it searched with (found, filters, text, sort). Default true; false
+   *  when the page shows it elsewhere (SearchPage's left column). */
+  showSearched?: boolean;
   /** Told when the answer starts and stops streaming, e.g. to show a Stop button elsewhere. */
   onStatusChange?: (status: AskStatus) => void;
   /** Fills the height its container gives it, for a panel beside the results: the conversation
@@ -71,7 +74,7 @@ interface PastTurn {
   picks?: AskPicks;
 }
 
-function defaultFilterLabel(f: AskFilters['filters'][number]): string {
+export function defaultFilterLabel(f: AskFilters['filters'][number]): string {
   const name = f.field.split('.')[0]!;
   if (f.value === 'true') return name;
   if (f.value === 'false') return `not ${name}`;
@@ -88,7 +91,7 @@ function defaultFilterLabel(f: AskFilters['filters'][number]): string {
  */
 export const AskPanel: React.FC<AskPanelProps> = ({
   question, proactive = false, followUps = false, onSourceClick, label = 'Answer', renderAnswer = answerMarkdown, onFollowUp, onStatusChange,
-  onFilters, onPicks, listPicks = true, filterLabel = defaultFilterLabel, fill = false, className = '',
+  onFilters, onPicks, listPicks = true, filterLabel = defaultFilterLabel, showSearched = true, fill = false, className = '',
 }) => {
   const asked = useAsk();
   const { showPicks } = useSearchContext();
@@ -148,7 +151,7 @@ export const AskPanel: React.FC<AskPanelProps> = ({
     if (el) atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
   };
 
-  const searched = (f?: AskFilters) => f && (
+  const searched = (f?: AskFilters) => showSearched && f && (
     <div className={styles.searched}>
       <span className={styles.searchedLabel}>{f.more ? `${f.found}+` : f.found} found</span>
       {f.filters.map((x, i) => <Chip key={i}>{filterLabel(x)}</Chip>)}

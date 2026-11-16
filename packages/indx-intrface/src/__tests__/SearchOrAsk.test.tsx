@@ -9,6 +9,7 @@ import { AskPanel } from '../components/AskPanel';
 import { QuickAnswer } from '../components/QuickAnswer';
 import { AskOffer } from '../components/AskOffer';
 import { SearchOrAsk } from '../components/SearchOrAsk';
+import { SearchPage } from '../components/SearchPage';
 import { AskChat } from '../components/AskChat';
 import { SearchInput } from '../components/SearchInput';
 import { SearchResults } from '../components/SearchResults';
@@ -1132,6 +1133,56 @@ describe('SearchOrAsk', () => {
     await new Promise(r => setTimeout(r, 50));
     fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
     expect(await screen.findByText('Spør assistenten')).toBeTruthy();
+  });
+});
+
+describe('SearchPage', () => {
+  globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+  const page = (props: Partial<React.ComponentProps<typeof SearchPage>> = {}) => (
+    <SearchPage title="Films" filters={<div>the filter panels</div>} renderResult={r => <div>{String(r.title)}</div>} {...props} />
+  );
+
+  it('shows the filters, and while it answers, the assistant\'s search in their place', async () => {
+    settings(true, true, 'soft');
+    judge({ 'private skoler i trondheim': 0.9 });
+    server.use(http.post(`${SOA}/ask`, () => sse([
+      ['filters', { filters: [{ field: 'ErPrivatskole', value: 'true' }, { field: 'Elevtall', min: 300, max: null }], text: '', found: 9, more: false }],
+      ['text', { delta: '9 private schools in Trondheim.' }],
+      ['done', { model: 'm', latencyMs: 1 }],
+    ])));
+    render(page(), { wrapper });
+    expect(await screen.findByText('the filter panels')).toBeTruthy();
+    expect(screen.getByText('Films')).toBeTruthy();
+    const input = await screen.findByRole('textbox');
+    await new Promise(r => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: 'private skoler i trondheim' } });
+    await screen.findByText('Ask the assistant about this');
+    fireEvent.click(screen.getByText('Ask the assistant'));
+    await screen.findByText(/9 private schools in Trondheim/);
+    // The left column is the assistant's search: what it read, and how many it found.
+    expect(screen.getByText('The assistant’s search')).toBeTruthy();
+    expect(screen.getByText('Read from the question')).toBeTruthy();
+    expect(screen.getByText('Elevtall ≥ 300')).toBeTruthy();
+    expect(screen.getByText('9 found')).toBeTruthy();
+    expect(screen.queryByText('the filter panels')).toBeNull();
+    // Filters brings them back, the answer kept.
+    fireEvent.click(screen.getByRole('button', { name: /^Filters$/ }));
+    expect(screen.getByText('the filter panels')).toBeTruthy();
+    expect(screen.getByText(/9 private schools in Trondheim/)).toBeTruthy();
+  });
+
+  it('a new conversation goes back to the filters and the search', async () => {
+    settings(true, true, 'soft');
+    judge({});
+    server.use(http.post(`${SOA}/ask`, () => sse([['text', { delta: 'Cameron did.' }], ['done', { model: 'm', latencyMs: 1 }]])));
+    render(page({ examples: ['Who directed Titanic?'] }), { wrapper });
+    fireEvent.click(await screen.findByText('Who directed Titanic?'));
+    await screen.findByText(/Cameron did/);
+    expect(screen.getByText('The assistant’s search')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /New conversation/ }));
+    expect(screen.queryByText(/Cameron did/)).toBeNull();
+    expect(screen.getByText('the filter panels')).toBeTruthy();
   });
 });
 

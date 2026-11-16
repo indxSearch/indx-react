@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { AskChat, AskOffer, AskPanel, SearchInput, SearchOrAsk, SearchResults, useSearchContext, useSearchOrAsk } from '@indxsearch/intrface';
+import { AskChat, AskOffer, AskPanel, SearchInput, SearchOrAsk, SearchPage, SearchResults, useSearchContext, useSearchOrAsk } from '@indxsearch/intrface';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import { mockFetch, type AskBehaviour, type IntentBehaviour } from '../mock/searchOrAsk';
 import styles from '../search-input/page.module.css';
@@ -84,6 +84,18 @@ function WithLayout() {
                    intro="Ask about the docs, or describe what you are looking for." examples={['How do I add synonyms?']}
                    results={{ resultsPerPage: 4 }}
                    renderResult={(item, { result }) => <div style={{ font: 'var(--text-sm)' }}>{item.title ?? `Result ${result.position}`}</div>} />
+    </MockSearchProvider>
+  );
+}
+
+/** SearchPage: the page is the frame, so no box around it here either. */
+function WithPage() {
+  return (
+    <MockSearchProvider placeholderText="Type to search" resultCount={6} authenticatedFetch={mockFetch('answer', { mode: 'soft' })}>
+      <SearchPage title="Docs" narrowBelow={500}
+                  filters={<div style={{ font: 'var(--text-sm)', color: 'var(--lv5)' }}>The page's filter panels</div>}
+                  examples={['How do I add synonyms?']} results={{ resultsPerPage: 4 }}
+                  renderResult={(item, { result }) => <div style={{ font: 'var(--text-sm)' }}>{item.title ?? `Result ${result.position}`}</div>} />
     </MockSearchProvider>
   );
 }
@@ -190,6 +202,9 @@ export default function SearchOrAskPage() {
         </Row>
         <Row title="SearchOrAsk" when={<>The whole kit in one search component: the field with its quiet Ask, AskOffer above the results, and the column beside them, two buttons switching between the filters and the assistant (the Indx demos' design). Type "how do I add synonyms" and ask: the column turns to the answer, the filters kept. Or open Assistant and start from an example.</>}>
           <WithLayout />
+        </Row>
+        <Row title="SearchPage" when={<>Search or ask as a search page rather than a component: a title, the filters on the left, the field and the results on the right, no background. Asking puts the answer at the head of the right column with the picks under it, and the left column becomes the assistant's search (what it read from the question, how many it found and picked) until Filters brings the filters back. Try the example under the field.</>}>
+          <WithPage />
         </Row>
         <Row title="Offer below the field (deprecated)" when={<><code>askOffer="below"</code>: the door in the field and AskOffer in a row of its own under it, its height kept. Deprecated: put AskOffer above the results.</>}>
           <Together askOffer="below" />
