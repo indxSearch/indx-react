@@ -212,7 +212,7 @@ const KINDS: { kind: Kind; text: string; title: string; when: string; says: stri
   { kind: 'notFound', text: 'which kaurismäki films are on here?', title: 'notFound', when: 'What is asked about is not among the results (found below its line, 0.3). The list dims.',
     says: 'Not among these results', button: 'Ask the assistant' },
   { kind: 'describe', text: 'feel good films from the 90s with a dog', title: 'describe', when: 'On a catalogue, a description of what to list rather than a question: asking puts picks or filters on the list.',
-    says: 'Let the assistant find what matches', button: 'Find with the assistant' },
+    says: 'Let the assistant pick the best matches', button: 'Explore' },
 ];
 
 /** The four kinds of sure offer side by side, each on its own page, in the row's chosen place. */
