@@ -70,8 +70,8 @@ export interface SearchOrAskState {
   /** The dataset's mode (`strict`, `soft`, `open`, `inviting`, `proactive`), as the latest
    *  judgement said it: proactive comes back as inviting once the day's proactive answers are spent. */
   mode: SearchOrAskMode;
-  /** Asking is there whatever the judge says (open, inviting and proactive): show an Ask button
-   *  once something is typed, and let Enter ask. */
+  /** @deprecated Read `door` for the Ask button and `enterAsks` for Enter (16 Nov 2026). True in
+   *  open, inviting and proactive, where asking is there whatever the judge says. */
   askAnytime: boolean;
   /** The judge's reading of whether the visitor has finished typing it ("what type is" has not);
    *  null when it did not say. */
@@ -81,7 +81,25 @@ export interface SearchOrAskState {
    *  SearchInput asks it once (`onAsk(text, { proactive: true })`); a page with its own field does
    *  the same. Null otherwise. */
   answerNow: string | null;
-  /** The offer as one state for a surface to draw (QuickAnswer, SearchInput's chip), so they never
+  /** The door: asking is possible here, so the field shows its quiet Ask, the same words every
+   *  time. Once something is typed in open, inviting and proactive (not while proactive thinks); in
+   *  soft once the judge reads a maybe or a question; never in strict. Nothing while asking is held. */
+  door: boolean;
+  /** The offer, for the row above the results (AskOffer): `hint`, the inviting modes' early
+   *  invitation; `ready`, the sure offer; `thinking`, proactive about to answer on its own; `none`
+   *  otherwise. Only when there is something to say: a text the judge has nothing to say about, or a
+   *  maybe, is the door's, not the row's. */
+  offerRow: OfferRow;
+  /** What the sure offer can say, with `offerRow` 'ready' (null otherwise): `ask`, a question;
+   *  `notFound`, what is asked about is not among the results (the list dims); `describe`, on a
+   *  catalogue a description of what to list. Only what the judgement knows: nothing claims the
+   *  records can answer (an `answer` kind from `answerable` was measured and dropped, 16 Nov 2026). */
+  offerKind: OfferKind | null;
+  /** Enter asks: on the sure offer only, in every mode. Otherwise Enter is the search field's. */
+  enterAsks: boolean;
+  /** @deprecated Read `door`, `offerRow` and `offerKind` (16 Nov 2026): one state for every surface
+   *  made the row repeat the typed text on every lookup in open mode. The offer as one state for a
+   *  surface to draw (QuickAnswer, SearchInput's chip), so they never
    *  disagree: `invite`, the quiet "Ask about this" (strict, soft, open); `hint`, the inviting
    *  modes' "For a quick answer, type a bit more", sweeping (inviting, proactive: from the
    *  thresholds' low `hint` score, or a sentence; also proactive's sure offer on a question not yet
@@ -98,6 +116,10 @@ export interface SearchOrAskState {
 }
 
 export type QuickState = 'none' | 'invite' | 'hint' | 'ready' | 'thinking' | 'ask';
+/** What the row above the results shows (`offerRow`). */
+export type OfferRow = 'none' | 'hint' | 'ready' | 'thinking';
+/** What the sure offer can say (`offerKind`). */
+export type OfferKind = 'ask' | 'notFound' | 'describe';
 
 /** Thresholds as sent, with the defaults where they say nothing. The server resolves every one, the
  *  judge's own where the dataset sets none; the defaults are for a value it leaves out. */
@@ -110,7 +132,7 @@ function withDefaults(t?: OfferThresholds): OfferThresholds {
  *  refocused, as the offers have their hide lines: a question scoring 0.42 then 0.38 is one question. */
 const REFOCUS_HIDE = 0.1;
 
-const IDLE: SearchOrAskState = { available: false, offer: 'none', p: null, answerable: null, text: '', criteria: null, describes: false, found: null, notFound: false, held: false, strictCoverage: false, refocus: false, filtersWhileTyping: 'off', mode: 'soft', askAnytime: false, finished: null, answerNow: null, quick: 'none', stands: false };
+const IDLE: SearchOrAskState = { available: false, offer: 'none', p: null, answerable: null, text: '', criteria: null, describes: false, found: null, notFound: false, held: false, strictCoverage: false, refocus: false, filtersWhileTyping: 'off', mode: 'soft', askAnytime: false, finished: null, answerNow: null, quick: 'none', stands: false, door: false, offerRow: 'none', offerKind: null, enterAsks: false };
 
 /**
  * Decides, while the visitor types, whether to offer an answer beside the results. Reads the
@@ -322,6 +344,7 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
             strictCoverage: strictWhileAsking.current && asking,
             refocus: !!rf || keepsRefocus,
             filtersWhileTyping: filtersWhileTyping.current, mode: mode.current, askAnytime: false, quick: 'none',
+            door: false, offerRow: 'none', offerKind: null, enterAsks: false,
             finished: fin ?? null,
             answerNow: mode.current === 'proactive' && final === 'strong' && isFinished(fin) ? text : null, stands: true };
         });
@@ -372,7 +395,8 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
   const m = mode.current;
   const stands = !!state.text && text.startsWith(state.text);
   const held = state.held || spentUntil > 0;
-  if (held) return { ...state, mode: m, held, offer: 'none', askAnytime: false, answerNow: null, quick: 'none', notFound: false, strictCoverage: false, refocus: false, stands };
+  if (held) return { ...state, mode: m, held, offer: 'none', askAnytime: false, answerNow: null, quick: 'none', notFound: false, strictCoverage: false, refocus: false, stands,
+    door: false, offerRow: 'none', offerKind: null, enterAsks: false };
   const sweeps = m === 'inviting' || m === 'proactive';
   // Proactive's sure offer on the text in the field: it answers on its own, so it thinks rather
   // than offering a button; on a text that stops on "is", it is still a hint to type on.
@@ -387,7 +411,23 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
     : hinted ? 'hint'
     : m === 'open' || sweeps ? 'ask'
     : 'none';
+  // One value per surface (16 Nov 2026, Notes/search-or-ask-kit-plan-2026-11-16.md): the row has
+  // something to say, or nothing; the door is there wherever asking is allowed.
+  const sure = stands && state.offer === 'strong';
+  const offerRow: OfferRow = !text ? 'none'
+    : sure ? (m === 'proactive' ? (isFinished(state.finished) ? 'thinking' : 'hint') : 'ready')
+    : (stands && state.offer === 'invite' && sweeps) || hinted ? 'hint'
+    : 'none';
+  // The larger reading decides, as for strict matching: a description scoring above the question
+  // becomes filters or picks; a question the judge reads as not among the results says so.
+  const offerKind: OfferKind | null = offerRow !== 'ready' ? null
+    : state.describes && (state.criteria ?? 0) > (state.p ?? 0) ? 'describe'
+    : state.notFound ? 'notFound'
+    : 'ask';
+  const door = !!text && offerRow !== 'thinking'
+    && (m === 'open' || sweeps || (m === 'soft' && stands && state.offer !== 'none'));
   return { ...state, refocus: refocusOn, mode: m, askAnytime: m === 'open' || sweeps,
+    door, offerRow, offerKind, enterAsks: offerRow === 'ready',
     answerNow: ripe !== null && ripe === text && state.answerNow === text ? ripe : null,
     // A hint from the shape alone is about what is in the field, which no judgement has named yet.
     text: (quick === 'hint' || quick === 'ask') && !stands ? text : state.text,

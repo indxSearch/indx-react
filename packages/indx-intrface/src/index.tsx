@@ -34,7 +34,7 @@ export { useHybridSearch } from './hooks/useHybridSearch';
 export type { UseHybridSearchOptions } from './hooks/useHybridSearch';export { useSearchOrAsk } from './hooks/useSearchOrAsk';
 export { localFilters } from './hooks/useFilterSuggestion';
 export type { UseFilterSuggestionOptions } from './hooks/useFilterSuggestion';
-export type { UseSearchOrAskOptions, SearchOrAskState, QuickState } from './hooks/useSearchOrAsk';
+export type { UseSearchOrAskOptions, SearchOrAskState, QuickState, OfferRow, OfferKind } from './hooks/useSearchOrAsk';
 export { useFilterSuggestion } from './hooks/useFilterSuggestion';
 export type { FilterSuggestion, FilterSuggestionResult } from './hooks/useFilterSuggestion';
 export { useAsk } from './hooks/useAsk';

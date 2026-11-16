@@ -942,6 +942,78 @@ describe('modes', () => {
   });
 });
 
+describe('the surfaces: door, offerRow, offerKind, enterAsks', () => {
+  // The offers mockup's table (Notes/search-or-ask-kit-plan-2026-11-16.md): the door is a quiet Ask
+  // wherever asking is allowed, the row only when there is something to say, Enter only on the sure
+  // offer. Three readings: nothing to say, a maybe (between invite and strong), sure and finished.
+  const READINGS = { synonyms: 0.05, 'add synonyms': 0.5, 'how do I add synonyms': 0.8 };
+  type Expect = [door: boolean, row: string];
+  const TABLE: Record<string, [Expect, Expect, Expect]> = {
+    //            nothing            a maybe            sure
+    strict:    [[false, 'none'],  [false, 'none'],  [false, 'ready']],
+    soft:      [[false, 'none'],  [true, 'none'],   [true, 'ready']],
+    open:      [[true, 'none'],   [true, 'none'],   [true, 'ready']],
+    inviting:  [[true, 'none'],   [true, 'hint'],   [true, 'ready']],
+    proactive: [[true, 'none'],   [true, 'hint'],   [false, 'thinking']],
+  };
+
+  for (const [mode, expected] of Object.entries(TABLE)) {
+    it(`${mode}: the door and the row for each reading, and Enter only on the sure offer`, async () => {
+      settings(true, true, mode);
+      judge(READINGS);
+      const { result } = renderHook(() => ({ ctx: useSearchContext(), sor: useSearchOrAsk({ pauseMs: 10 }) }), { wrapper });
+      await waitFor(() => expect(result.current.sor.available).toBe(true));
+      const texts = Object.keys(READINGS) as (keyof typeof READINGS)[];
+      for (let i = 0; i < texts.length; i++) {
+        act(() => result.current.ctx.setQuery(texts[i]));
+        await waitFor(() => expect(result.current.sor.p).toBe(READINGS[texts[i]]));
+        const [door, row] = expected[i];
+        const sor = result.current.sor;
+        expect({ text: texts[i], door: sor.door, row: sor.offerRow }).toEqual({ text: texts[i], door, row });
+        expect(sor.enterAsks).toBe(row === 'ready');
+        expect(sor.offerKind).toBe(row === 'ready' ? 'ask' : null);
+      }
+    });
+  }
+
+  it('says what is asked about is not among the results, and dims the list', async () => {
+    settings(true, true, 'open');
+    judgement({ p: 0.8, found: 0.1 });
+    const { result } = renderHook(() => useBoth(), { wrapper });
+    await waitFor(() => expect(result.current.sor.available).toBe(true));
+    act(() => result.current.ctx.setQuery('who directed the film'));
+    await waitFor(() => expect(result.current.sor.offerRow).toBe('ready'));
+    expect(result.current.sor).toMatchObject({ offerKind: 'notFound', notFound: true, enterAsks: true });
+  });
+
+  it('on a catalogue, a description scoring above the question is to describe', async () => {
+    settings(true, true, 'open');
+    judgement({ p: 0.5, criteria: 0.8 });
+    const { result } = renderHook(() => useBoth(), { wrapper });
+    await waitFor(() => expect(result.current.sor.available).toBe(true));
+    act(() => result.current.ctx.setQuery('feel good films from the 90s'));
+    await waitFor(() => expect(result.current.sor.offerRow).toBe('ready'));
+    expect(result.current.sor).toMatchObject({ offerKind: 'describe', describes: true });
+  });
+
+  it('shows no door and no row while asking is held', async () => {
+    settings(true, true, 'open');
+    judgement({ p: 0, reason: 'paused' });
+    const { result } = renderHook(() => useBoth(), { wrapper });
+    await waitFor(() => expect(result.current.sor.available).toBe(true));
+    act(() => result.current.ctx.setQuery('how do I add synonyms'));
+    await waitFor(() => expect(result.current.sor.held).toBe(true));
+    expect(result.current.sor).toMatchObject({ door: false, offerRow: 'none', offerKind: null, enterAsks: false });
+  });
+
+  it('opens no door before anything is typed', async () => {
+    settings(true, true, 'open');
+    const { result } = renderHook(() => useBoth(), { wrapper });
+    await waitFor(() => expect(result.current.sor.available).toBe(true));
+    expect(result.current.sor).toMatchObject({ door: false, offerRow: 'none', enterAsks: false });
+  });
+});
+
 describe('SearchInput onAsk', () => {
   // SearchField measures its chip row; jsdom has no ResizeObserver.
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
