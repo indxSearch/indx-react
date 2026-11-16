@@ -414,6 +414,8 @@ Initialisation failures (bad token, unknown dataset, unreachable server) and fai
 | `startCollapsed` | `boolean` | `false` | Start collapsed |
 | `showCount` | `boolean` | `true` | Show facet counts |
 | `showNull` | `boolean` | `false` | List the `null` facet bucket (documents without the field) as an option |
+| `searchable` | `boolean \| 'auto'` | `'auto'` | A search field at the top of the panel, for a field with more values than it lists (actors, authors, brands). What is typed is matched on the server with Indx's own matching, typos and word starts included, among the values the panel holds for the current search, listed with their counts, the most first; ticked values stay at the top. `'auto'` shows it when the field has more values than `limit` and at least 50. Needs Indx server 6.0 (`facets/{field}/search`); against an older server it matches among the panel's values by their text. A value ticked from the field's answer is reported to the statistics with the search the tick makes (the console's Journeys) |
+| `searchPlaceholder` | `string` | `'Type to search'` | The search field's placeholder |
 | `match` | `'all' \| 'any'` | `'all'` | How several selected values combine. `'all'` requires every selected value (right for multi-valued fields such as genres: each click narrows). `'any'` matches at least one (use on scalar fields, where a document holds a single value). An `any` field with a selection costs one extra facets-only search per query, so its other values keep their counts and stay selectable. |
 
 Different fields and range filters always narrow the result set (ANDed). With `control="toggle"` the field is treated as boolean whenever its facet keys are `true` / `false` / `null`, and the `null` bucket counts as `false`.
