@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   Alert, AlertTitle, AlertDescription, Button,
   UserMessage, AssistantMessage, CitationRef, CitationList, StreamStatus, AnswerActions, Composer, Chip,
@@ -53,7 +53,18 @@ export interface AskPanelProps {
    *  as it streams while the visitor is at the end of it. Give the container a height (or make it
    *  a flex child that has one). Without it the panel is as tall as its content. */
   fill?: boolean;
+  /** `card`: the answer alone, without the question over it: for an answer the page started on its
+   *  own (SearchOrAsk's picks layout), where the visitor did not ask. Changing it to `conversation`
+   *  (default) keeps the answer: it is the same conversation. */
+  variant?: 'conversation' | 'card';
   className?: string;
+}
+
+/** What a page can do with the panel's conversation from outside it. */
+export interface AskPanelHandle {
+  /** Ask the next question in this conversation, as the follow-up field does: from a field of the
+   *  page's own (SearchOrAsk's global layout asks follow-ups from its top field). */
+  followUp: (text: string) => void;
 }
 
 const CITE = /\[(\d+)\]/g;
@@ -86,10 +97,10 @@ function defaultFilterLabel(f: AskFilters['filters'][number]): string {
  * `followUps`, a conversation: a field under the answer asks the next question with the earlier
  * ones as context. Pair it with `SearchInput`'s `onAsk`, or `useSearchOrAsk` (when to offer).
  */
-export const AskPanel: React.FC<AskPanelProps> = ({
+export const AskPanel = React.forwardRef<AskPanelHandle, AskPanelProps>(function AskPanel({
   question, proactive = false, followUps = false, onSourceClick, label = 'Answer', renderAnswer = answerMarkdown, onFollowUp, onStatusChange,
-  onFilters, onPicks, listPicks = true, filterLabel = defaultFilterLabel, fill = false, className = '',
-}) => {
+  onFilters, onPicks, listPicks = true, filterLabel = defaultFilterLabel, fill = false, variant = 'conversation', className = '',
+}, handle) {
   const asked = useAsk();
   const { showPicks } = useSearchContext();
   // The list is this conversation's: a new one, or the panel going, gives it back to the search.
@@ -157,6 +168,10 @@ export const AskPanel: React.FC<AskPanelProps> = ({
     </div>
   );
 
+  // The page's own field asks follow-ups through this (before any return: it is a hook).
+  const sendRef = useRef<(text: string) => void>(() => {});
+  useImperativeHandle(handle, () => ({ followUp: (text: string) => sendRef.current(text) }), []);
+
   if (status === 'idle' && past.length === 0) return null;
 
   const pick = (s: AskSource, askId?: string) => (e: React.MouseEvent) => {
@@ -204,9 +219,12 @@ export const AskPanel: React.FC<AskPanelProps> = ({
   };
 
   const followUpAction = followUps ? () => composer.current?.focus() : onFollowUp;
+  sendRef.current = sendFollowUp;
+  // A card shows the answer alone until the conversation has more than this turn.
+  const card = variant === 'card' && past.length === 0;
 
   return (
-    <div className={`${styles.panel} ${fill ? styles.fill : ''} ${className}`} aria-live="polite" aria-busy={asked.busy}>
+    <div className={`${styles.panel} ${fill ? styles.fill : ''} ${card ? styles.card : ''} ${className}`} aria-live="polite" aria-busy={asked.busy}>
       <div ref={thread} className={styles.thread} onScroll={fill ? onThreadScroll : undefined}>
       {past.map((t, i) => (
         <div key={i} className={styles.turn}>
@@ -220,7 +238,7 @@ export const AskPanel: React.FC<AskPanelProps> = ({
       ))}
       {status !== 'idle' && (
         <div className={styles.turn}>
-          <UserMessage>{asked.question}</UserMessage>
+          {!card && <UserMessage>{asked.question}</UserMessage>}
           <AssistantMessage label={label}>
             {searched(asked.filters)}
             {asked.answer && <div className={styles.answer}>{renderAnswer(asked.answer, citeFrom(asked.sources))}</div>}
@@ -275,4 +293,4 @@ export const AskPanel: React.FC<AskPanelProps> = ({
       )}
     </div>
   );
-};
+});

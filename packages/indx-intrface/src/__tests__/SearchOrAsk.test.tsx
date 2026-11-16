@@ -1114,6 +1114,78 @@ describe('SearchOrAsk, layout side', () => {
   });
 });
 
+describe('SearchOrAsk, layouts global and picks', () => {
+  globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+  /** The answers, recording each question and the history it came with; `picks` on the first. */
+  function answers(picks = false) {
+    const bodies: { question: string; history?: unknown[] }[] = [];
+    server.use(http.post(`${SOA}/ask`, async ({ request }) => {
+      bodies.push(await request.json() as { question: string; history?: unknown[] });
+      return sse([
+        ...(picks && bodies.length === 1 ? [['picks', { picks: [{ n: 1, documentKey: 11, title: 'Carol', why: 'Two women in love' }], search: null }] as [string, unknown]] : []),
+        ['text', { delta: `Answer ${bodies.length}.` }], ['done', { model: 'm', latencyMs: 1 }],
+      ]);
+    }));
+    return bodies;
+  }
+
+  const page = (props: Partial<React.ComponentProps<typeof SearchOrAsk>> = {}) => (
+    <SearchOrAsk filters={<div>the filter panels</div>} renderResult={r => <div>{String(r.title)}</div>} {...props} />
+  );
+
+  it('global is the default: asking turns the page to the answer, and the top field asks the follow-up', async () => {
+    settings(true, true, 'soft');
+    judge({ 'how do I add synonyms': 0.9 });
+    const bodies = answers();
+    render(page(), { wrapper });
+    const input = await screen.findByPlaceholderText('Search or ask');
+    await new Promise(r => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
+    fireEvent.click(await screen.findByText('Ask the assistant'));
+    await screen.findByText(/Answer 1\./);
+    expect(screen.getByText('the filter panels').closest('[hidden]')).not.toBeNull();
+    const followUp = await screen.findByPlaceholderText('Ask a follow-up');
+    fireEvent.change(followUp, { target: { value: 'and in bulk?' } });
+    fireEvent.keyDown(followUp, { key: 'Enter' });
+    await screen.findByText(/Answer 2\./);
+    expect(bodies.map(b => b.question)).toEqual(['how do I add synonyms', 'and in bulk?']);
+    expect(bodies[1].history?.length).toBe(1);
+  });
+
+  it('global starts no answer on its own on a proactive dataset: it offers instead', async () => {
+    settings(true, true, 'proactive');
+    judge({ 'how do I add synonyms': 0.9 });
+    const bodies = answers();
+    render(page(), { wrapper });
+    const input = await screen.findByPlaceholderText('Search or ask');
+    await new Promise(r => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
+    await screen.findByText('Ask the assistant about this');
+    await new Promise(r => setTimeout(r, 1500));
+    expect(bodies).toEqual([]);
+  });
+
+  it('picks: a proactive answer is a card with its picks in the filters\' column; a follow-up opens the conversation', async () => {
+    settings(true, true, 'proactive');
+    judge({ 'find queer movies': 0.9 });
+    answers(true);
+    render(page({ layout: 'picks' }), { wrapper });
+    const input = await screen.findByPlaceholderText('Search or ask');
+    await new Promise(r => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: 'find queer movies' } });
+    await screen.findByText(/Answer 1\./, {}, { timeout: 3000 });
+    expect(await screen.findByText('Two women in love')).toBeTruthy();
+    expect(screen.queryByText('the filter panels')).toBeNull();
+    // A card: the answer without the question over it, no follow-up field yet.
+    expect(screen.queryByPlaceholderText('Ask a follow-up…')).toBeNull();
+    fireEvent.click(screen.getByText('Ask a follow-up'));
+    expect(await screen.findByPlaceholderText('Ask a follow-up…')).toBeTruthy();
+    fireEvent.click(screen.getByText('Search and filters'));
+    expect(await screen.findByText('the filter panels')).toBeTruthy();
+  });
+});
+
 describe('SearchInput onAsk', () => {
   // SearchField measures its chip row; jsdom has no ResizeObserver.
   globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;

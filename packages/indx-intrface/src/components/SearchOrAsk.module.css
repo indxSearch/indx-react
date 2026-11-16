@@ -62,3 +62,19 @@
 /* A panel switched away stays hidden whatever else it is (the assistant's own display: flex above,
    of the same weight, showed the empty assistant under the filters, 16 Nov 2026). */
 .sidePanels > .sideBody[hidden] { display: none; }
+
+/* global and picks: the field on top, the page under it. */
+.global { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: var(--spacing); }
+.global > .header { padding-bottom: 4px; }
+.globalSearch { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+.globalSearch[hidden], .globalAnswer[hidden] { display: none; }
+.global.narrow .globalSearch, .global.narrow .globalAnswer { grid-template-columns: minmax(0, 1fr); }
+.globalSearch:not(:has(> .filters)) { grid-template-columns: minmax(0, 1fr); }
+.filters { min-width: 0; }
+/* global's answer: the conversation, and beside it what the assistant found. */
+.globalAnswer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; padding: var(--spacing); }
+.conversation { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.found { min-width: 0; }
+.picksAnswer[hidden] { display: none; }
+.picksAnswer { margin-bottom: 12px; }
+@media (max-width: 800px) { .globalSearch, .globalAnswer { grid-template-columns: minmax(0, 1fr); } }

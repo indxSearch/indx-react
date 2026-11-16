@@ -387,9 +387,24 @@ the list becomes what the assistant found.
 </SearchProvider>
 ```
 
-`switcher` chooses how the column switches (`tabs`, `buttons`, `rail`, `rail-labels`), `words` the
-offer's words and `labels` the layout's own, `results` the rest of SearchResults' props, and
+Three layouts:
+
+- **`global`** (the default): one field on top that searches or asks, with Search | Ask beside it.
+  Asking turns the page into the answer, with what the assistant found beside it, and the same field
+  asks the follow-ups. Search brings the results and filters back. It never starts an answer on its
+  own: on a proactive dataset it offers instead.
+- **`side`**: the column beside the results switches between your filters and the assistant, and the
+  list becomes what the assistant found.
+- **`picks`**: once an answer comes, its picks take the filters' place, beside it. Started by
+  proactive, the answer is a card until the visitor asks a follow-up. The layout for proactive.
+
+`switcher` chooses how `side`'s column switches (`tabs`, `buttons`, `rail`, `rail-labels`), `words`
+the offer's words and `labels` the layout's own, `results` the rest of SearchResults' props, and
 `restore` your page's own start, which Clear runs again after the assistant put an order on.
+
+The parts are yours too, for a layout of your own: `AskPicksList` (the picks as a narrow list),
+`AskPanel`'s `variant="card"` and its handle's `followUp(text)` (ask the next question from a field of
+your own), and `useSearchOrAsk({ proactive: false })` for a page that should start no answer itself.
 
 ### The conversation on the page: `useAskFlow`
 

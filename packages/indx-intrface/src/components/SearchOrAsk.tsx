@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Base, Button, Composer, StreamStatus, Suggestions, Tabs, Tooltip } from '@indxsearch/systm';
-import { Ai_agent, Compose, Sliders_horizontal } from '@indxsearch/pixl';
-import type { SearchContextType } from '../context/SearchContext';
+import { Base, Button, Composer, SearchField, SegmentedControl, StreamStatus, Suggestions, Tabs, Tooltip } from '@indxsearch/systm';
+import { Ai_agent, Compose, Search, Sliders_horizontal } from '@indxsearch/pixl';
+import { useSearchContext, type SearchContextType } from '../context/SearchContext';
 import { useSearchOrAsk } from '../hooks/useSearchOrAsk';
 import { useAskFlow } from '../hooks/useAskFlow';
 import type { SearchOrAskMode } from '../utils/searchOrAsk';
@@ -9,7 +9,8 @@ import type { SearchOrAskState } from '../hooks/useSearchOrAsk';
 import { SearchInput } from './SearchInput';
 import { SearchResults, type SearchResultsProps } from './SearchResults';
 import { AskOffer, type AskOfferProps } from './AskOffer';
-import { AskPanel } from './AskPanel';
+import { AskPanel, type AskPanelHandle } from './AskPanel';
+import { AskPicksList } from './AskPicksList';
 import styles from './SearchOrAsk.module.css';
 
 /** The words of the layout's own controls; the offer's are AskOffer's (`words`). */
@@ -20,6 +21,10 @@ export interface SearchOrAskLabels {
   searching: string;
   composer: string;
   showResults: string;
+  search: string;
+  ask: string;
+  followUp: string;
+  backToSearch: string;
 }
 
 const LABELS: SearchOrAskLabels = {
@@ -29,12 +34,24 @@ const LABELS: SearchOrAskLabels = {
   searching: 'The assistant is searching…',
   composer: 'Ask the assistant…',
   showResults: 'Show results',
+  search: 'Search',
+  ask: 'Ask',
+  followUp: 'Ask a follow-up',
+  backToSearch: 'Search and filters',
 };
 
 export interface SearchOrAskProps {
-  /** Where the answer lives. `side`: the column beside the results switches between the filters and
-   *  the assistant, and the list becomes what the assistant found. (`global` and `picks` follow.) */
-  layout?: 'side';
+  /** Where the answer lives (16 Nov 2026, Notes/search-or-ask-kit-plan-2026-11-16.md).
+   *  - `global` (default): one field on top that searches or asks, with Search | Ask beside it.
+   *    Asking turns the page into the answer: the conversation, and beside it what the assistant
+   *    found; follow-ups are typed into the same field. Search brings the results and filters back.
+   *    It starts no answer on its own: a proactive dataset is inviting here.
+   *  - `side`: the column beside the results switches between the filters and the assistant, and the
+   *    list becomes what the assistant found. The Indx demos' layout.
+   *  - `picks`: once the answer comes, the filters' column holds the picks and the main column the
+   *    answer, a card when proactive started it (Ask a follow-up opens the conversation). The
+   *    proactive layout. */
+  layout?: 'global' | 'side' | 'picks';
   /** The filter panels: the column's Filters. */
   filters?: React.ReactNode;
   /** A result, as SearchResults draws it. */
@@ -101,10 +118,33 @@ type Panel = 'filters' | 'assistant';
  * </SearchProvider>
  * ```
  */
-export const SearchOrAsk: React.FC<SearchOrAskProps> = ({
+export const SearchOrAsk: React.FC<SearchOrAskProps> = ({ layout = 'global', ...props }) =>
+  layout === 'side' ? <SideLayout {...props} /> : layout === 'picks' ? <PicksLayout {...props} /> : <GlobalLayout {...props} />;
+
+type LayoutProps = Omit<SearchOrAskProps, 'layout'>;
+
+/** The empty assistant: what it does, questions to start from, its own field. */
+function EmptyAssistant({ intro, examples, onAsk, onExample, placeholder }:
+  { intro?: React.ReactNode; examples?: string[]; onAsk: (text: string) => void; onExample: (text: string) => void; placeholder: string }) {
+  const [draft, setDraft] = useState('');
+  return (
+    <div className={styles.assistantEmpty}>
+      {intro && <p>{intro}</p>}
+      {examples && examples.length > 0 && <Suggestions items={examples} onPick={onExample} />}
+      <Composer value={draft} onChange={setDraft} onSend={t => { setDraft(''); onAsk(t); }} placeholder={placeholder} aria-label={placeholder} />
+    </div>
+  );
+}
+
+/** In the results' place while the page waits for the assistant's search. */
+function Working({ text }: { text: string }) {
+  return <div className={styles.working}><StreamStatus spinner="searching">{text}</StreamStatus></div>;
+}
+
+function SideLayout({
   filters, renderResult, results, mode, intro, examples, restore, switcher = 'tabs', offer = 'row', words,
   labels, placeholder, autoFocus = true, narrowBelow = 800, onJudged, className = '',
-}) => {
+}: LayoutProps) {
   const said = { ...LABELS, ...labels };
   const ref = useRef<HTMLDivElement>(null);
   const narrow = useNarrow(ref, narrowBelow);
@@ -183,11 +223,7 @@ export const SearchOrAsk: React.FC<SearchOrAskProps> = ({
               <AskPanel key={flow.run} {...flow.panelProps} followUps fill className={styles.askFill} />
             </>
           ) : (
-            <div className={styles.assistantEmpty}>
-              {intro && <p>{intro}</p>}
-              {examples && examples.length > 0 && <Suggestions items={examples} onPick={askExample} />}
-              <Composer value={draft} onChange={setDraft} onSend={askHere} placeholder={said.composer} aria-label={said.composer} />
-            </div>
+            <EmptyAssistant intro={intro} examples={examples} onAsk={askHere} onExample={askExample} placeholder={said.composer} />
           )}
         </div>
       </div>
@@ -214,9 +250,7 @@ export const SearchOrAsk: React.FC<SearchOrAskProps> = ({
           {narrow && open && <div className={styles.mobilePanel}>{side}</div>}
           <div className={styles.body} hidden={narrow && open}>
             {offer === 'row' && flow.offerShown && <AskOffer searchOrAsk={sor} onAsk={ask} words={words} className={styles.offer} />}
-            {flow.waiting && (
-              <div className={styles.working}><StreamStatus spinner="searching">{said.searching}</StreamStatus></div>
-            )}
+            {flow.waiting && <Working text={said.searching} />}
             {/* The list stays under the offer, dimmed when the judge reads what is asked about as not
                 in it. Only the wait after asking hides it. */}
             <div hidden={flow.waiting}>
@@ -230,4 +264,142 @@ export const SearchOrAsk: React.FC<SearchOrAskProps> = ({
       </Base>
     </div>
   );
-};
+}
+
+// ── global: one field that searches or asks, and the page turns to the answer ──────────────────
+
+function GlobalLayout({
+  filters, renderResult, results, mode, intro, examples, restore, words, labels, placeholder, autoFocus = true,
+  narrowBelow = 800, onJudged, className = '',
+}: LayoutProps) {
+  const said = { ...LABELS, ...labels };
+  const ref = useRef<HTMLDivElement>(null);
+  const narrow = useNarrow(ref, narrowBelow);
+  // An answer here replaces the page: none starts on its own.
+  const sor = useSearchOrAsk({ mode, proactive: false });
+  const flow = useAskFlow({ searchOrAsk: sor, restore });
+  const panel = useRef<AskPanelHandle>(null);
+  // SearchField takes no ref: the ask field is reached through its wrapper.
+  const field = useRef<HTMLDivElement>(null);
+  const focusField = () => field.current?.querySelector('input')?.focus();
+  const [view, setView] = useState<'search' | 'ask'>('search');
+  const [draft, setDraft] = useState('');
+  useEffect(() => { onJudged?.(sor); }, [onJudged, sor]);
+
+  const ask = (text: string, how?: { proactive?: boolean }) => { flow.ask(text, how); setView('ask'); setDraft(''); };
+  const askExample = (text: string) => { flow.askExample(text); setView('ask'); };
+  // In Ask, the top field asks: the first question starts the conversation, the next ones follow up.
+  const send = () => {
+    const text = draft.trim();
+    if (!text) return;
+    setDraft('');
+    if (flow.question) panel.current?.followUp(text);
+    else ask(text);
+  };
+
+  const modeSwitch = (
+    <SegmentedControl<'search' | 'ask'> size="micro" value={view} onChange={setView} aria-label={`${said.search} or ${said.ask}`}
+      items={[{ value: 'search', label: said.search, icon: <Search color="currentColor" /> }, { value: 'ask', label: said.ask, icon: <Ai_agent color="currentColor" /> }]} />
+  );
+
+  return (
+    <div className={`${styles.wrapper} ${className}`} ref={ref}>
+      <Base className={`${styles.global} ${narrow ? styles.narrow : ''}`}>
+        <div className={styles.header}>
+          {modeSwitch}
+          {view === 'search' ? (
+            <SearchInput showFocus={false} className={styles.searchInput} autoFocus={autoFocus} askOffer="door"
+                         {...flow.inputProps} onAsk={ask} {...(placeholder ? { placeholder } : {})} />
+          ) : (
+            <div ref={field} className={styles.searchInput}><SearchField value={draft} autoFocus clearable={false} searchIcon={<Ai_agent />}
+                         placeholder={flow.question ? said.followUp : said.composer} aria-label={flow.question ? said.followUp : said.composer}
+                         onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDraft(e.target.value)}
+                         onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }} /></div>
+          )}
+        </div>
+        {/* The search, with its filters. */}
+        <div className={styles.globalSearch} hidden={view !== 'search'}>
+          {filters && !narrow && <div className={styles.filters}>{filters}</div>}
+          <div className={styles.body}>
+            {flow.offerShown && <AskOffer searchOrAsk={sor} onAsk={ask} words={words} className={styles.offer} />}
+            <SearchResults {...results} searchOrAsk={sor}>{renderResult}</SearchResults>
+          </div>
+        </div>
+        {/* The answer: kept while the visitor looks at the search, so going back keeps the conversation. */}
+        <div className={styles.globalAnswer} hidden={view !== 'ask'}>
+          {flow.question ? (
+            <>
+              <div className={styles.conversation}>
+                <div className={styles.assistantHead}>
+                  <Button variant="ghost" size="micro" iconLeft={<Compose />} onClick={flow.newConversation}>{said.newConversation}</Button>
+                </div>
+                <AskPanel ref={panel} key={flow.run} {...flow.panelProps} onFollowUp={focusField} />
+              </div>
+              <div className={styles.found}>
+                {flow.waiting ? <Working text={said.searching} /> : <SearchResults {...results} searchOrAsk={sor}>{renderResult}</SearchResults>}
+              </div>
+            </>
+          ) : (
+            <div className={styles.conversation}>
+              <EmptyAssistant intro={intro} examples={examples} onAsk={ask} onExample={askExample} placeholder={said.composer} />
+            </div>
+          )}
+        </div>
+      </Base>
+    </div>
+  );
+}
+
+// ── picks: the answer, and the picks in the filters' place ───────────────────────────────────────
+
+function PicksLayout({
+  filters, renderResult, results, mode, restore, words, labels, placeholder, autoFocus = true, onJudged, className = '',
+}: LayoutProps) {
+  const said = { ...LABELS, ...labels };
+  const { state } = useSearchContext();
+  const sor = useSearchOrAsk({ mode });
+  const flow = useAskFlow({ searchOrAsk: sor, restore });
+  // Ask a follow-up turns a proactive answer's card into the conversation; Search and filters goes
+  // back to the search, the answer kept for the next question.
+  const [following, setFollowing] = useState(false);
+  const [backToSearch, setBackToSearch] = useState(false);
+  useEffect(() => { onJudged?.(sor); }, [onJudged, sor]);
+  useEffect(() => { setFollowing(false); setBackToSearch(false); }, [flow.run]);
+
+  // The answer is the page while it is for what is in the field: asked, or started on its own for it.
+  const answering = !!flow.question && !backToSearch
+    && (flow.asked || (flow.proactive && state.query.trim() === flow.question));
+  const picks = answering && flow.picks && flow.picks.picks.length > 0 ? flow.picks.picks : null;
+  const card = flow.proactive && !following;
+
+  return (
+    <div className={`${styles.wrapper} ${className}`}>
+      <Base className={styles.global}>
+        <div className={styles.header}>
+          <SearchInput showFocus={false} className={styles.searchInput} autoFocus={autoFocus} askOffer="door"
+                       {...flow.inputProps} {...(placeholder ? { placeholder } : {})} />
+        </div>
+        <div className={styles.globalSearch}>
+          <div className={styles.filters}>
+            {picks ? <AskPicksList picks={picks} onBack={() => setBackToSearch(true)} labels={{ back: said.backToSearch }} />
+              : filters}
+          </div>
+          <div className={styles.body}>
+            {!answering && flow.offerShown && <AskOffer searchOrAsk={sor} onAsk={flow.ask} words={words} className={styles.offer} />}
+            {flow.question && (
+              <div hidden={!answering} className={styles.picksAnswer}>
+                <AskPanel key={flow.run} {...flow.panelProps} variant={card ? 'card' : 'conversation'}
+                          followUps={!card} onFollowUp={() => setFollowing(true)} />
+              </div>
+            )}
+            {answering && flow.waiting && <Working text={said.searching} />}
+            {/* With the picks beside the answer, the list is theirs; without them, the search's. */}
+            <div hidden={(answering && !!picks) || (answering && flow.waiting)}>
+              <SearchResults {...results} searchOrAsk={sor}>{renderResult}</SearchResults>
+            </div>
+          </div>
+        </div>
+      </Base>
+    </div>
+  );
+}

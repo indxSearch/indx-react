@@ -29,6 +29,9 @@ export interface AskFlow {
   proactive: boolean;
   /** The answer's status, as AskPanel reports it. */
   status: AskStatus;
+  /** The records the assistant picked for this conversation, null before any: a proactive answer's
+   *  too, which the panel does not make the page's list (SearchOrAsk's picks layout lists them). */
+  picks: AskPicks | null;
   /** Asked, and the field still holds what was asked: the answer is what the page is about. Typing
    *  hands the field back to the judge (and the search). A proactive start leaves the page as the
    *  visitor has it, so it is never `asked`. */
@@ -94,6 +97,7 @@ export function useAskFlow({ searchOrAsk: sor, restore, settleMs = 350, maxWaitM
   const [run, setRun] = useState(0);
   const [proactive, setProactive] = useState(false);
   const [status, setStatus] = useState<AskStatus>('idle');
+  const [picks, setPicks] = useState<AskPicks | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   // Typing after asking hands the field back to the judge; the assistant's own search (it rewrites
   // the query) must not, which is why it is the keys that count and not the text.
@@ -108,6 +112,7 @@ export function useAskFlow({ searchOrAsk: sor, restore, settleMs = 350, maxWaitM
     setProactive(!!how?.proactive);
     setRun(r => r + 1);
     setStatus('idle');
+    setPicks(null);
     // An answer the field started on its own leaves the page as the visitor has it: the results
     // stay, and typing on is typing, not a search the assistant made.
     setTypedSinceAsk(!!how?.proactive);
@@ -115,7 +120,7 @@ export function useAskFlow({ searchOrAsk: sor, restore, settleMs = 350, maxWaitM
   }, []);
   const askExample = useCallback((text: string) => { setQuery(text); ask(text); }, [setQuery, ask]);
   const askHere = ask;
-  const newConversation = useCallback(() => { setQuestion(null); setRun(r => r + 1); setPending(null); }, []);
+  const newConversation = useCallback(() => { setQuestion(null); setRun(r => r + 1); setPending(null); setPicks(null); }, []);
 
   const onFilters = useCallback((f: AskFilters) => {
     // A proactive answer's search stays in the answer: the visitor did not ask for the list to change.
@@ -125,7 +130,7 @@ export function useAskFlow({ searchOrAsk: sor, restore, settleMs = 350, maxWaitM
     setPending({ phase: 'applied', before: state.queryId });
   }, [proactive, suggestion, state.queryId]);
   // The picks are the list as soon as they come (AskPanel puts them on the provider): stop waiting.
-  const onPicks = useCallback(() => setPending(null), []);
+  const onPicks = useCallback((p: AskPicks) => { setPicks(p); setPending(null); }, []);
 
   // Settled, not merely landed: after the filters the page searches more than once, so the list is
   // shown once no new search has landed for settleMs.
@@ -157,7 +162,7 @@ export function useAskFlow({ searchOrAsk: sor, restore, settleMs = 350, maxWaitM
   const text = state.query.trim();
   const asked = question != null && !typedSinceAsk;
   return {
-    question, run, proactive, status, asked,
+    question, run, proactive, status, picks, asked,
     waiting: asked && pending != null,
     // Until this text is asked; typing on from it brings the offer back with the judge's next reading.
     offerShown: !asked && !(question != null && question === text),
