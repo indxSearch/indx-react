@@ -4,7 +4,7 @@ import { SearchField, Button, Chip, Tooltip, Kbd, ShimmerText, Popover } from '@
 import type { InputSize } from '@indxsearch/systm';
 import { Ai_agent, Filter, Fuzzy_search } from '@indxsearch/pixl';
 import { useSearchOrAsk, type SearchOrAskState } from '../hooks/useSearchOrAsk';
-import { QuickAnswer } from './QuickAnswer';
+import { AskOffer } from './AskOffer';
 import { ActiveFiltersPanel } from './ActiveFiltersPanel';
 import styles from './SearchInput.module.css';
 
@@ -17,24 +17,26 @@ export interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputEle
    *  popover to see and remove one by one, "Nearest" when no result reached the coverage bar, and
    *  "No results". */
   showStatus?: boolean;
-  /** Search or ask: when given, and the dataset has it switched on, an offer to ask appears in
-   *  the chip row while the visitor types something an answer would serve. A strong offer also
-   *  makes Enter ask. Called with the text to ask; show the answer with `AskPanel`. The dataset's
-   *  mode decides how forward the offer is: in `open`, `inviting` and `proactive` an Ask button is
-   *  there whenever something is typed and Enter asks; `inviting` and `proactive` also invite early
-   *  ("For a quick answer, type a bit more"); in `proactive` the field asks on its own once the
-   *  judge is sure, with `{ proactive: true }`, which the page passes to `AskPanel`. While asking is
-   *  held (the provider refusing answers, the day's calls spent) nothing is offered in any mode. */
+  /** Search or ask: when given, and the dataset has it switched on, the field offers to ask. Called
+   *  with the text to ask; show the answer with `AskPanel`. The field has the door, a quiet Ask
+   *  wherever the dataset's mode allows asking (the hook's `door`), and Enter asks on the sure offer
+   *  only (`enterAsks`); otherwise Enter is the search field's. In `proactive` the field asks on its
+   *  own once the judge is sure, with `{ proactive: true }`, which the page passes to `AskPanel`.
+   *  While asking is held (the provider refusing answers, the day's calls spent) nothing is offered. */
   onAsk?: (text: string, how?: { proactive: boolean }) => void;
   /** The offer, when the page runs `useSearchOrAsk` itself (to show it elsewhere too, or to use
    *  `describes`): the field then shows this one and does not judge again. */
   searchOrAsk?: SearchOrAskState;
-  /** Where the offer to ask shows. `chip` (default): a button in the field's chip row. `below`: a
-   *  QuickAnswer under the field, as on the Indx docs. The row keeps its height while Search or ask
-   *  is on, so an offer appearing moves nothing under it. `none`: the field shows no offer; the page
-   *  shows it itself, with `QuickAnswer` above the results or from `searchOrAsk`. Enter still asks
-   *  on a strong offer, and proactive still answers on its own. */
-  askOffer?: 'chip' | 'below' | 'none';
+  /** What the field shows of the offer (16 Nov 2026).
+   *  - `chip` (default), for a page that draws no offer row: the door, which turns primary with the
+   *    Enter key on the sure offer, the hint and proactive's Thinking in its place.
+   *  - `door`, for a page that draws `AskOffer` above its results: only the quiet Ask, the same words
+   *    every time; the row says the rest.
+   *  - `none`: nothing; the page draws it all from `searchOrAsk`.
+   *  - `below` (deprecated): the door, and `AskOffer` under the field, its height kept while Search
+   *    or ask is on. Put `AskOffer` above the results instead.
+   *  In every case Enter asks on the sure offer, and proactive still answers on its own. */
+  askOffer?: 'chip' | 'door' | 'below' | 'none';
 }
 
 export const SearchInput: React.FC<SearchInputProps> = ({
@@ -75,8 +77,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   const sor = searchOrAsk ?? own;
   // Only while the offer is for what is in the field (it extends the judged text): typing on keeps
   // it, a backspace takes it away until the judge has read the new text.
-  const strongOffer = sor.quick === 'ready';
-  const enterAsks = strongOffer || sor.askAnytime;
+  const enterAsks = sor.enterAsks;
 
   // Proactive: the answer starts on the pause where the judge is sure, once per text, and only
   // while the field still holds that text.
@@ -89,8 +90,14 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   }, [sor.answerNow, query, onAsk]);
   // Once proactive has started the answer for what is in the field, the chip has nothing more to say.
   const started = answered.current !== null && answered.current === query.trim();
-  // What the chip shows: the hook's quick state, as QuickAnswer draws it.
-  const chip = !onAsk || !hasQuery || started ? 'none' : sor.quick;
+  // What the chip shows. The door in every placement but none; with `chip` (no row on the page) the
+  // offer row's states too, in the chip's place: the hint, the sure offer, Thinking.
+  const place = askOffer === 'below' ? 'door' : askOffer;
+  const chip: 'none' | 'door' | 'hint' | 'ready' | 'thinking' =
+    !onAsk || !hasQuery || started || place === 'none' ? 'none'
+    : place === 'chip' && sor.offerRow !== 'none' ? sor.offerRow
+    : sor.door ? 'door'
+    : 'none';
 
   // While asking is on the field invites both, unless the page chose its own words (a placeholder
   // prop, or placeholderText in the search settings).
@@ -132,24 +139,23 @@ export const SearchInput: React.FC<SearchInputProps> = ({
       onKeyDown={keyDown}
       {...rest}
     >
-      {askOffer === 'chip' && chip === 'thinking' && (
+      {chip === 'thinking' && (
         // Proactive, about to answer on its own: no button to press, only the sweep.
         <span className={styles.thinking} aria-live="polite"><Ai_agent /><ShimmerText>Thinking</ShimmerText></span>
       )}
-      {askOffer === 'chip' && (chip === 'ready' || chip === 'invite' || chip === 'hint' || chip === 'ask') && (
+      {(chip === 'door' || chip === 'hint' || chip === 'ready') && (
         <Button
           variant={chip === 'ready' ? 'primary' : 'ghost'}
           className={chip === 'ready' ? styles.askStrong : undefined}
           size="micro"
           iconLeft={<Ai_agent />}
-          // A strong offer is what Enter asks, so the button says so with the key.
+          // The sure offer is what Enter asks, so the button says so with the key.
           iconRight={chip === 'ready' ? <Kbd>Enter ↵</Kbd> : undefined}
           onClick={ask}
-          title={enterAsks ? 'Enter asks' : undefined}
+          title={enterAsks ? 'Enter asks' : 'Ask the assistant'}
         >
-          {chip === 'ready' ? 'Ask'
-            : chip === 'hint' ? <ShimmerText>For a quick answer, type a bit more</ShimmerText>
-            : chip === 'invite' ? 'Ask about this'
+          {chip === 'hint' ? <ShimmerText>Type a bit more to ask</ShimmerText>
+            : chip === 'ready' && sor.offerKind === 'describe' ? 'Explore'
             : 'Ask'}
         </Button>
       )}
@@ -200,7 +206,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
     <div className={styles.withOffer}>
       {field}
       <div className={styles.offerRow}>
-        {!started && <QuickAnswer searchOrAsk={sor} onAsk={ask} className={styles.offerQuick} />}
+        {!started && <AskOffer searchOrAsk={sor} onAsk={ask} className={styles.offerQuick} />}
       </div>
     </div>
   );

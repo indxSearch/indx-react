@@ -7,6 +7,7 @@ import { useSearchOrAsk } from '../hooks/useSearchOrAsk';
 import { useFilterSuggestion, localFilters } from '../hooks/useFilterSuggestion';
 import { AskPanel } from '../components/AskPanel';
 import { QuickAnswer } from '../components/QuickAnswer';
+import { AskOffer } from '../components/AskOffer';
 import { SearchInput } from '../components/SearchInput';
 import { SearchResults } from '../components/SearchResults';
 import { nextOffer, triggers, DEFAULT_THRESHOLDS } from '../utils/searchOrAsk';
@@ -724,29 +725,38 @@ describe('modes', () => {
     expect(forward.result.current.mode).toBe('inviting');
   });
 
-  it('open shows its plain Ask in QuickAnswer too, where the field shows no offer', async () => {
+  it('open draws no row for a text the judge has nothing to say about: the field\'s door is there', async () => {
     settings(true, true, 'open');
     judge({ synonyms: 0.05 });
+    const asked: string[] = [];
     function Row() {
       const sor = useSearchOrAsk({ pauseMs: 10 });
-      return <><SearchInput askOffer="none" searchOrAsk={sor} onAsk={() => {}} /><QuickAnswer searchOrAsk={sor} onAsk={() => {}} /></>;
+      return <><SearchInput askOffer="door" searchOrAsk={sor} onAsk={t => asked.push(t)} /><AskOffer searchOrAsk={sor} onAsk={() => {}} /></>;
     }
     render(<Row />, { wrapper });
     const input = await screen.findByRole('textbox');
     await new Promise(r => setTimeout(r, 50));
     fireEvent.change(input, { target: { value: 'synonyms' } });
-    await screen.findByText('to ask');
-    expect(screen.getByText('Ask')).toBeTruthy();
+    await screen.findByText('Ask');
+    await new Promise(r => setTimeout(r, 100));
+    // No row repeating the text (16 Nov 2026): it only speaks when there is something to say.
+    expect(screen.queryByText('Ask the assistant about this')).toBeNull();
+    expect(screen.queryByText('synonyms')).toBeNull();
+    fireEvent.click(screen.getByText('Ask'));
+    expect(asked).toEqual(['synonyms']);
   });
 
-  it('open lets Enter ask whatever the judge says, with an Ask button there', async () => {
+  it('open: Enter searches on a lookup, and the door asks on a click', async () => {
     settings(true, true, 'open');
     judge({ synonyms: 0.05 });
     render(<Page />, { wrapper });
     const input = await screen.findByRole('textbox');
     fireEvent.change(input, { target: { value: 'synonyms' } });
     await screen.findByText('Ask');
+    await new Promise(r => setTimeout(r, 100));
     fireEvent.keyDown(input, { key: 'Enter' });
+    expect(screen.getByTestId('asked').textContent).toBe('');
+    fireEvent.click(screen.getByText('Ask'));
     expect(screen.getByTestId('asked').textContent).toBe('synonyms');
   });
 
@@ -759,7 +769,7 @@ describe('modes', () => {
     // Wait for the settings, then the first word alone: the hint, from the judge's low score.
     await new Promise(r => setTimeout(r, 50));
     fireEvent.change(input, { target: { value: 'How' } });
-    await screen.findByText('For a quick answer, type a bit more');
+    await screen.findByText('Type a bit more to ask');
     fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
     // After a second of stillness, not on the pause.
     await waitFor(() => expect(screen.getByTestId('asked').textContent).toBe('proactive:how do I add synonyms'), { timeout: 3000 });
@@ -777,7 +787,7 @@ describe('modes', () => {
     fireEvent.change(input, { target: { value: 'what type is' } });
     // Sure, but still being typed: the hint to type on, not an answer.
     await new Promise(r => setTimeout(r, 1500));
-    expect(screen.getByText('For a quick answer, type a bit more')).toBeTruthy();
+    expect(screen.getByText('Type a bit more to ask')).toBeTruthy();
     expect(screen.getByTestId('asked').textContent).toBe('');
   });
 
@@ -790,7 +800,7 @@ describe('modes', () => {
     fireEvent.change(input, { target: { value: 'pikachu' } });
     await screen.findByText('Ask');
     await new Promise(r => setTimeout(r, 400));
-    expect(screen.queryByText('For a quick answer, type a bit more')).toBeNull();
+    expect(screen.queryByText('Type a bit more to ask')).toBeNull();
   });
 
   it('proactive never offers the full Ask button: it thinks, then answers', async () => {
@@ -807,28 +817,49 @@ describe('modes', () => {
     await waitFor(() => expect(screen.queryByText('Thinking')).toBeNull());
   });
 
-  it('QuickAnswer draws each state, and asks on a click', () => {
+  it('AskOffer draws the hint, the sure offer by its kind, and Thinking, and asks on a click', () => {
     const asked: string[] = [];
-    const base = { available: true, text: 'how do I add synonyms', stands: true } as const;
-    const draw = (quick: 'hint' | 'ready' | 'thinking' | 'invite' | 'none' | 'ask') =>
-      render(<QuickAnswer searchOrAsk={{ ...base, quick } as never} onAsk={t => asked.push(t)} />);
+    const base = { available: true, text: 'skummel krim', stands: true, p: 0.04, criteria: 0.8, found: 0.77 } as const;
+    const draw = (offerRow: string, offerKind: string | null = null, words?: Parameters<typeof AskOffer>[0]['words']) =>
+      render(<AskOffer searchOrAsk={{ ...base, offerRow, offerKind } as never} onAsk={t => asked.push(t)} words={words} />);
     const hint = draw('hint');
-    fireEvent.click(screen.getByText('For a quick answer, type a bit more'));
+    fireEvent.click(screen.getByText('Type a bit more to ask the assistant'));
     hint.unmount();
-    const ready = draw('ready');
-    expect(screen.getByText('how do I add synonyms')).toBeTruthy();
-    fireEvent.click(screen.getByText('Ask the assistant'));
-    ready.unmount();
+    // The sure offer says only what the judge read, and never repeats the typed text.
+    for (const [kind, line, button] of [
+      ['ask', 'Ask the assistant about this', 'Ask the assistant'],
+      ['notFound', 'Not among these results', 'Ask the assistant'],
+      ['describe', 'Let the assistant pick the best matches', 'Explore'],
+    ]) {
+      const ready = draw('ready', kind);
+      expect(screen.getByText(line)).toBeTruthy();
+      expect(screen.queryByText('skummel krim')).toBeNull();
+      fireEvent.click(screen.getByText(button));
+      ready.unmount();
+    }
     const thinking = draw('thinking');
     expect(screen.getByText('Thinking')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
     thinking.unmount();
     expect(draw('none').container.textContent).toBe('');
     cleanupAll();
-    // Open's plain Ask, where the judge has nothing to say: the text, and a quiet button.
-    draw('ask');
-    fireEvent.click(screen.getByText('Ask'));
-    expect(asked).toEqual(['how do I add synonyms', 'how do I add synonyms', 'how do I add synonyms']);
+    expect(asked).toEqual(Array(4).fill('skummel krim'));
+  });
+
+  it('AskOffer is worded by the page from what it is about to say, the rest kept', () => {
+    const seen: unknown[] = [];
+    const base = { available: true, text: 'skummel krim', stands: true, p: 0.04, criteria: 0.8, found: 0.77, offerRow: 'ready', offerKind: 'describe' } as const;
+    render(<AskOffer searchOrAsk={base as never} onAsk={() => {}} words={o => { seen.push(o); return o.kind === 'describe' ? { action: 'Få hjelp av assistenten' } : undefined; }} />);
+    expect(screen.getByText('Få hjelp av assistenten')).toBeTruthy();
+    expect(screen.getByText('Let the assistant pick the best matches')).toBeTruthy();
+    expect(seen[0]).toEqual({ row: 'ready', kind: 'describe', p: 0.04, criteria: 0.8, found: 0.77, text: 'skummel krim' });
+  });
+
+  it('QuickAnswer is AskOffer, its labels on the words', () => {
+    const base = { available: true, text: 'how do I add synonyms', stands: true, offerRow: 'ready', offerKind: 'ask' } as const;
+    render(<QuickAnswer searchOrAsk={base as never} onAsk={() => {}} labels={{ ready: 'Spør assistenten' }} />);
+    expect(screen.getByText('Spør assistenten')).toBeTruthy();
+    expect(screen.queryByText('how do I add synonyms')).toBeNull();
   });
 
   it('inviting sweeps from the hint score, and answers only when asked', async () => {
@@ -838,7 +869,7 @@ describe('modes', () => {
     const input = await screen.findByRole('textbox');
     await new Promise(r => setTimeout(r, 50));
     fireEvent.change(input, { target: { value: 'How' } });
-    await screen.findByText('For a quick answer, type a bit more');
+    await screen.findByText('Type a bit more to ask');
     fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
     await screen.findByText('Ask');
     await new Promise(r => setTimeout(r, 1500));
@@ -869,30 +900,30 @@ describe('modes', () => {
     expect(bodies[0]).toEqual({ question: 'how do I add synonyms', proactive: true });
   });
 
-  it('soft shows the quiet offer as "Ask about this", and Enter does not ask on it', async () => {
+  it('soft opens the door on a maybe, the same Ask, and Enter does not ask on it', async () => {
     settings(true, true, 'soft');
     judge({ 'how do I add synonyms': 0.5 });
     render(<Page />, { wrapper });
     const input = await screen.findByRole('textbox');
     await new Promise(r => setTimeout(r, 50));
     fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
-    await screen.findByText('Ask about this');
+    await screen.findByText('Ask');
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(screen.getByTestId('asked').textContent).toBe('');
-    fireEvent.click(screen.getByText('Ask about this'));
+    fireEvent.click(screen.getByText('Ask'));
     expect(screen.getByTestId('asked').textContent).toBe('how do I add synonyms');
   });
 
-  it('inviting lets Enter ask on the hint', async () => {
+  it('inviting does not let Enter ask on the hint: only on the sure offer', async () => {
     settings(true, true, 'inviting');
     judge({ 'how do I add': 0.39 });
     render(<Page />, { wrapper });
     const input = await screen.findByRole('textbox');
     await new Promise(r => setTimeout(r, 50));
     fireEvent.change(input, { target: { value: 'how do I add' } });
-    await screen.findByText('For a quick answer, type a bit more');
+    await screen.findByText('Type a bit more to ask');
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(screen.getByTestId('asked').textContent).toBe('how do I add');
+    expect(screen.getByTestId('asked').textContent).toBe('');
   });
 
   for (const mode of ['open', 'inviting', 'proactive']) {
@@ -905,7 +936,7 @@ describe('modes', () => {
       fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
       await new Promise(r => setTimeout(r, 1300));
       expect(screen.queryByText('Ask')).toBeNull();
-      expect(screen.queryByText('For a quick answer, type a bit more')).toBeNull();
+      expect(screen.queryByText('Type a bit more to ask')).toBeNull();
       fireEvent.keyDown(input, { key: 'Enter' });
       expect(screen.getByTestId('asked').textContent).toBe('');
     });
@@ -925,7 +956,7 @@ describe('modes', () => {
     expect(screen.getByTestId('asked').textContent).toBe('');
   });
 
-  it('askOffer below draws the offer under the field, and none draws nothing', async () => {
+  it('askOffer below draws the offer under the field (deprecated), door only the quiet Ask, and none nothing', async () => {
     settings(true, true, 'soft');
     judge({ 'how do I add synonyms': 0.9 });
     const { unmount } = render(<SearchInput onAsk={() => {}} askOffer="below" />, { wrapper });
@@ -933,6 +964,12 @@ describe('modes', () => {
     fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
     await screen.findByText('Ask the assistant');
     unmount();
+    const door = render(<SearchInput onAsk={() => {}} askOffer="door" />, { wrapper });
+    const field = await screen.findByRole('textbox');
+    fireEvent.change(field, { target: { value: 'how do I add synonyms' } });
+    await screen.findByText('Ask');
+    expect(screen.queryByText('Enter ↵')).toBeNull();
+    door.unmount();
     render(<SearchInput onAsk={() => {}} askOffer="none" />, { wrapper });
     const again = await screen.findByRole('textbox');
     fireEvent.change(again, { target: { value: 'how do I add synonyms' } });

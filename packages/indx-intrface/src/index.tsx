@@ -40,6 +40,8 @@ export type { FilterSuggestion, FilterSuggestionResult } from './hooks/useFilter
 export { useAsk } from './hooks/useAsk';
 export type { AskSource, AskStatus, AskState, AskStep, AskTurn, AskFilters, AskPick, AskPicks } from './hooks/useAsk';
 export { AskPanel } from './components/AskPanel';
+export { AskOffer, defaultOfferWords } from './components/AskOffer';
+export type { AskOfferProps, AskOfferData, AskOfferWords } from './components/AskOffer';
 export { QuickAnswer } from './components/QuickAnswer';
 export type { QuickAnswerProps } from './components/QuickAnswer';
 export type { AskPanelProps } from './components/AskPanel';

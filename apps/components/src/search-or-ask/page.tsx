@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { AskPanel, QuickAnswer, SearchInput, SearchResults, useSearchContext, useSearchOrAsk } from '@indxsearch/intrface';
+import { AskOffer, AskPanel, SearchInput, SearchResults, useSearchContext, useSearchOrAsk } from '@indxsearch/intrface';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import { mockFetch, type AskBehaviour, type IntentBehaviour } from '../mock/searchOrAsk';
 import styles from '../search-input/page.module.css';
@@ -34,13 +34,14 @@ function RefocusState() {
 /** A search field and the answer under it, as a page would put them. */
 type Mode = 'strict' | 'soft' | 'open' | 'inviting' | 'proactive';
 
-/** The field with QuickAnswer above where the results would be: one surface for the offer. */
+/** The field with its door, and AskOffer above where the results would be: the chip is the quiet
+ *  Ask wherever asking is allowed, the row speaks only when there is something to say (16 Nov 2026). */
 function WithQuickAnswer({ onAsk }: { onAsk: (q: string, how?: { proactive: boolean }) => void }) {
   const sor = useSearchOrAsk();
   return (
     <>
-      <SearchInput askOffer="none" searchOrAsk={sor} onAsk={onAsk} />
-      <QuickAnswer searchOrAsk={sor} onAsk={onAsk} />
+      <SearchInput askOffer="door" searchOrAsk={sor} onAsk={onAsk} />
+      <AskOffer searchOrAsk={sor} onAsk={onAsk} />
     </>
   );
 }
@@ -123,22 +124,22 @@ export default function SearchOrAskPage() {
         <Row title="Mode: strict" when={<>Only the full offer, once the judge is sure. "how do I add" shows nothing on its way; a question word shows Ask.</>}>
           <Together mode="strict" />
         </Row>
-        <Row title="Mode: soft" when={<>The default. "how do I add" gets the quiet "Ask about this" on its way, which a click asks and Enter does not; "how do I add synonyms" the full offer, which Enter asks.</>}>
+        <Row title="Mode: soft" when={<>The default. "how do I add" opens the door, the quiet Ask, which a click asks and Enter does not; "how do I add synonyms" the full offer, which Enter asks.</>}>
           <Together mode="soft" />
         </Row>
-        <Row title="Mode: open" when={<>Asking is always there: type "synonyms" and Ask is in the field, and Enter asks whatever the judge says.</>}>
+        <Row title="Mode: open" when={<>Asking is always there: type "synonyms" and the quiet Ask is in the field. Enter searches; only the sure offer makes Enter ask.</>}>
           <Together mode="open" />
         </Row>
-        <Row title="Mode: open, QuickAnswer" when={<>The same as a row above the results: type "synonyms", which the judge has nothing to say about, and the row still offers a quiet Ask, with Enter.</>}>
+        <Row title="Mode: open, AskOffer" when={<>The field's door and the row above the results: type "synonyms", which the judge has nothing to say about, and only the door is there; the row speaks on "how do I add synonyms", the sure offer.</>}>
           <Together mode="open" askOffer="quick" />
         </Row>
         <Row title="Mode: inviting, in the chip" when={<>Type "How": the hint sweeps in the chip row, and Ask is there for anything typed, as in open. Nothing is answered unasked.</>}>
           <Together mode="inviting" />
         </Row>
-        <Row title="Mode: inviting, QuickAnswer" when={<>Type "How": "For a quick answer, type a bit more" sweeps in the row as soon as the judge reads a question starting. Go on to "how do I add synonyms": the full offer, which Enter or a click asks. Nothing is answered unasked.</>}>
+        <Row title="Mode: inviting, AskOffer" when={<>Type "How": "Type a bit more to ask the assistant" sweeps in the row as soon as the judge reads a question starting. Go on to "how do I add synonyms": the full offer, which Enter or a click asks. Nothing is answered unasked.</>}>
           <Together mode="inviting" askOffer="quick" />
         </Row>
-        <Row title="Mode: proactive, QuickAnswer" when={<>Type "How", then "how do I add synonyms" and stop: Thinking sweeps, with no button, and a second later the answer starts on its own. In this mock a question is sure from four words.</>}>
+        <Row title="Mode: proactive, AskOffer" when={<>Type "How", then "how do I add synonyms" and stop: Thinking sweeps, with no button, and a second later the answer starts on its own. In this mock a question is sure from four words.</>}>
           <Together mode="proactive" askOffer="quick" />
         </Row>
         <Row title="Mode: proactive, in the chip" when={<>The same in the field's chip row: the hint, then Thinking, never the full Ask button.</>}>
@@ -156,7 +157,7 @@ export default function SearchOrAskPage() {
         <Row title="A catalogue's picks as the list" when={<>Type "find queer movies" and press Enter. A catalogue's answer with several searches chooses the records that answer by reading them, and the panel makes them the list through the provider, with no wiring on the page: <code>SearchResults</code> lists them, numbered as the answer cites them, each with why, and the field drops its Nearest chip, until the visitor types, clears or asks for the search.</>}>
           <WithPicks />
         </Row>
-        <Row title="Offer below the field" when={<><code>askOffer="below"</code>: the offer in a row of its own under the field, as on the Indx docs. A strong offer is a full-size button and an Enter hint; the row keeps its height, so nothing under it moves.</>}>
+        <Row title="Offer below the field (deprecated)" when={<><code>askOffer="below"</code>: the door in the field and AskOffer in a row of its own under it, its height kept. Deprecated: put AskOffer above the results.</>}>
           <Together askOffer="below" />
         </Row>
       </div>

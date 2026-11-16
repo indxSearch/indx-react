@@ -332,6 +332,44 @@ export default function AdvancedSearch() {
 }
 ```
 
+## Search or ask
+
+When the dataset has Search or ask switched on (Indx server 6.0), the field also answers questions
+from the records. Two surfaces show the offer, each with one job: the **field's Ask**, a quiet
+button wherever the dataset's mode allows asking, and **`AskOffer`**, a row above the results that
+appears only when there is something to say (the sure offer, an early hint, or Thinking before a
+proactive answer). Enter asks on the sure offer only; otherwise it searches.
+
+```tsx
+import { SearchInput, AskOffer, AskPanel, SearchResults, useSearchOrAsk } from '@indxsearch/intrface';
+
+function SearchOrAskPage() {
+  const sor = useSearchOrAsk();
+  const [question, setQuestion] = useState<string | null>(null);
+  return (
+    <>
+      <SearchInput askOffer="door" searchOrAsk={sor} onAsk={setQuestion} />
+      <AskOffer searchOrAsk={sor} onAsk={setQuestion} />
+      {question ? <AskPanel question={question} followUps /> : <SearchResults />}
+    </>
+  );
+}
+```
+
+The sure offer says only what the judge read (`offerKind`): a question (`ask`), what was asked about
+not being among the results (`notFound`), or, on a catalogue, a description to find matches for
+(`describe`, "Explore"). The words are yours: `AskOffer`'s `words` is given what the row is about to
+say (the kind and the judge's scores) and returns your line and button, for your language and voice.
+What it leaves out keeps the English default.
+
+```tsx
+<AskOffer searchOrAsk={sor} onAsk={setQuestion}
+  words={o => o.kind === 'describe' ? { action: 'Få hjelp av assistenten' } : o.row === 'ready' ? { action: 'Spør assistenten' } : undefined} />
+```
+
+`useSearchOrAsk` also gives the same as data (`door`, `offerRow`, `offerKind`, `enterAsks`) for a
+page that draws its own offer. `QuickAnswer` is the old name of `AskOffer`, deprecated.
+
 ## Search statistics
 
 The dataset's **Statistics** tab shows what people search for, what they find nothing for, and what they choose. The page takes part in two ways:
@@ -387,6 +425,8 @@ Two optional `SearchProvider` props shape what the statistics see:
 | `showClear` | `boolean` | `true` | Show clear button |
 | `showFocus` | `boolean` | `false` | Show focus ring |
 | `inputSize` | `'micro' \| 'default'` | `'default'` | Input size |
+| `onAsk` | `(text, how?) => void` | | Search or ask: the field offers to ask, and calls this with the text. See [Search or ask](#search-or-ask) |
+| `askOffer` | `'chip' \| 'door' \| 'none'` | `'chip'` | What the field shows of the offer. `door` when the page draws `AskOffer` above its results: only the quiet Ask. `chip` for a page with no row: the chip also turns primary on the sure offer. (`'below'` is deprecated) |
 
 > The placeholder text is configured on the provider via `searchSettings.placeholderText` (default `'Type to search'`), not as a prop on `SearchInput`.
 
