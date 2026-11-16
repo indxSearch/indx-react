@@ -1,26 +1,21 @@
-/* SearchPage: the page is the frame, no background. A title, then two columns: the left (filters,
-   or the assistant's search while it answers) and the right (the field, the offer, the answer, the
-   results). The field is as wide as the results, never across the left column. */
+/* SearchPage: the page is the frame, no background. Searching: a title, then two columns, the filters
+   on the left and the field, the offer and the results on the right; the field is as wide as the
+   results, never across the filters. Asking: one column at the page's width, the conversation and
+   the picks, under a Back to search bar. */
 .page { display: flex; flex-direction: column; gap: 20px; width: 100%; }
-.head { display: flex; align-items: baseline; gap: 10px; }
+.head { display: flex; align-items: center; gap: 10px; min-height: 32px; }
 .title { font: var(--text-2xl); color: var(--lv8); }
-.muted { margin: 0; font: var(--text-xs); color: var(--lv5); }
+.muted { margin: 0; font: var(--text-xs); color: var(--lv5); align-self: baseline; }
+.spacer { flex: 1; }
+.mode { display: inline-flex; align-items: center; gap: 6px; font: var(--text-sm); color: var(--lv6); }
 .grid { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
-.grid.narrow { grid-template-columns: minmax(0, 1fr); }
+.grid.single { grid-template-columns: minmax(0, 1fr); }
 .left { position: sticky; top: 16px; min-width: 0; }
 .right { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-.stack { display: flex; flex-direction: column; gap: 18px; }
-.group { display: flex; flex-direction: column; gap: 8px; }
-.groupTitle { font: var(--text-xs); color: var(--lv5); }
-.columnHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.columnTitle { display: inline-flex; align-items: center; gap: 6px; font: var(--text-sm); color: var(--lv8); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; }
-
-/* The answer at the head of the right column, on the page's ground, set off from the list by a rule. */
+/* The conversation at the head of ask mode, set off from the picks by a rule. */
 .answer { display: flex; flex-direction: column; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--lv2); }
 .answer[hidden] { display: none; }
-.answerHead { display: flex; gap: 6px; }
 
 .narrowBar { display: flex; justify-content: flex-end; }
 .narrowLeft { padding: 12px 0; border-bottom: 1px solid var(--lv2); }

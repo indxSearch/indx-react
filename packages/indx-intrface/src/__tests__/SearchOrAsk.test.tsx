@@ -1143,7 +1143,7 @@ describe('SearchPage', () => {
     <SearchPage title="Films" filters={<div>the filter panels</div>} renderResult={r => <div>{String(r.title)}</div>} {...props} />
   );
 
-  it('shows the filters, and while it answers, the assistant\'s search in their place', async () => {
+  it('asking switches to ask mode: the field and the filters step aside, the answer takes the width', async () => {
     settings(true, true, 'soft');
     judge({ 'private skoler i trondheim': 0.9 });
     server.use(http.post(`${SOA}/ask`, () => sse([
@@ -1154,35 +1154,34 @@ describe('SearchPage', () => {
     render(page(), { wrapper });
     expect(await screen.findByText('the filter panels')).toBeTruthy();
     expect(screen.getByText('Films')).toBeTruthy();
-    const input = await screen.findByRole('textbox');
+    const input = await screen.findByPlaceholderText('Search or ask');
     await new Promise(r => setTimeout(r, 50));
     fireEvent.change(input, { target: { value: 'private skoler i trondheim' } });
     await screen.findByText('Ask the assistant about this');
     fireEvent.click(screen.getByText('Ask the assistant'));
     await screen.findByText(/9 private schools in Trondheim/);
-    // The left column is the assistant's search: what it read, and how many it found.
-    expect(screen.getByText('The assistant’s search')).toBeTruthy();
-    expect(screen.getByText('Read from the question')).toBeTruthy();
-    expect(screen.getByText('Elevtall ≥ 300')).toBeTruthy();
-    expect(screen.getByText('9 found')).toBeTruthy();
+    // Ask mode: no search field, no filters, no title; the answer says what it searched with.
+    expect(screen.queryByPlaceholderText('Search or ask')).toBeNull();
     expect(screen.queryByText('the filter panels')).toBeNull();
-    // Filters brings them back, the answer kept.
-    fireEvent.click(screen.getByRole('button', { name: /^Filters$/ }));
+    expect(screen.queryByText('Films')).toBeNull();
+    expect(screen.getByText('9 found')).toBeTruthy();
+    expect(screen.getByText('Elevtall ≥ 300')).toBeTruthy();
+    // Back to search: the page as it was, the field holding the text.
+    fireEvent.click(screen.getByRole('button', { name: /Back to search/ }));
+    expect(screen.queryByText(/9 private schools/)).toBeNull();
     expect(screen.getByText('the filter panels')).toBeTruthy();
-    expect(screen.getByText(/9 private schools in Trondheim/)).toBeTruthy();
+    expect((screen.getByPlaceholderText('Search or ask') as HTMLInputElement).value).toBe('private skoler i trondheim');
   });
 
-  it('a new conversation goes back to the filters and the search', async () => {
+  it('an example asks, and ask mode holds through the conversation', async () => {
     settings(true, true, 'soft');
     judge({});
     server.use(http.post(`${SOA}/ask`, () => sse([['text', { delta: 'Cameron did.' }], ['done', { model: 'm', latencyMs: 1 }]])));
     render(page({ examples: ['Who directed Titanic?'] }), { wrapper });
     fireEvent.click(await screen.findByText('Who directed Titanic?'));
     await screen.findByText(/Cameron did/);
-    expect(screen.getByText('The assistant’s search')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /New conversation/ }));
-    expect(screen.queryByText(/Cameron did/)).toBeNull();
-    expect(screen.getByText('the filter panels')).toBeTruthy();
+    expect(screen.queryByPlaceholderText('Search or ask')).toBeNull();
+    expect(screen.getByRole('button', { name: /Back to search/ })).toBeTruthy();
   });
 });
 

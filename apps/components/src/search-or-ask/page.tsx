@@ -203,7 +203,7 @@ export default function SearchOrAskPage() {
         <Row title="SearchOrAsk" when={<>The whole kit in one search component: the field with its quiet Ask, AskOffer above the results, and the column beside them, two buttons switching between the filters and the assistant (the Indx demos' design). Type "how do I add synonyms" and ask: the column turns to the answer, the filters kept. Or open Assistant and start from an example.</>}>
           <WithLayout />
         </Row>
-        <Row title="SearchPage" when={<>Search or ask as a search page rather than a component: a title, the filters on the left, the field and the results on the right, no background. Asking puts the answer at the head of the right column with the picks under it, and the left column becomes the assistant's search (what it read from the question, how many it found and picked) until Filters brings the filters back. Try the example under the field.</>}>
+        <Row title="SearchPage" when={<>Search or ask as a search page rather than a component: a title, the filters on the left, the field and the results on the right, no background. Asking switches to ask mode: the field and the filters step aside, and the conversation takes the page's width with the assistant's picks under it. Back to search returns the page with the question in the field. Try the example under the field.</>}>
           <WithPage />
         </Row>
         <Row title="Offer below the field (deprecated)" when={<><code>askOffer="below"</code>: the door in the field and AskOffer in a row of its own under it, its height kept. Deprecated: put AskOffer above the results.</>}>

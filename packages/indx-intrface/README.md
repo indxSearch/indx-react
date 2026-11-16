@@ -394,10 +394,9 @@ assistant put an order on.
 ### The whole page: `SearchPage`
 
 `SearchPage` is Search or ask as a search page rather than a component: a title, your filters on the
-left, and the field and the results on the right, with no background of its own. Asking puts the
-answer at the head of the results and the assistant's picks under it. While it answers, the left
-column shows what the assistant searched with: what it read from the question, how many it found and
-picked. Filters brings your filters back.
+left, and the field and the results on the right, with no background of its own. Asking switches the
+page to ask mode: the field and the filters step aside, and the conversation takes the page's width
+with the assistant's picks under it. Back to search returns the page with the question in the field.
 
 ```tsx
 <SearchProvider url={url} team={team} dataset={dataset} preAuthenticatedToken={token} allowEmptySearch>
