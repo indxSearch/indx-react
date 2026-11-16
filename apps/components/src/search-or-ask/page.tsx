@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { AskOffer, AskPanel, SearchInput, SearchOrAsk, SearchResults, useSearchContext, useSearchOrAsk } from '@indxsearch/intrface';
+import { AskChat, AskOffer, AskPanel, SearchInput, SearchOrAsk, SearchResults, useSearchContext, useSearchOrAsk } from '@indxsearch/intrface';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import { mockFetch, type AskBehaviour, type IntentBehaviour } from '../mock/searchOrAsk';
 import styles from '../search-input/page.module.css';
@@ -85,6 +85,21 @@ function WithLayout({ layout = 'side' as 'global' | 'side' | 'picks', switcher =
                    intro="Ask about the docs, or describe what you are looking for." examples={['How do I add synonyms?']}
                    results={{ resultsPerPage: 4 }}
                    renderResult={(item, { result }) => <div style={{ font: 'var(--text-sm)' }}>{item.title ?? `Result ${result.position}`}</div>} />
+    </MockSearchProvider>
+  );
+}
+
+/** AskChat on a help page, in a box of its own (contained) rather than the window's corner. */
+function WithChat() {
+  return (
+    <MockSearchProvider placeholderText="Type to search" authenticatedFetch={mockFetch('answer', { mode: 'soft' })}>
+      <div style={{ position: 'relative', height: 620, width: '100%', padding: 16, boxSizing: 'border-box', background: 'var(--lv1)', borderRadius: 'var(--radius)' }}>
+        <div style={{ font: 'var(--text-xl)', color: 'var(--lv8)' }}>How can we help?</div>
+        <p style={{ font: 'var(--text-sm)', color: 'var(--lv5)' }}>Billing, your account, getting started: the help centre's own page.</p>
+        <AskChat contained intro="Ask about the docs or your account. The answer comes from the help centre's articles."
+                 examples={['How do I add synonyms?']} actions={[{ label: 'Talk to a person', onClick: () => alert('Hand over to support') }]}
+                 onSourceClick={s => alert(`Open the article ${s.title}`)} />
+      </div>
     </MockSearchProvider>
   );
 }
@@ -176,6 +191,9 @@ export default function SearchOrAskPage() {
         </Row>
         <Row title="SearchOrAsk, picks (for proactive)" when={<>Mode proactive. Type "how do I add synonyms" and stop (this mock is sure of a question word, and answers every question with film picks): the answer starts on its own as a card, and its picks take the filters' column. Ask a follow-up opens the conversation; Search and filters goes back to the search.</>}>
           <WithLayout layout="picks" ask="picks" mode="proactive" />
+        </Row>
+        <Row title="AskChat, a support chat" when={<>For a help or docs site, apart from the search: Ask in the corner opens a chat window over it, the page usable beside it. The answer cites the articles it read; Talk to a person is the page's own way on (<code>actions</code>). Escape closes it, and the conversation is kept for when it opens again.</>}>
+          <WithChat />
         </Row>
         <Row title="SearchOrAsk, layout side" when={<>The whole kit in one component: the field with its quiet Ask, AskOffer above the results, and the column beside them switching between the filters and the assistant (the Indx demos' design). Type "how do I add synonyms" and ask: the column turns to the answer, the filters kept. Or open Assistant and start from an example.</>}>
           <WithLayout />

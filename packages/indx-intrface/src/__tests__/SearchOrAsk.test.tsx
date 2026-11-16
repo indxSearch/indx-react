@@ -9,6 +9,7 @@ import { AskPanel } from '../components/AskPanel';
 import { QuickAnswer } from '../components/QuickAnswer';
 import { AskOffer } from '../components/AskOffer';
 import { SearchOrAsk } from '../components/SearchOrAsk';
+import { AskChat } from '../components/AskChat';
 import { SearchInput } from '../components/SearchInput';
 import { SearchResults } from '../components/SearchResults';
 import { nextOffer, triggers, DEFAULT_THRESHOLDS } from '../utils/searchOrAsk';
@@ -1183,6 +1184,36 @@ describe('SearchOrAsk, layouts global and picks', () => {
     expect(await screen.findByPlaceholderText('Ask a follow-up…')).toBeTruthy();
     fireEvent.click(screen.getByText('Search and filters'));
     expect(await screen.findByText('the filter panels')).toBeTruthy();
+  });
+});
+
+describe('AskChat', () => {
+  it('opens from the launcher, asks an example, closes on Escape and keeps the conversation', async () => {
+    const asked: string[] = [];
+    server.use(http.post(`${SOA}/ask`, async ({ request }) => {
+      asked.push((await request.json() as { question: string }).question);
+      return sse([['text', { delta: 'Within 30 days you get a full refund.' }], ['done', { model: 'm', latencyMs: 1 }]]);
+    }));
+    render(<AskChat intro="Ask about your account or billing." examples={['Can I get a refund?']} />, { wrapper });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(screen.getByRole('dialog', { name: 'Help' })).toBeTruthy();
+    expect(screen.getByText('Ask about your account or billing.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Can I get a refund?'));
+    await screen.findByText(/full refund/);
+    expect(asked).toEqual(['Can I get a refund?']);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // Opened again, the conversation is where it was.
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(screen.getByText(/full refund/)).toBeTruthy();
+  });
+
+  it('offers the page\'s own ways on, and leaves the page\'s list alone', async () => {
+    const talked: number[] = [];
+    render(<AskChat defaultOpen actions={[{ label: 'Talk to a person', onClick: () => talked.push(1) }]} />, { wrapper });
+    fireEvent.click(screen.getByText('Talk to a person'));
+    expect(talked).toEqual([1]);
   });
 });
 

@@ -406,6 +406,23 @@ The parts are yours too, for a layout of your own: `AskPicksList` (the picks as 
 `AskPanel`'s `variant="card"` and its handle's `followUp(text)` (ask the next question from a field of
 your own), and `useSearchOrAsk({ proactive: false })` for a page that should start no answer itself.
 
+### A support chat: `AskChat`
+
+For a help or docs site, where visitors ask for help rather than for a list: a launcher in the page's
+corner opens a chat window over it, and the page stays usable beside it. The answer cites the
+articles it read (`onSourceClick` opens one in your page), and `actions` are your own ways on.
+
+```tsx
+<SearchProvider url={url} team={team} dataset="help-articles" preAuthenticatedToken={token}>
+  <AskChat intro="Ask about your account or billing." examples={['Can I get a refund?']}
+           actions={[{ label: 'Talk to a person', onClick: openSupport }]}
+           onSourceClick={s => router.push(`/help/${s.documentKey}`)} />
+</SearchProvider>
+```
+
+`contained` places it in a positioned box of yours instead of the window's corner; `open` and
+`onOpenChange` let your page open it.
+
 ### The conversation on the page: `useAskFlow`
 
 What happens around an answer is the same in every layout, and has details that are easy to get

@@ -50,6 +50,8 @@ export { QuickAnswer } from './components/QuickAnswer';
 export type { QuickAnswerProps } from './components/QuickAnswer';
 export type { AskPanelProps, AskPanelHandle } from './components/AskPanel';
 export { AskPicksList } from './components/AskPicksList';
+export { AskChat } from './components/AskChat';
+export type { AskChatProps } from './components/AskChat';
 export type { AskPicksListProps } from './components/AskPicksList';
 export { nextOffer, triggers, isIdentifier, pageMode, DEFAULT_THRESHOLDS, STRICT_MATCH } from './utils/searchOrAsk';
 export type { Offer, OfferThresholds, SearchOrAskMode } from './utils/searchOrAsk';
