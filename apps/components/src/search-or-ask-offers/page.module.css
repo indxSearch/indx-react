@@ -35,3 +35,7 @@
 
 /* Proactive's chip while it is about to answer: the sweep, no button. */
 .thinking { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font: var(--text-sm); color: var(--lv6); }
+
+.subTitle { font: var(--text-lg); color: var(--lv8); margin: 8px 0 0; }
+.note code, .momentTitle code { font-family: var(--font-mono); }
+.dimmed { opacity: 0.4; }

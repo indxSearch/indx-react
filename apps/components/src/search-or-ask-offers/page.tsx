@@ -9,7 +9,9 @@ import styles from './page.module.css';
 // results or under the field). The proposal gives each surface one job: the chip is the door, a quiet
 // Ask wherever asking is allowed, never changing its words; the row is the offer, only when there is
 // something to say (the hint, the sure offer, proactive's Thinking), in one place the page chooses.
-// Enter asks only on the sure offer. No "quick answer": asking opens a conversation.
+// Enter asks only on the sure offer. No "quick answer": asking opens a conversation. The sure offer
+// is split by what the judge read (the kit plan, Notes/search-or-ask-kit-plan-2026-11-16.md): it says
+// only what the judgement knows, from `answerable`, `found` and, on a catalogue, `describes`.
 
 type Variant = 'today' | 'proposal';
 type Mode = 'strict' | 'soft' | 'open' | 'inviting' | 'proactive';
@@ -41,7 +43,7 @@ export default function SearchOrAskOffersMockup() {
   const [variant, setVariant] = useState<Variant>('today');
   const [mode, setMode] = useState<Mode>('open');
   const [todayPlace, setTodayPlace] = useState<TodayPlace>('row');
-  const [rowPlace, setRowPlace] = useState<RowPlace>('field');
+  const [rowPlace, setRowPlace] = useState<RowPlace>('results');
 
   return (
     <main className={styles.main}>
@@ -82,6 +84,9 @@ export default function SearchOrAskOffersMockup() {
           : 'The chip is the door: a quiet Ask, wherever asking is allowed, the same words every time. The row is the offer, only when there is something to say: the hint, the sure offer, Thinking. Enter asks only on the sure offer; otherwise it searches, as a search field does.'}
       </p>
 
+      {variant === 'proposal' && <SureKinds place={rowPlace} />}
+
+      {variant === 'proposal' && <h2 className={styles.subTitle}>Typing, moment by moment</h2>}
       <div className={styles.moments}>
         {MOMENTS.map(m => (
           <section key={m.text} className={styles.moment}>
@@ -101,13 +106,13 @@ export default function SearchOrAskOffersMockup() {
 
 // ── The page around the offer ────────────────────────────────────────────────────────────────────
 
-function Page({ field, under, above, enter }: { field: ReactNode; under?: ReactNode; above?: ReactNode; enter: string }) {
+function Page({ field, under, above, enter, dim }: { field: ReactNode; under?: ReactNode; above?: ReactNode; enter: string; dim?: boolean }) {
   return (
     <div className={styles.page}>
       {field}
       {under}
       {above}
-      <div className={styles.results} aria-hidden="true">
+      <div className={`${styles.results} ${dim ? styles.dimmed : ''}`} aria-hidden="true">
         {[72, 58, 64].map((w, i) => <div key={i} className={styles.result}><span style={{ width: `${w}%` }} /><span style={{ width: `${w - 25}%` }} /></div>)}
       </div>
       <div className={styles.enter}><Kbd>↵</Kbd> {enter}</div>
@@ -193,4 +198,56 @@ function Proposal({ mode, place, text, judge, quick }: { mode: Mode; place: RowP
   const under = place === 'field' ? (row ?? <Row empty />) : null;
   return <Page field={<Field text={text}>{chip}</Field>} under={under} above={place === 'results' ? row : null}
                enter={quick === 'ready' ? 'asks the assistant' : 'searches'} />;
+}
+
+// ── The sure offer, by what the judge read ───────────────────────────────────────────────────────
+
+type Kind = 'answer' | 'ask' | 'notFound' | 'describe';
+
+const KINDS: { kind: Kind; text: string; title: string; when: string; says: string; button: string }[] = [
+  { kind: 'answer', text: 'who directed titanic?', title: 'answer', when: 'A question, and the judge reads the top results as able to answer it (answerable ≥ 0.50).',
+    says: 'The results hold an answer to this', button: 'Ask the assistant' },
+  { kind: 'ask', text: 'what is a good film to watch after a breakup?', title: 'ask', when: 'A question, answerable below the line or not said: nothing claimed about the answer.',
+    says: 'Ask the assistant about this', button: 'Ask the assistant' },
+  { kind: 'notFound', text: 'which kaurismäki films are on here?', title: 'notFound', when: 'What is asked about is not among the results (found below its line, 0.3). The list dims.',
+    says: 'Not among these results', button: 'Ask the assistant' },
+  { kind: 'describe', text: 'feel good films from the 90s with a dog', title: 'describe', when: 'On a catalogue, a description of what to list rather than a question: asking puts picks or filters on the list.',
+    says: 'Let the assistant find what matches', button: 'Find with the assistant' },
+];
+
+/** The four kinds of sure offer side by side, each on its own page, in the row's chosen place. */
+function SureKinds({ place }: { place: RowPlace }) {
+  return (
+    <>
+      <h2 className={styles.subTitle}>The sure offer, by what the judge read</h2>
+      <p className={styles.note}>
+        The sure offer says only what the judgement knows. Enter asks on all four. Whether <code>answer</code> should exist before
+        <code> answerable</code> is measured against how the asks ended is open: without it, every question is <code>ask</code>.
+      </p>
+      <div className={styles.moments}>
+        {KINDS.map(k => {
+          const row = (
+            <Row>
+              <span className={`${styles.rowText} ${styles.rowStrong}`}>{k.says}</span>
+              <span className={styles.rowActions}>
+                <span className={styles.rowEnter}><Kbd>↵</Kbd></span>
+                <Button variant="primary" size="micro">{k.button}</Button>
+              </span>
+            </Row>
+          );
+          return (
+            <section key={k.kind} className={styles.moment}>
+              <div className={styles.momentHead}>
+                <span className={styles.momentTitle}><code>{k.title}</code></span>
+                <span className={styles.momentWhen}>{k.when}</span>
+              </div>
+              <Page field={<Field text={k.text}><Button variant="ghost" size="micro" iconLeft={<Ai_agent />}>Ask</Button></Field>}
+                    under={place === 'field' ? row : null} above={place === 'results' ? row : null}
+                    dim={k.kind === 'notFound'} enter="asks the assistant" />
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
 }
