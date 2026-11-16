@@ -370,6 +370,27 @@ What it leaves out keeps the English default.
 `useSearchOrAsk` also gives the same as data (`door`, `offerRow`, `offerKind`, `enterAsks`) for a
 page that draws its own offer. `QuickAnswer` is the old name of `AskOffer`, deprecated.
 
+### The whole page: `SearchOrAsk`
+
+`SearchOrAsk` puts it all together: the field with its quiet Ask, `AskOffer` above the results, the
+answer, the wait after asking, an empty assistant to start from, and a narrow screen. With
+`layout="side"`, the column beside the results switches between your filters and the assistant, and
+the list becomes what the assistant found.
+
+```tsx
+<SearchProvider url={url} team={team} dataset={dataset} preAuthenticatedToken={token} allowEmptySearch>
+  <SearchOrAsk layout="side"
+    filters={<><ValueFilterPanel field="genres" label="Genres" /></>}
+    renderResult={item => <h3>{item.title}</h3>}
+    intro="Ask about a film, or describe what you would like to watch."
+    examples={['Films about grief', 'Who directed Titanic?']} />
+</SearchProvider>
+```
+
+`switcher` chooses how the column switches (`tabs`, `buttons`, `rail`, `rail-labels`), `words` the
+offer's words and `labels` the layout's own, `results` the rest of SearchResults' props, and
+`restore` your page's own start, which Clear runs again after the assistant put an order on.
+
 ### The conversation on the page: `useAskFlow`
 
 What happens around an answer is the same in every layout, and has details that are easy to get

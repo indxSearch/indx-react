@@ -8,6 +8,7 @@ import { useFilterSuggestion, localFilters } from '../hooks/useFilterSuggestion'
 import { AskPanel } from '../components/AskPanel';
 import { QuickAnswer } from '../components/QuickAnswer';
 import { AskOffer } from '../components/AskOffer';
+import { SearchOrAsk } from '../components/SearchOrAsk';
 import { SearchInput } from '../components/SearchInput';
 import { SearchResults } from '../components/SearchResults';
 import { nextOffer, triggers, DEFAULT_THRESHOLDS } from '../utils/searchOrAsk';
@@ -1048,6 +1049,68 @@ describe('the surfaces: door, offerRow, offerKind, enterAsks', () => {
     const { result } = renderHook(() => useBoth(), { wrapper });
     await waitFor(() => expect(result.current.sor.available).toBe(true));
     expect(result.current.sor).toMatchObject({ door: false, offerRow: 'none', enterAsks: false });
+  });
+});
+
+describe('SearchOrAsk, layout side', () => {
+  globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
+
+  function answers(text = 'You add them on the Synonyms tab.') {
+    const asked: string[] = [];
+    server.use(http.post(`${SOA}/ask`, async ({ request }) => {
+      asked.push((await request.json() as { question: string }).question);
+      return sse([['text', { delta: text }], ['done', { model: 'm', latencyMs: 1 }]]);
+    }));
+    return asked;
+  }
+
+  const page = (props: Partial<React.ComponentProps<typeof SearchOrAsk>> = {}) => (
+    <SearchOrAsk layout="side" filters={<div>the filter panels</div>} renderResult={r => <div>{String(r.title)}</div>}
+                 intro="Ask about the catalogue." examples={['Who directed Titanic?']} {...props} />
+  );
+
+  it('shows the filters first; asking from the row turns the column to the assistant and keeps the filters', async () => {
+    settings(true, true, 'soft');
+    judge({ 'how do I add synonyms': 0.9 });
+    const asked = answers();
+    render(page(), { wrapper });
+    expect(await screen.findByText('the filter panels')).toBeTruthy();
+    const input = await screen.findByRole('textbox');
+    await new Promise(r => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
+    await screen.findByText('Ask the assistant about this');
+    fireEvent.click(screen.getByText('Ask the assistant'));
+    await screen.findByText(/You add them on the Synonyms tab/);
+    expect(asked).toEqual(['how do I add synonyms']);
+    // The filters stay mounted, hidden: going back keeps the conversation and the other way round.
+    expect(screen.getByText('the filter panels').closest('[hidden]')).not.toBeNull();
+    // The asked text gets no offer of its own while it stands.
+    expect(screen.queryByText('Ask the assistant about this')).toBeNull();
+  });
+
+  it('the empty assistant starts a conversation from an example, which goes into the field', async () => {
+    settings(true, true, 'soft');
+    judge({});
+    const asked = answers();
+    render(page(), { wrapper });
+    fireEvent.click(await screen.findByRole('tab', { name: /Assistant/ }));
+    expect(screen.getByText('Ask about the catalogue.')).toBeTruthy();
+    fireEvent.click(screen.getByText('Who directed Titanic?'));
+    await screen.findByText(/You add them/);
+    expect(asked).toEqual(['Who directed Titanic?']);
+    // The search field, not the assistant's own: the first textbox on the page.
+    expect((screen.getAllByRole('textbox')[0] as HTMLInputElement).value).toBe('Who directed Titanic?');
+  });
+
+  it('words the offer the page\'s way, and its own controls', async () => {
+    settings(true, true, 'soft');
+    judge({ 'how do I add synonyms': 0.9 });
+    render(page({ words: () => ({ action: 'Spør assistenten' }), labels: { filters: 'Filtre', assistant: 'Assistent' } }), { wrapper });
+    expect(await screen.findByRole('tab', { name: /Filtre/ })).toBeTruthy();
+    const input = await screen.findByRole('textbox');
+    await new Promise(r => setTimeout(r, 50));
+    fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
+    expect(await screen.findByText('Spør assistenten')).toBeTruthy();
   });
 });
 

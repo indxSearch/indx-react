@@ -4,7 +4,7 @@ export type { SearchContextType, SearchState, NumericRange, ValueMatch, FacetVal
 export { describeSearchError, SearchSetupError } from './context/searchError';
 export type { SearchErrorInfo, SearchErrorKind } from './context/searchError';
 export type { SearchResult as SearchResultData } from './context/SearchContext';
-export type { SearchResultMeta } from './components/SearchResults';
+export type { SearchResultMeta, SearchResultsProps } from './components/SearchResults';
 export { useSearch } from './context/useSearch';
 export { SearchInput } from './components/SearchInput';
 export { SearchResultsMessage } from './components/SearchResultsMessage';
@@ -42,6 +42,8 @@ export { useAskFlow } from './hooks/useAskFlow';
 export type { AskFlow, UseAskFlowOptions } from './hooks/useAskFlow';
 export type { AskSource, AskStatus, AskState, AskStep, AskTurn, AskFilters, AskPick, AskPicks } from './hooks/useAsk';
 export { AskPanel } from './components/AskPanel';
+export { SearchOrAsk } from './components/SearchOrAsk';
+export type { SearchOrAskProps, SearchOrAskLabels } from './components/SearchOrAsk';
 export { AskOffer, defaultOfferWords } from './components/AskOffer';
 export type { AskOfferProps, AskOfferData, AskOfferWords } from './components/AskOffer';
 export { QuickAnswer } from './components/QuickAnswer';
