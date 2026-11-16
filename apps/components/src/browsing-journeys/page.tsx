@@ -28,7 +28,7 @@ export function sentence(s: Step): string {
     case 'search': return `Searched ${s.label}`;
     case 'browse': return s.label;
     case 'tick': return `Ticked ${s.label}`;
-    case 'facet': return s.found ? `Searched ${s.field}, picked ${s.label}` : `Searched ${s.field}, nothing found`;
+    case 'facet': return s.found ? `Picked ${s.field} = ${s.label}` : `Searched ${s.field}, nothing found`;
     case 'click': return 'Clicked a result';
     case 'convert': return 'Added to watchlist';
     case 'left': return 'Left without a click';
@@ -152,10 +152,12 @@ export function find(n: JourneyNode, id: string): JourneyNode | undefined {
 
 /** A step's numbers, what was typed to reach a facet value, and where visits went next. */
 export function StepPanel({ node, visits }: { node: JourneyNode; visits: Step[][] }) {
-  const typed = node.step.kind === 'facet'
-    ? visits.flatMap(v => v.filter(s => s.kind === 'facet' && s.label === node.step.label).map(s => s.typed![s.typed!.length - 1]))
+  const picks = node.step.kind === 'facet'
+    ? visits.flatMap(v => v.filter(s => s.kind === 'facet' && s.label === node.step.label))
     : [];
-  const typedCounts = [...typed.reduce((m, t) => m.set(t, (m.get(t) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
+  const lastTyped = (s: Step) => s.typed![s.typed!.length - 1];
+  const near = new Set(picks.filter(s => s.fallback).map(lastTyped));
+  const typedCounts = [...picks.map(lastTyped).reduce((m, t) => m.set(t, (m.get(t) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
   return (
     <aside className={styles.panel}>
       <span className={styles.panelTitle}>{sentence(node.step)}</span>
@@ -167,7 +169,12 @@ export function StepPanel({ node, visits }: { node: JourneyNode; visits: Step[][
       {typedCounts.length > 0 && (
         <div className={styles.typed}>
           <span className={styles.faint}>What visitors typed to find {node.step.label}</span>
-          {typedCounts.map(([t, n]) => <span key={t} className={styles.typedRow}><code>{t}</code><span className={styles.faint}>{nf.format(n)}</span></span>)}
+          {typedCounts.map(([t, n]) => (
+            <span key={t} className={styles.typedRow}>
+              <span><code>{t}</code>{near.has(t) && <span className={styles.faint}> near match</span>}</span>
+              <span className={styles.faint}>{nf.format(n)}</span>
+            </span>
+          ))}
         </div>
       )}
       {node.children.length > 0 && (

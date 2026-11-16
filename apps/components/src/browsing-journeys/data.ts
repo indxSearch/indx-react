@@ -12,6 +12,8 @@ export interface Step {
   field?: string;
   typed?: string[];
   found?: boolean;
+  /** A value picked from the fallback: no value held every word typed, and the visitor knew this one. */
+  fallback?: boolean;
 }
 
 export interface JourneyNode {
@@ -47,6 +49,8 @@ const ACTOR_TYPING: Record<string, string[][]> = {
   'Meryl Streep': [['meryl'], ['streep'], ['meryl strep']],
   'Liv Ullmann': [['liv ull'], ['ullman']],
 };
+// What was typed for a value no value held every word of: the fallback's answers, picked by a human.
+const NEAR_MATCHES = new Set(['tom hnks', 'leodicaprio', 'kate winslett', 'meryl strep', 'ullman']);
 // Typed into a facet and found nothing: names the catalogue does not hold.
 const NOT_FOUND = ['sydney sweeney', 'zendaya coleman', 'pedro pascal jr'];
 
@@ -85,7 +89,8 @@ function visit(r: () => number): Step[] {
       const actor = pick(r, text === 'titanic' ? [['Leonardo DiCaprio', 6], ['Kate Winslet', 4]] : text === 'war' || text === 'tom hanks' ? [['Tom Hanks', 8], ['Meryl Streep', 1]]
         : [['Tom Hanks', 4], ['Meryl Streep', 3], ['Kate Winslet', 2], ['Leonardo DiCaprio', 2], ['Liv Ullmann', 1]]);
       const typings = ACTOR_TYPING[actor];
-      steps.push({ kind: 'facet', label: actor, field: 'actors', typed: typings[Math.floor(r() * typings.length)], found: true });
+      const typed = typings[Math.floor(r() * typings.length)];
+      steps.push({ kind: 'facet', label: actor, field: 'actors', typed, found: true, fallback: NEAR_MATCHES.has(typed[typed.length - 1]) });
       films = ACTOR_FILMS[actor];
     }
   }
@@ -98,11 +103,21 @@ function visit(r: () => number): Step[] {
 
 const keyOf = (s: Step) => `${s.kind}:${s.kind === 'click' ? '' : s.label}`;
 
+/** A visit as the statistics would hold it when only picks are recorded (16 Nov 2026): a facet search
+ *  that picked nothing leaves no trace, and a visit that picked a value before typing anything in the
+ *  main field starts from the pick. */
+const asRecorded = (v: Step[]): Step[] => {
+  const kept = v.filter(s => s.kind !== 'facet' || s.found);
+  return kept[0].kind === 'browse' && kept[1]?.kind === 'facet' ? kept.slice(1) : kept;
+};
+
 /** The visits merged into a tree of steps: one node per step after the same steps before it. A
- *  click is one node per place, its films told in its label, so the tree ends in what happened. */
-export function journeys(count = 2400, seed = 15): { root: JourneyNode; visits: Step[][] } {
+ *  click is one node per place, its films told in its label, so the tree ends in what happened.
+ *  `picksOnly`: the visits as recorded once facet typing is not logged, only the picks. */
+export function journeys(count = 2400, seed = 15, { picksOnly = false } = {}): { root: JourneyNode; visits: Step[][] } {
   const r = rng(seed);
-  const visits = Array.from({ length: count }, () => visit(r));
+  const generated = Array.from({ length: count }, () => visit(r));
+  const visits = picksOnly ? generated.map(asRecorded) : generated;
   const root: JourneyNode = { id: 'root', step: { kind: 'browse', label: 'Every visit' }, visits: 0, clicked: 0, converted: 0, children: [] };
   for (const v of visits) {
     const clicked = v.some(s => s.kind === 'click');

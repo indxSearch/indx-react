@@ -15,6 +15,4 @@
 .pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
 @media (max-width: 900px) { .pair { grid-template-columns: minmax(0, 1fr); } }
 .canvas { height: 520px; }
-.typedCell { white-space: normal; }
-.typed { display: inline-flex; align-items: baseline; gap: 4px; margin-right: 12px; font: var(--text-xs); color: var(--lv5); }
-.typed code, td code { font-family: var(--font-mono); color: var(--lv7); }
+td code { font-family: var(--font-mono); color: var(--lv7); }
