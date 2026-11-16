@@ -1,23 +1,5 @@
-/* AskChat: a launcher in a corner, and a chat window over the corner. No shadow: a border sets the
-   window apart from the page. */
-.chat { display: flex; flex-direction: column; gap: 10px; z-index: 1000; pointer-events: none; }
-.chat > * { pointer-events: auto; }
-.fixed { position: fixed; bottom: 20px; }
-.contained { position: absolute; bottom: 0; }
-.right { right: 20px; align-items: flex-end; }
-.contained.right { right: 0; }
-.left { left: 20px; align-items: flex-start; }
-.contained.left { left: 0; }
-
-.window { display: flex; flex-direction: column; gap: 12px; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100vh - 100px));
-  padding: 14px; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--radius); box-sizing: border-box; }
-.window[hidden] { display: none; }
-.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.title { display: inline-flex; align-items: center; gap: 6px; font: var(--text-sm); color: var(--lv8); }
-.headActions { display: inline-flex; gap: 4px; }
+/* AskChat's content in systm's ChatLauncher window: the conversation, or the empty start. */
 .panel { flex: 1; min-height: 0; }
 .empty { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .empty > :last-child { margin-top: auto; }
 .intro { margin: 0; font: var(--text-sm); color: var(--lv5); }
-.actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.launcher { border-radius: 20px; }

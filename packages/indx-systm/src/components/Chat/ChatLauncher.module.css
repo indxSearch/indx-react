@@ -1,0 +1,20 @@
+/* ChatLauncher: a launcher button in a corner, and a chat window over it. A border sets the window
+   apart from the page; systm uses no shadows. The launcher is a plain systm Button, its radius the
+   system's. */
+.launcherRoot { display: flex; flex-direction: column; gap: 10px; z-index: 1000; pointer-events: none; }
+.launcherRoot > * { pointer-events: auto; }
+.fixed { position: fixed; bottom: 20px; }
+.contained { position: absolute; bottom: 0; }
+.right { right: 20px; align-items: flex-end; }
+.contained.right { right: 0; }
+.left { left: 20px; align-items: flex-start; }
+.contained.left { left: 0; }
+
+.window { display: flex; flex-direction: column; gap: 12px; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100vh - 100px));
+  padding: 14px; box-sizing: border-box; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--radius); }
+.window[hidden] { display: none; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.title { display: inline-flex; align-items: center; gap: 6px; font: var(--text-sm); color: var(--lv8); }
+.headActions { display: inline-flex; gap: 4px; }
+.body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.footer { display: flex; flex-wrap: wrap; gap: 6px; }

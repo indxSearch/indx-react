@@ -27,3 +27,8 @@
 /* Modal variant: the panel is the dialog. */
 .modal { max-width: 640px; padding: 0; }
 .modal > * { border: none; }
+
+/* The launcher's demo: a page box with the chat in its corner. */
+.launcherBox { position: relative; height: 600px; padding: 16px; background: var(--lv1); border-radius: var(--radius); }
+.launcherPage { font: var(--text-sm); color: var(--lv5); }
+.launcherThread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }

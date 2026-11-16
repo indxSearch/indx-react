@@ -63,7 +63,7 @@ export {
   ChatPanel, Kbd, defaultChatHints, UserMessage, AssistantMessage, Composer, CitationRef, CitationList, StreamStatus, Suggestions, AnswerActions, ToolStep, ToolSteps, Reasoning,
   type ChatPanelProps, type UserMessageProps, type AssistantMessageProps, type ComposerProps, type ComposerHandle,
   type CitationRefProps, type CitationItem, type CitationListProps, type StreamStatusProps, type SuggestionsProps, type AnswerActionsProps,
-  type ToolStepProps, type ToolStepsProps, type ReasoningProps,
+  type ToolStepProps, type ToolStepsProps, type ReasoningProps, ChatLauncher, type ChatLauncherProps,
 } from './components/Chat';
 export { Truncate, type TruncateProps } from './components/Truncate/Truncate';
 export { Disclosure, type DisclosureProps } from './components/Disclosure/Disclosure';
