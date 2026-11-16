@@ -467,7 +467,6 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   const searchField = showSearch && (
     <div className={styles.search}>
       <SearchField
-        filled
         inputSize="micro"
         value={valueText}
         onChange={e => setValueText(e.target.value)}
