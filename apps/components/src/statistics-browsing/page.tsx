@@ -11,7 +11,8 @@ import styles from './page.module.css';
 // the values picked from a facet search). Top queries links into a query's journey. Facet typing is
 // not recorded (16 Nov 2026): a facet search is flat, with nothing for the owner to tune, so only the
 // pick is kept, on the search the tick makes, and a pick from the fallback is marked as a near match.
-// The other sections are drawn only to place it. Generated: 2,400 visits to a film site.
+// The other sections are drawn only to place it. Generated: 50,000 visits to a film site with a long
+// tail of texts, shaped as the store would serve them (data.ts, asRecorded and the folding).
 
 type Section = 'overview' | 'queries' | 'fuzzy' | 'documents' | 'ask' | 'browsing' | 'changes';
 type View = 'journeys' | 'paths' | 'filters';
@@ -20,7 +21,7 @@ const nf = new Intl.NumberFormat('en');
 const pct = (part: number, whole: number) => (whole === 0 ? '–' : `${Math.round((part / whole) * 100)}%`);
 
 export default function StatisticsBrowsingMockup() {
-  const { root, visits } = useMemo(() => journeys(2400, 15, { picksOnly: true }), []);
+  const { root, visits } = useMemo(() => journeys(50000, 15, { recorded: true }), []);
   const [section, setSection] = useState<Section>('browsing');
   const [view, setView] = useState<View>('journeys');
   const [start, setStart] = useState<string | undefined>(undefined);

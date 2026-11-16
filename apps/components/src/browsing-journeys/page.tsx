@@ -26,7 +26,8 @@ const pct = (part: number, whole: number) => (whole === 0 ? '0%' : `${Math.round
 export function sentence(s: Step): string {
   switch (s.kind) {
     case 'search': return `Searched ${s.label}`;
-    case 'browse': return s.label;
+    case 'again': return 'Searched again';
+    case 'browse': case 'tail': case 'more': case 'rest': return s.label;
     case 'tick': return `Ticked ${s.label}`;
     case 'facet': return s.found ? `Picked ${s.field} = ${s.label}` : `Searched ${s.field}, nothing found`;
     case 'click': return 'Clicked a result';
@@ -36,7 +37,7 @@ export function sentence(s: Step): string {
 }
 
 const ICON: Partial<Record<Step['kind'], React.ReactNode>> = {
-  search: <Search size={14} />, tick: <Filter size={14} />, facet: <Search_as_you_type size={14} />,
+  search: <Search size={14} />, again: <Search size={14} />, tick: <Filter size={14} />, facet: <Search_as_you_type size={14} />,
   click: <Click_select size={14} />, convert: <Shopping_cart size={14} />,
 };
 
@@ -139,7 +140,7 @@ export function toTree(n: JourneyNode): TreeNode {
     label: sentence(n.step),
     count: n.visits,
     marks: ICON[n.step.kind] ? [{ icon: ICON[n.step.kind], title: n.step.kind }] : undefined,
-    muted: n.step.kind === 'left' || (n.step.kind === 'facet' && !n.step.found),
+    muted: n.step.kind === 'left' || n.step.kind === 'rest' || n.step.kind === 'more' || (n.step.kind === 'facet' && !n.step.found),
     children: n.children.length ? n.children.map(toTree) : undefined,
   };
 }
@@ -175,6 +176,12 @@ export function StepPanel({ node, visits }: { node: JourneyNode; visits: Step[][
               <span className={styles.faint}>{nf.format(n)}</span>
             </span>
           ))}
+        </div>
+      )}
+      {node.samples && (
+        <div className={styles.typed}>
+          <span className={styles.faint}>{node.step.kind === 'tail' ? 'Among them' : 'What was searched, the most common'}</span>
+          {node.samples.map(([t, n]) => <span key={t} className={styles.typedRow}><code>{t}</code><span className={styles.faint}>{nf.format(n)}</span></span>)}
         </div>
       )}
       {node.children.length > 0 && (
@@ -236,7 +243,8 @@ export function JourneyVariant({ root, visits, initialStart }: Props & { initial
         ]} />
         <span className={styles.faint}>{nf.format(starts.length)} of {nf.format(root.children.length)} starts</span>
         <div className={styles.menuList}>
-          {starts.slice(0, 60).map(c => (
+          {/* The server sends the first 200; the search field reaches every start. */}
+          {starts.slice(0, 200).map(c => (
             <button key={c.id} type="button" className={`${styles.menuItem} ${start === c.id ? styles.chosen : ''}`} onClick={() => open(c.id)}>
               <span className={styles.menuText}>{sentence(c.step)}</span>
               <span className={styles.menuFigure}>{figure(c)}</span>
