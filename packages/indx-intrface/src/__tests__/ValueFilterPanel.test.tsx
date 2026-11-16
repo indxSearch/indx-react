@@ -20,6 +20,7 @@ vi.mock('@indxsearch/systm', () => ({
   RadioButton: ({ label, checked, disabled, onChange }: any) => (
     <input type="radio" aria-label={label} checked={checked} disabled={disabled} onChange={onChange} />
   ),
+  SearchField: ({ value, onChange, placeholder }: any) => <input type="search" placeholder={placeholder} value={value} onChange={onChange} />,
 }));
 
 const SEARCH = 'http://localhost/api/teams/team/datasets/test/search';
@@ -171,5 +172,55 @@ describe('control prop', () => {
     serveColors();
     renderPanel({ field: 'color', displayType: 'button' });
     expect((await screen.findByText('red')).closest('button')).not.toBeNull();
+  });
+});
+
+describe('a value picked from the search field', () => {
+  const COLORS = [{ key: 'red', value: 2 }, { key: 'blue', value: 1 }, { key: 'green', value: 1 }];
+  const searches: URL[] = [];
+  const serve = () => {
+    searches.length = 0;
+    server.use(
+      http.get('http://localhost/api/teams/team/datasets/test/fields/filterable', () => HttpResponse.json(FIELDS)),
+      http.get('http://localhost/api/teams/team/datasets/test/fields/facetable', () => HttpResponse.json(FIELDS)),
+      http.post(SEARCH, ({ request }) => {
+        searches.push(new URL(request.url));
+        return HttpResponse.json({ records: RECORDS, facets: { color: COLORS }, isFallback: false });
+      }),
+      // No value holds "rde": the fallback answers, closest first.
+      http.post('http://localhost/api/teams/team/datasets/test/facets/color/search', () =>
+        HttpResponse.json({ values: [{ value: 'red', count: 2 }], fallback: true })),
+    );
+  };
+
+  it('is reported with the search its tick makes, a near match marked', async () => {
+    serve();
+    renderPanel({ field: 'color', searchable: true });
+    fireEvent.change(await screen.findByPlaceholderText('Type to search'), { target: { value: 'rde' } });
+    await waitFor(() => expect(screen.queryByLabelText('blue')).toBeNull());
+    const before = searches.length;
+    fireEvent.click(screen.getByLabelText('red'));
+    await waitFor(() => expect(searches.length).toBeGreaterThan(before));
+    const sent = searches[before].searchParams;
+    expect(sent.get('pickField')).toBe('color');
+    expect(sent.get('pickValue')).toBe('red');
+    expect(sent.get('pickText')).toBe('rde');
+    expect(sent.get('pickFallback')).toBe('true');
+  });
+
+  it('is not reported for a tick from the list, nor for taking a value off', async () => {
+    serve();
+    renderPanel({ field: 'color', searchable: true });
+    fireEvent.click(await screen.findByLabelText('blue'));
+    await waitFor(() => expect(searches.some(u => u.searchParams.has('pickField'))).toBe(false));
+    await waitFor(() => expect((screen.getByLabelText('blue') as HTMLInputElement).checked).toBe(true));
+    const before = searches.length;
+    fireEvent.change(screen.getByPlaceholderText('Type to search'), { target: { value: 'blu' } });
+    // The answer holds red only; blue stays above it while ticked, and leaves once taken off.
+    await screen.findByLabelText('red');
+    fireEvent.click(screen.getByLabelText('blue'));
+    await waitFor(() => expect(screen.queryByLabelText('blue')).toBeNull());
+    await waitFor(() => expect(searches.length).toBeGreaterThan(before));
+    expect(searches.slice(before).some(u => u.searchParams.has('pickField'))).toBe(false);
   });
 });

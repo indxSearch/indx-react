@@ -84,6 +84,20 @@ export interface SearchState {
   fill?: PageFill | null; // How many listed records fill a short page from further typo levels (nextRungs) and from the most words (mostWords), below the counted
   totalDocumentCount?: number; // Total number of documents in the dataset
   queryId?: string; // The Indx-Query-Id of the search behind `results`; selectResult sends it back
+  pick?: FacetPick; // The value just ticked from its facet's search, sent with the search that tick makes (its filterRevision) and with no other
+}
+
+/** A value ticked from its facet's own search field: the statistics' Journeys show it as a step,
+ *  with what was typed, a near match marked (server 6.0, Nov 2026). */
+export interface FacetPick {
+  field: string;
+  value: string;
+  /** What was typed into the facet's search field. */
+  text: string;
+  /** The answer was the fallback: no value held every word typed, and the visitor knew this one. */
+  fallback: boolean;
+  /** The filterRevision of the tick: only the search it makes carries the pick. */
+  revision: number;
 }
 
 export interface SearchContextType {
@@ -100,7 +114,7 @@ export interface SearchContextType {
   dataset: string;
   authenticatedFetch: (url: string, options?: RequestInit) => Promise<Response>;
   setQuery: (query: string) => void; // Updates the search query text
-  toggleFilter: (field: string, value: string, exclusive?: boolean) => void; // Toggles a value on a field. `exclusive` makes it single-select: the value replaces the selection, and clicking the selected value clears it
+  toggleFilter: (field: string, value: string, exclusive?: boolean, pickedFrom?: { text: string; fallback: boolean }) => void; // Toggles a value on a field. `exclusive` makes it single-select: the value replaces the selection, and clicking the selected value clears it. `pickedFrom`: the value was found by typing into the facet's own search field (ValueFilterPanel), reported with the search the tick makes
   setValueMatch: (field: string, match: ValueMatch) => void; // How several selected values on one field combine: 'all' (AND) or 'any' (OR)
   setRangeFilter: (field: string, min: number, max: number) => void; // Sets min/max values for a range filter
   resetFilters: () => void; // Clears all active filters and range filters
@@ -420,11 +434,12 @@ export const SearchProvider: React.FC<{
   }, []);
 
   // Function to toggle a value filter on/off for a given field
-  const toggleFilter = useCallback((field: string, value: string, exclusive: boolean = false) => {
+  const toggleFilter = useCallback((field: string, value: string, exclusive: boolean = false, pickedFrom?: { text: string; fallback: boolean }) => {
     setState(prev => {
       const updatedFilters = { ...prev.filters };
       const currentValues = updatedFilters[field] || [];
-      const newValues = currentValues.includes(value)
+      const ticked = !currentValues.includes(value);
+      const newValues = !ticked
         ? currentValues.filter(v => v !== value)
         : exclusive ? [value] : [...currentValues, value];
 
@@ -438,6 +453,8 @@ export const SearchProvider: React.FC<{
         ...prev,
         filters: updatedFilters,
         filterRevision: prev.filterRevision + 1,
+        // A pick is a value ticked on, never off: taking a filter away is no pick.
+        pick: ticked && pickedFrom ? { field, value, ...pickedFrom, revision: prev.filterRevision + 1 } : undefined,
       };
     });
   }, []);

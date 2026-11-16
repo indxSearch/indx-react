@@ -108,7 +108,7 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   // facet search (a mock) or the server no route, the values held that contain the text. No debounce:
   // every keystroke asks, and an answer overtaken by a newer one is dropped.
   const [valueText, setValueText] = useState('');
-  const [found, setFound] = useState<{ text: string; values: [string, number][]; outside: number } | null>(null);
+  const [found, setFound] = useState<{ text: string; values: [string, number][]; outside: number; fallback: boolean } | null>(null);
   const asked = useRef(0);
   useEffect(() => {
     const text = valueText.trim();
@@ -131,7 +131,7 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
         outside = served.values.length - here.length;
         // Nothing here: shown at once, then whether records outside this search hold it.
         if (values.length === 0 && among) {
-          setFound({ text, values, outside: 0 });
+          setFound({ text, values, outside: 0, fallback: false });
           outside = (await searchFacetValues!(field, text, 10))?.values.length ?? 0;
           if (id !== asked.current) return;
         }
@@ -139,7 +139,7 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
         const needle = text.toLowerCase();
         values = Array.from(held.entries()).filter(([k]) => k.toLowerCase().includes(needle));
       }
-      setFound({ text, values: values.slice(0, Math.max(limit, 10)), outside });
+      setFound({ text, values: values.slice(0, Math.max(limit, 10)), outside, fallback: served?.fallback ?? false });
     })();
   }, [valueText, field, limit, searchFacetValues, facets?.[field]]);
 
@@ -346,7 +346,8 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   const shouldCollapse = typeof limit === 'number' && allEntries.length > limit;
   const visibleEntries = shouldCollapse ? allEntries.slice(0, visibleCount) : allEntries;
 
-  const renderControl = (key: string, count: number | null) => {
+  // `picked`: the value is in the search field's answer, so a tick is reported as a pick from it.
+  const renderControl = (key: string, count: number | null, picked?: { text: string; fallback: boolean }) => {
     const isSelected = selectedValues.includes(key);
     // Only disable when count === 0. If count is null (unknown), keep enabled.
     const disabled = count === 0;
@@ -356,7 +357,7 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
     // For list layout, show count as plain number to the right
     // const countNumber = (count ?? 0) > 0 ? count : '';
     const countNumber = showCount && (count ?? 0) > 0 ? count : '';
-    const onSelect = () => toggleFilter(field, key, control === 'radio');
+    const onSelect = () => toggleFilter(field, key, control === 'radio', picked);
 
     switch (control) {
       case 'button':
@@ -494,7 +495,7 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
           </p>
         ) : (
           <ul className={layout === 'grid' ? styles.grid : styles.list} style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {searchEntries.map(([key, count]) => <li key={key}>{renderControl(key, count)}</li>)}
+            {searchEntries.map(([key, count]) => <li key={key}>{renderControl(key, count, { text: answer!.text, fallback: answer!.fallback })}</li>)}
           </ul>
         )}
       </FilterPanelBase>

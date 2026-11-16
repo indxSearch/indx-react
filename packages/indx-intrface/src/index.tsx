@@ -1,6 +1,6 @@
 import '@indxsearch/systm/styles.css';
 export { SearchProvider, useSearchContext, SearchContext } from './context/SearchContext';
-export type { SearchContextType, SearchState, NumericRange, ValueMatch, FacetValueHit } from './context/SearchContext';
+export type { SearchContextType, SearchState, NumericRange, ValueMatch, FacetValueHit, FacetPick } from './context/SearchContext';
 export { describeSearchError, SearchSetupError } from './context/searchError';
 export type { SearchErrorInfo, SearchErrorKind } from './context/searchError';
 export type { SearchResult as SearchResultData } from './context/SearchContext';

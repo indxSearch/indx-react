@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import type { SearchState } from './SearchContext';
+import type { SearchState, FacetPick } from './SearchContext';
 import type { IndxAuthResult } from './useIndxAuth';
 import { buildFilterProxy } from './buildFilterProxy';
 import { IndxApiError } from './IndxApiError';
@@ -68,7 +68,7 @@ export function useSearchExecution({
   const typedRef = useRef(state.query);
   typedRef.current = state.query;
   const latestRequestId = useRef(0);
-  const performSearchRef = useRef<((options: { enableFacets: boolean }) => Promise<void>) | undefined>(undefined);
+  const performSearchRef = useRef<((options: { enableFacets: boolean; pick?: FacetPick }) => Promise<void>) | undefined>(undefined);
   const hasInitialized = useRef(false);
 
   const [fixedFacetStats, setFixedFacetStats] = useState<Record<string, { min: number; max: number }>>({});
@@ -112,7 +112,7 @@ export function useSearchExecution({
   const sortAscending = state.sortAscending;
 
   const performSearch = useCallback(
-    async ({ enableFacets }: { enableFacets: boolean }) => {
+    async ({ enableFacets, pick }: { enableFacets: boolean; pick?: FacetPick }) => {
       if (!auth.token) return;
       // Before the request id and the loading flag: a search that is not sent must not leave
       // isLoading on, nor make the search in flight look superseded.
@@ -191,6 +191,13 @@ export function useSearchExecution({
         if (!count) searchParams.set('count', 'false');
         if (settingsRefocus) searchParams.set('refocus', 'true');
         if (typedRef.current.trim() !== query.trim()) searchParams.set('typed', typedRef.current);
+        // The value this search's tick picked from its facet's search: a step of the visit's journey.
+        if (pick) {
+          searchParams.set('pickField', pick.field);
+          searchParams.set('pickValue', pick.value);
+          searchParams.set('pickText', pick.text);
+          if (pick.fallback) searchParams.set('pickFallback', 'true');
+        }
         const postSearch = (body: unknown) =>
           authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/search?${searchParams}`, {
             method: 'POST',
@@ -494,7 +501,8 @@ export function useSearchExecution({
     const trimmedQuery = query.trim();
     const shouldSkipSearch = !allowEmptySearch && trimmedQuery === '';
     if (!shouldSkipSearch) {
-      performSearchRef.current?.({ enableFacets: facetsEnabled });
+      const pick = state.pick?.revision === state.filterRevision ? state.pick : undefined;
+      performSearchRef.current?.({ enableFacets: facetsEnabled, pick });
     }
   }, [state.filterRevision]);
 
