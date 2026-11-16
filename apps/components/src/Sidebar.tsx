@@ -134,6 +134,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Statistics: Browsing', path: '/statistics-browsing' },
       { label: 'Search or ask: the offer', path: '/search-or-ask-offers' },
       { label: 'Search or ask: answering', path: '/search-or-ask-answering' },
+      { label: 'Search or ask: the search page', path: '/search-page' },
       { label: 'Dataset card', path: '/dataset-card' },
       { label: 'Question suggestions', path: '/question-suggestions' },
       { label: 'Support', path: '/support' },
