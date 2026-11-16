@@ -10,7 +10,7 @@ const FIELDS = ['id', 'abilities', 'against_bug', 'against_dark', 'against_drago
   'capture_rate', 'classfication', 'defense', 'experience_growth', 'height_m', 'hp', 'japanese_name', 'name', 'percentage_male',
   'pokedex_number', 'sp_attack', 'sp_defense', 'speed', 'type1', 'type2', 'weight_kg', 'generation', 'is_legendary'];
 
-const datasets = ['pokedex', 'ecom', 'millum', 'bellgmappa', 'IndxDocsChunks', 'IndxDocs500', 'gyldendal-agency', 'gyldendal-sanity', 'tmdb23k', 'norsk skoleregister', 'esci', 'IndxDocsCloud'];
+const datasets = ['pokedex', 'ecom', 'groceries', 'recipes', 'IndxDocsChunks', 'IndxDocs500', 'books-agency', 'books-sanity', 'tmdb23k', 'norsk skoleregister', 'esci', 'IndxDocsCloud'];
 
 export default function ComboboxPage() {
   const [field, setField] = useState('type1');
@@ -44,7 +44,7 @@ export default function ComboboxPage() {
         <h2 className={styles.heading}>Micro</h2>
         <div className={styles.fieldNarrow}>
           <Combobox size="micro" aria-label="Team" value={team} onValueChange={setTeam}
-                    options={['indx-intern', 'gyldendal', 'millum', 'demo'].map(t => ({ label: t, value: t, icon: <Users /> }))} />
+                    options={['indx-intern', 'acme', 'globex', 'demo'].map(t => ({ label: t, value: t, icon: <Users /> }))} />
         </div>
       </div>
     </main>
