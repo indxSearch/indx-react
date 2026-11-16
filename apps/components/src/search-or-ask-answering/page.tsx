@@ -8,19 +8,21 @@ import { ANSWER, PICKS, QUESTION, SEARCHED, SEARCH_COUNT, STEPS, type Film } fro
 import styles from './page.module.css';
 
 // A mockup (16 Nov 2026): where Search or ask's answer lives on a page, to choose what intrface
-// bundles as its answering kit. Four layouts, each in two states: while typing (the results, with the
+// bundles as its answering kit. Five layouts (a drawer over the page was drawn and dropped the same
+// day), each in two states: while typing (the results, with the
 // offer row above them, as decided the same day) and answered. The data is the AI picks mockup's: a
 // film catalogue asked for queer movies, which no field holds, so the answer's picks are the list.
 // Built from systm's chat parts (AssistantMessage, Composer, CitationRef, ToolSteps, AnswerActions).
 
-type Variant = 'global' | 'side' | 'picks' | 'drawer';
+type Variant = 'global' | 'side' | 'picks' | 'inline' | 'support';
 type Stage = 'typing' | 'answered';
 
 const ABOUT: Record<Variant, ReactNode> = {
   global: <>One field on top that is search or ask, with the mode beside it. Asking turns the page into the answer: the conversation in the middle, the picks under the answer, follow-ups typed into the same field. Search brings the results and filters back. As Perplexity or Google's AI mode: clear, and the page is about one thing at a time.</>,
   side: <>The democenter's design: the column beside the results switches between Filters and Assistant. The conversation stays in the column while the list becomes the picks, so the visitor reads the answer and the films side by side, and can go back to the filters without losing the conversation. Unconventional, and dense on a narrow screen.</>,
   picks: <>For proactive: no chat around it. The answer stands on top of the results and the list is the picks, the search a click away. Asking on is a button; the conversation opens in place, under the answer. A search page that answers, rather than a chat beside a search page.</>,
-  drawer: <>A suggestion: the conversation slides in over the page from the right, and the results and filters stay as they were under it. The most familiar pattern (the docs sites' Ask AI, help widgets), easy to add to any page, but the picks are in the drawer, away from the list.</>,
+  inline: <>Asking turns the results column into the answer: the question, the answer with its steps, the follow-up field, and the picks under it as the list. The filters stay beside it, and Back to results brings the search again. As C, but chosen by asking rather than started by proactive, and a conversation rather than a card.</>,
+  support: <>For a support or help site, not a catalogue: an Ask button in the page's corner opens a small chat window over the corner, and the page stays usable beside it. The answer cites the articles it read, which open in the page. Apart from the search field on purpose: a visitor asks for help, not for a list.</>,
 };
 
 export default function SearchOrAskAnsweringMockup() {
@@ -40,7 +42,8 @@ export default function SearchOrAskAnsweringMockup() {
         { label: 'A · Global search and ask', value: 'global' },
         { label: 'B · Filters / Assistant', value: 'side' },
         { label: 'C · Answer and picks', value: 'picks' },
-        { label: 'D · Drawer', value: 'drawer' },
+        { label: 'E · Answer in the results', value: 'inline' },
+        { label: 'F · Support chat', value: 'support' },
       ]} />
       <div className={styles.controls}>
         <SegmentedControl<Stage> size="micro" value={stage} onChange={setStage} items={[
@@ -52,7 +55,8 @@ export default function SearchOrAskAnsweringMockup() {
         {variant === 'global' && <Global stage={stage} />}
         {variant === 'side' && <Side stage={stage} />}
         {variant === 'picks' && <AnswerAndPicks stage={stage} />}
-        {variant === 'drawer' && <Drawer stage={stage} />}
+        {variant === 'inline' && <InResults stage={stage} />}
+        {variant === 'support' && <Support stage={stage} />}
       </div>
     </main>
   );
@@ -254,28 +258,76 @@ function AnswerAndPicks({ stage }: { stage: Stage }) {
   );
 }
 
-// ── D: the conversation in a drawer over the page ────────────────────────────────────────────────
+// ── E: the answer in the results' place ──────────────────────────────────────────────────────────
 
-function Drawer({ stage }: { stage: Stage }) {
+function InResults({ stage }: { stage: Stage }) {
   return (
-    <div className={styles.drawerStage}>
-      <div className={styles.pageCol}>
-        <Field />
-        <div className={styles.withFilters}>
-          <Filters />
-          <div className={styles.pageCol}>{stage === 'typing' && <OfferRow />}<SearchList /></div>
+    <div className={styles.pageCol}>
+      <Field />
+      <div className={styles.withFilters}>
+        <Filters />
+        {stage === 'typing' ? (
+          <div className={styles.pageCol}><OfferRow /><SearchList /></div>
+        ) : (
+          <div className={styles.pageCol}>
+            <div className={styles.inlineHead}>
+              <Button variant="ghost" size="micro" iconLeft={<Search />}>Back to results ({SEARCH_COUNT})</Button>
+            </div>
+            <div className={styles.inlineAnswer}><Conversation /></div>
+            <PicksList />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── F: a support chat from the page's corner ─────────────────────────────────────────────────────
+
+const ARTICLES = [
+  { n: 1, title: 'Change or cancel your subscription' },
+  { n: 2, title: 'Refunds for annual plans' },
+  { n: 3, title: 'Download your invoices' },
+];
+
+function Support({ stage }: { stage: Stage }) {
+  const [draft, setDraft] = useState('');
+  return (
+    <div className={styles.supportStage}>
+      <div className={styles.helpPage}>
+        <div className={styles.helpHero}>
+          <span className={styles.helpTitle}>How can we help?</span>
+          <div className={styles.field}><SearchField value="" readOnly clearable={false} placeholder="Search the help centre" aria-label="Search help" /></div>
+        </div>
+        <div className={styles.helpGrid}>
+          {['Billing', 'Your account', 'Getting started', 'Integrations', 'Security', 'Troubleshooting'].map(t => (
+            <div key={t} className={styles.helpTile}><span className={styles.filmTitle}>{t}</span><span className={styles.filmMeta}>12 articles</span></div>
+          ))}
         </div>
       </div>
       {stage === 'answered' && (
-        <>
-          <div className={styles.scrim} />
-          <aside className={styles.drawer} aria-label="Assistant">
-            <div className={styles.drawerHead}><span><Ai_agent size={14} color="currentColor" /> Assistant</span><Button variant="ghost" size="micro">Close</Button></div>
-            <Conversation />
-            <div className={styles.drawerPicks}><PicksList compact /></div>
-          </aside>
-        </>
+        <aside className={styles.chatWindow} aria-label="Support chat">
+          <div className={styles.drawerHead}><span><Ai_agent size={14} color="currentColor" /> Help</span><Button variant="ghost" size="micro">Close</Button></div>
+          <div className={styles.chatThread}>
+            <UserMessage>can I get a refund if I cancel my yearly plan?</UserMessage>
+            <AssistantMessage>
+              <p className={styles.answerText}>
+                Yes, within 30 days of the renewal date you get a full refund <CitationRef n={2} title={ARTICLES[1].title} />. Cancel from
+                Settings, Billing <CitationRef n={1} title={ARTICLES[0].title} />, and the refund reaches your card in 5 to 10 days.
+              </p>
+              <div className={styles.sources}>
+                {ARTICLES.slice(0, 2).map(a => <span key={a.n} className={styles.source}><span className={styles.filmN}>{a.n}</span>{a.title}</span>)}
+              </div>
+              <AnswerActions onCopy={() => {}} />
+            </AssistantMessage>
+            <Suggestions items={['Talk to a person', 'Download my invoices']} onPick={() => {}} label="Ask on" />
+          </div>
+          <Composer value={draft} onChange={setDraft} onSend={() => setDraft('')} placeholder="Ask about your account or billing" />
+        </aside>
       )}
+      <button type="button" className={styles.launcher} aria-label={stage === 'answered' ? 'Close help' : 'Open help'}>
+        <Ai_agent size={14} color="currentColor" /> {stage === 'answered' ? 'Close' : 'Ask'}
+      </button>
     </div>
   );
 }

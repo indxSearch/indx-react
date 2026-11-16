@@ -56,11 +56,24 @@
 .answerFoot { display: flex; align-items: center; gap: 12px; }
 .answerNote { font: var(--text-xs); color: var(--lv5); }
 
-/* D: a drawer over the page. */
-.drawerStage { position: relative; min-height: 640px; }
-.scrim { position: absolute; inset: -20px; background: color-mix(in srgb, var(--lv8) 12%, transparent); }
-.drawer { position: absolute; top: -20px; right: -20px; bottom: -20px; width: min(420px, 90%); display: flex; flex-direction: column; gap: 12px;
-  padding: 16px; background: var(--lv0); overflow-y: auto; }
+/* E: the answer in the results column. */
+.inlineHead { display: flex; }
+.inlineAnswer { padding: 14px 16px; background: var(--lv0); border-radius: var(--radius); }
+
+/* F: a help page, and a chat window over its corner. */
+.supportStage { position: relative; min-height: 640px; }
+.helpPage { display: flex; flex-direction: column; gap: 20px; }
+.helpHero { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 24px 0 8px; max-width: 560px; }
+.helpHero .field { width: 100%; }
+.helpTitle { font: var(--text-2xl); color: var(--lv8); }
+.helpGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 720px; }
+.helpTile { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--lv0); border-radius: var(--radius); }
+.chatWindow { position: absolute; right: 0; bottom: 52px; width: min(380px, 100%); max-height: 560px; display: flex; flex-direction: column; gap: 12px;
+  padding: 14px; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--radius); }
+.chatThread { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; flex: 1; }
 .drawerHead { display: flex; align-items: center; justify-content: space-between; font: var(--text-sm); color: var(--lv8); }
 .drawerHead span { display: inline-flex; align-items: center; gap: 6px; }
-.drawerPicks { border-top: 1px solid var(--lv2); padding-top: 12px; }
+.sources { display: flex; flex-direction: column; gap: 4px; }
+.source { display: flex; gap: 8px; font: var(--text-xs); color: var(--lv7); }
+.launcher { position: absolute; right: 0; bottom: 0; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px;
+  border: none; border-radius: 20px; background: var(--lv8); color: var(--lv0); font: var(--text-sm); cursor: pointer; }
