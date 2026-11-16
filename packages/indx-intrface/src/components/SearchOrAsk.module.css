@@ -66,9 +66,11 @@
 /* global and picks: the field on top, the page under it. */
 .global { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: var(--spacing); }
 .global > .header { padding-bottom: 4px; }
-.globalSearch { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+.globalSearch { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 16px; align-items: start; }
 .globalSearch[hidden], .globalAnswer[hidden] { display: none; }
 .global.narrow .globalSearch, .global.narrow .globalAnswer { grid-template-columns: minmax(0, 1fr); }
+/* The picks layout's column on the right a little wider than filters: a pick carries its why. */
+.globalSearch:has(> .filters > section) { grid-template-columns: minmax(0, 1fr) 300px; }
 .globalSearch:not(:has(> .filters)) { grid-template-columns: minmax(0, 1fr); }
 .filters { min-width: 0; }
 /* global's answer: the conversation, and beside it what the assistant found. */

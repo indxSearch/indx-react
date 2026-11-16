@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Base, Button, Composer, SearchField, SegmentedControl, StreamStatus, Suggestions, Tabs, Tooltip } from '@indxsearch/systm';
+import { Base, Button, Composer, SearchField, StreamStatus, Suggestions, Tabs, Tooltip } from '@indxsearch/systm';
 import { Ai_agent, Compose, Search, Sliders_horizontal } from '@indxsearch/pixl';
 import { useSearchContext, type SearchContextType } from '../context/SearchContext';
 import { useSearchOrAsk } from '../hooks/useSearchOrAsk';
@@ -308,16 +308,18 @@ function GlobalLayout({
     else ask(text);
   };
 
-  const modeSwitch = (
-    <SegmentedControl<'search' | 'ask'> size="micro" value={view} onChange={setView} aria-label={`${said.search} or ${said.ask}`}
-      items={[{ value: 'search', label: said.search, icon: <Search color="currentColor" /> }, { value: 'ask', label: said.ask, icon: <Ai_agent color="currentColor" /> }]} />
+  // Search | Ask as the layout's own tabs, across its top (16 Nov 2026: beside the field, a segmented
+  // control, it read as part of the field and not as two views of the page).
+  const viewTabs = (
+    <Tabs value={view} onValueChange={v => setView(v as 'search' | 'ask')} aria-label={`${said.search} or ${said.ask}`}
+          items={[{ value: 'search', label: said.search, icon: <Search color="currentColor" /> }, { value: 'ask', label: said.ask, icon: <Ai_agent color="currentColor" /> }]} />
   );
 
   return (
     <div className={`${styles.wrapper} ${className}`} ref={ref}>
       <Base className={`${styles.global} ${narrow ? styles.narrow : ''}`}>
+        {viewTabs}
         <div className={styles.header}>
-          {modeSwitch}
           {view === 'search' ? (
             <SearchInput showFocus={false} className={styles.searchInput} autoFocus={autoFocus} askOffer="door"
                          {...flow.inputProps} onAsk={ask} {...(placeholder ? { placeholder } : {})} />
@@ -328,13 +330,13 @@ function GlobalLayout({
                          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }} /></div>
           )}
         </div>
-        {/* The search, with its filters. */}
+        {/* The search, with its filters on the right. */}
         <div className={styles.globalSearch} hidden={view !== 'search'}>
-          {filters && !narrow && <div className={styles.filters}>{filters}</div>}
           <div className={styles.body}>
             {flow.offerShown && <AskOffer searchOrAsk={sor} onAsk={ask} words={words} className={styles.offer} />}
             <SearchResults {...results} searchOrAsk={sor}>{renderResult}</SearchResults>
           </div>
+          {filters && !narrow && <div className={styles.filters}>{filters}</div>}
         </div>
         {/* The answer: kept while the visitor looks at the search, so going back keeps the conversation. */}
         <div className={styles.globalAnswer} hidden={view !== 'ask'}>
@@ -390,11 +392,8 @@ function PicksLayout({
           <SearchInput showFocus={false} className={styles.searchInput} autoFocus={autoFocus} askOffer="door"
                        {...flow.inputProps} {...(placeholder ? { placeholder } : {})} />
         </div>
+        {/* The column on the right, as in every layout: the filters, and the picks once they come. */}
         <div className={styles.globalSearch}>
-          <div className={styles.filters}>
-            {picks ? <AskPicksList picks={picks} onBack={() => setBackToSearch(true)} labels={{ back: said.backToSearch }} />
-              : filters}
-          </div>
           <div className={styles.body}>
             {!answering && flow.offerShown && <AskOffer searchOrAsk={sor} onAsk={flow.ask} words={words} className={styles.offer} />}
             {flow.question && (
@@ -408,6 +407,10 @@ function PicksLayout({
             <div hidden={(answering && !!picks) || (answering && flow.waiting)}>
               <SearchResults {...results} searchOrAsk={sor}>{renderResult}</SearchResults>
             </div>
+          </div>
+          <div className={styles.filters}>
+            {picks ? <AskPicksList picks={picks} onBack={() => setBackToSearch(true)} labels={{ back: said.backToSearch }} />
+              : filters}
           </div>
         </div>
       </Base>
