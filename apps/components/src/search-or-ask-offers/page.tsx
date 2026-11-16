@@ -11,7 +11,9 @@ import styles from './page.module.css';
 // something to say (the hint, the sure offer, proactive's Thinking), in one place the page chooses.
 // Enter asks only on the sure offer. No "quick answer": asking opens a conversation. The sure offer
 // is split by what the judge read (the kit plan, Notes/search-or-ask-kit-plan-2026-11-16.md): it says
-// only what the judgement knows, from `answerable`, `found` and, on a catalogue, `describes`.
+// only what the judgement knows, from `found` and, on a catalogue, `describes`. An `answer` kind
+// ("The results hold an answer to this", from `answerable`) was drawn and dropped: measured against
+// the asks, the typing-time `answerable` was right half the time (the plan has the numbers).
 
 type Variant = 'today' | 'proposal';
 type Mode = 'strict' | 'soft' | 'open' | 'inviting' | 'proactive';
@@ -202,12 +204,10 @@ function Proposal({ mode, place, text, judge, quick }: { mode: Mode; place: RowP
 
 // ── The sure offer, by what the judge read ───────────────────────────────────────────────────────
 
-type Kind = 'answer' | 'ask' | 'notFound' | 'describe';
+type Kind = 'ask' | 'notFound' | 'describe';
 
 const KINDS: { kind: Kind; text: string; title: string; when: string; says: string; button: string }[] = [
-  { kind: 'answer', text: 'who directed titanic?', title: 'answer', when: 'A question, and the judge reads the top results as able to answer it (answerable ≥ 0.50).',
-    says: 'The results hold an answer to this', button: 'Ask the assistant' },
-  { kind: 'ask', text: 'what is a good film to watch after a breakup?', title: 'ask', when: 'A question, answerable below the line or not said: nothing claimed about the answer.',
+  { kind: 'ask', text: 'who directed titanic?', title: 'ask', when: 'A question: nothing claimed about whether the records can answer it.',
     says: 'Ask the assistant about this', button: 'Ask the assistant' },
   { kind: 'notFound', text: 'which kaurismäki films are on here?', title: 'notFound', when: 'What is asked about is not among the results (found below its line, 0.3). The list dims.',
     says: 'Not among these results', button: 'Ask the assistant' },
@@ -221,8 +221,8 @@ function SureKinds({ place }: { place: RowPlace }) {
     <>
       <h2 className={styles.subTitle}>The sure offer, by what the judge read</h2>
       <p className={styles.note}>
-        The sure offer says only what the judgement knows. Enter asks on all four. Whether <code>answer</code> should exist before
-        <code> answerable</code> is measured against how the asks ended is open: without it, every question is <code>ask</code>.
+        The sure offer says only what the judgement knows. Enter asks on all three. No <code>answer</code> kind: the judge's
+        <code> answerable</code> while typing, measured against 516 asks, was right half the time, so nothing is claimed about the answer.
       </p>
       <div className={styles.moments}>
         {KINDS.map(k => {
