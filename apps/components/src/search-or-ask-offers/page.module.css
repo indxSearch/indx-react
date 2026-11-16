@@ -1,0 +1,37 @@
+.main { padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; max-width: 1400px; min-width: 0; }
+.section { display: flex; flex-direction: column; gap: 0.75rem; }
+.pageTitle { font: var(--text-2xl); margin: 0; }
+.desc { font: var(--text-base); color: var(--lv5); margin: 0; max-width: 80ch; }
+.note { font: var(--text-sm); color: var(--lv5); margin: 0; max-width: 90ch; }
+
+.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.controlLabel { font: var(--text-xs); color: var(--lv5); }
+.controlLabel:not(:first-child) { margin-left: 12px; }
+
+/* The four moments, two by two on a wide screen. */
+.moments { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1000px) { .moments { grid-template-columns: minmax(0, 1fr); } }
+.moment { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.momentHead { display: flex; flex-direction: column; gap: 2px; }
+.momentTitle { font: var(--text-sm); font-weight: var(--med); color: var(--lv8); }
+.momentWhen { font: var(--text-xs); color: var(--lv5); }
+
+/* A page in miniature: the field, the offer, three results. */
+.page { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--lv1); border-radius: var(--radius); min-width: 0; }
+.results { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.result { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; background: var(--lv0); border-radius: var(--radius); }
+.result span { display: block; height: 7px; border-radius: 3px; background: var(--lv2); }
+.enter { display: inline-flex; align-items: center; gap: 6px; font: var(--text-xs); color: var(--lv5); }
+
+/* QuickAnswer's row: a tone above the page, one height in every state. */
+.row { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; box-sizing: border-box;
+  background: var(--lv2); border-radius: var(--radius); color: var(--lv6); font: var(--text-sm); min-width: 0; }
+.rowEmpty { background: transparent; }
+.rowIcon { display: inline-flex; flex: none; color: var(--lv5); }
+.rowText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rowStrong { color: var(--lv8); }
+.rowActions { display: inline-flex; align-items: center; gap: 10px; flex: none; }
+.rowEnter { display: inline-flex; align-items: center; gap: 4px; font: var(--text-xs); color: var(--lv4); }
+
+/* Proactive's chip while it is about to answer: the sweep, no button. */
+.thinking { display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font: var(--text-sm); color: var(--lv6); }
