@@ -14,14 +14,13 @@ import styles from './page.module.css';
 // film catalogue asked for queer movies, which no field holds, so the answer's picks are the list.
 // Built from systm's chat parts (AssistantMessage, Composer, CitationRef, ToolSteps, AnswerActions).
 
-type Variant = 'global' | 'side' | 'picks' | 'inline' | 'support';
+type Variant = 'global' | 'side' | 'picks' | 'support';
 type Stage = 'typing' | 'answered';
 
 const ABOUT: Record<Variant, ReactNode> = {
   global: <>One field on top that is search or ask, with the mode beside it. Asking turns the page into the answer: the conversation in the middle, the picks under the answer, follow-ups typed into the same field. Search brings the results and filters back. As Perplexity or Google's AI mode: clear, and the page is about one thing at a time.</>,
   side: <>The democenter's design: the column beside the results switches between Filters and Assistant. The conversation stays in the column while the list becomes the picks, so the visitor reads the answer and the films side by side, and can go back to the filters without losing the conversation. Unconventional, and dense on a narrow screen.</>,
-  picks: <>For proactive: no chat around it. The answer stands on top of the results and the list is the picks, the search a click away. Asking on is a button; the conversation opens in place, under the answer. A search page that answers, rather than a chat beside a search page.</>,
-  inline: <>Asking turns the results column into the answer: the question, the answer with its steps, the follow-up field, and the picks under it as the list. The filters stay beside it, and Back to results brings the search again. As C, but chosen by asking rather than started by proactive, and a conversation rather than a card.</>,
+  picks: <>Once the answer comes, the column that held the filters holds the picks, beside the answer, and the main column the answer. Started by proactive, the answer is a short card that opens into the conversation on a follow-up; asked, it is the conversation. Search and filters are one click away. (C and E until today: they had grown alike.)</>,
   support: <>For a support or help site, not a catalogue: an Ask button in the page's corner opens a small chat window over the corner, and the page stays usable beside it. The answer cites the articles it read, which open in the page. Apart from the search field on purpose: a visitor asks for help, not for a list.</>,
 };
 
@@ -39,10 +38,9 @@ export default function SearchOrAskAnsweringMockup() {
         </p>
       </div>
       <Tabs value={variant} onValueChange={v => setVariant(v as Variant)} items={[
-        { label: 'A · Global search and ask', value: 'global' },
-        { label: 'B · Filters / Assistant', value: 'side' },
+        { label: 'A · Global search and ask (default)', value: 'global' },
+        { label: 'B · Filters / Assistant (Indx demos)', value: 'side' },
         { label: 'C · Answer and picks', value: 'picks' },
-        { label: 'E · Answer in the results', value: 'inline' },
         { label: 'F · Support chat', value: 'support' },
       ]} />
       <div className={styles.controls}>
@@ -55,7 +53,6 @@ export default function SearchOrAskAnsweringMockup() {
         {variant === 'global' && <Global stage={stage} />}
         {variant === 'side' && <Side stage={stage} />}
         {variant === 'picks' && <AnswerAndPicks stage={stage} />}
-        {variant === 'inline' && <InResults stage={stage} />}
         {variant === 'support' && <Support stage={stage} />}
       </div>
     </main>
@@ -222,61 +219,71 @@ function Side({ stage }: { stage: Stage }) {
   );
 }
 
-// ── C: the answer on top, the picks as the list ──────────────────────────────────────────────────
+// ── C: the answer, and the picks in the filters' place ───────────────────────────────────────────
 
+type Started = 'proactive' | 'asked';
+
+/** Once the answer comes, the column that held the filters holds the picks (the films the answer is
+ *  about, beside it), and the main column the answer: a short card when proactive started it, which
+ *  opens into the conversation on a follow-up; the conversation when the visitor asked. The search,
+ *  with its filters, is one click away. (C and E until 16 Nov 2026: two layouts nearly alike.) */
 function AnswerAndPicks({ stage }: { stage: Stage }) {
+  const [started, setStarted] = useState<Started>('proactive');
   const [following, setFollowing] = useState(false);
+  const conversation = started === 'asked' || following;
   return (
     <div className={styles.pageCol}>
+      <div className={styles.controls}>
+        <SegmentedControl<Started> size="micro" value={started} onChange={v => { setStarted(v); setFollowing(false); }} items={[
+          { value: 'proactive', label: 'Started by proactive' }, { value: 'asked', label: 'Asked' },
+        ]} />
+      </div>
       <Field />
-      <div className={styles.withFilters}>
-        <Filters />
-        <div className={styles.pageCol}>
-          {stage === 'typing' ? (
-            <>
-              <div className={styles.offer}><span className={styles.offerIcon}><Ai_agent size={14} color="currentColor" /></span><span className={styles.offerText}>Thinking</span></div>
-              <SearchList />
-            </>
+      {stage === 'typing' ? (
+        <div className={styles.withFilters}>
+          <Filters />
+          <div className={styles.pageCol}>
+            {started === 'proactive'
+              ? <div className={styles.offer}><span className={styles.offerIcon}><Ai_agent size={14} color="currentColor" /></span><span className={styles.offerText}>Thinking</span></div>
+              : <OfferRow />}
+            <SearchList />
+          </div>
+        </div>
+      ) : (
+        <div className={styles.picksLayout}>
+          <aside className={styles.picksColumn} aria-label="The assistant's picks">
+            <div className={styles.listHead}>
+              <span>The assistant's picks</span>
+              <Button variant="ghost" size="micro" iconLeft={<Search />}>Search and filters ({SEARCH_COUNT})</Button>
+            </div>
+            {PICKS.map(p => <PickRow key={p.key} film={p} n={p.n} why={p.why} />)}
+          </aside>
+          {conversation ? (
+            <div className={styles.inlineAnswer}><Conversation /></div>
           ) : (
-            <>
-              <section className={styles.answerCard} aria-label="Answer">
-                <div className={styles.answerHead}><Ai_agent size={14} color="currentColor" /> Answer</div>
-                <Cited />
-                {following ? <Conversation /> : (
-                  <div className={styles.answerFoot}>
-                    <Button variant="secondary" size="micro" iconLeft={<Ai_agent />} onClick={() => setFollowing(true)}>Ask a follow-up</Button>
-                    <span className={styles.answerNote}>Read 74 films, picked 8</span>
-                  </div>
-                )}
-              </section>
-              <PicksList />
-            </>
+            <section className={styles.answerCard} aria-label="Answer">
+              <div className={styles.answerHead}><Ai_agent size={14} color="currentColor" /> Answer</div>
+              <Steps />
+              <Cited />
+              <div className={styles.answerFoot}>
+                <Button variant="secondary" size="micro" iconLeft={<Ai_agent />} onClick={() => setFollowing(true)}>Ask a follow-up</Button>
+              </div>
+            </section>
           )}
         </div>
-      </div>
+      )}
     </div>
   );
 }
 
-// ── E: the answer in the results' place ──────────────────────────────────────────────────────────
-
-function InResults({ stage }: { stage: Stage }) {
+/** A pick in the narrow column: its number as the answer cites it, the title, why it was chosen. */
+function PickRow({ film, n, why }: { film: Film; n: number; why: string }) {
   return (
-    <div className={styles.pageCol}>
-      <Field />
-      <div className={styles.withFilters}>
-        <Filters />
-        {stage === 'typing' ? (
-          <div className={styles.pageCol}><OfferRow /><SearchList /></div>
-        ) : (
-          <div className={styles.pageCol}>
-            <div className={styles.inlineHead}>
-              <Button variant="ghost" size="micro" iconLeft={<Search />}>Back to results ({SEARCH_COUNT})</Button>
-            </div>
-            <div className={styles.inlineAnswer}><Conversation /></div>
-            <PicksList />
-          </div>
-        )}
+    <div className={styles.pick}>
+      <span className={styles.filmN}>{n}</span>
+      <div className={styles.filmBody}>
+        <span className={styles.filmTitle}>{film.title} <span className={styles.filmYear}>{film.year}</span></span>
+        <span className={styles.filmWhy}>{why}</span>
       </div>
     </div>
   );

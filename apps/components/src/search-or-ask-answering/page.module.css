@@ -56,8 +56,11 @@
 .answerFoot { display: flex; align-items: center; gap: 12px; }
 .answerNote { font: var(--text-xs); color: var(--lv5); }
 
-/* E: the answer in the results column. */
-.inlineHead { display: flex; }
+/* C: the picks in the filters' column, the answer beside them. */
+.picksLayout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 800px) { .picksLayout { grid-template-columns: minmax(0, 1fr); } }
+.picksColumn { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pick { display: flex; gap: 10px; padding: 10px 12px; background: var(--lv0); border-radius: var(--radius); }
 .inlineAnswer { padding: 14px 16px; background: var(--lv0); border-radius: var(--radius); }
 
 /* F: a help page, and a chat window over its corner. */
