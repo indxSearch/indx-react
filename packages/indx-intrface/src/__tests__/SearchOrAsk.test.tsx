@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, renderHook, screen, act, waitFor, fireEvent, cleanup as cleanupAll } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
@@ -1153,6 +1153,29 @@ describe('SearchOrAsk, layouts global and picks', () => {
     expect(bodies.map(b => b.question)).toEqual(['how do I add synonyms', 'and in bulk?']);
     expect(bodies[1].history?.length).toBe(1);
   });
+
+  for (const layout of ['global', 'side', 'picks'] as const) {
+    it(`${layout}: a page keeping each judgement in its own state does not loop`, async () => {
+      settings(true, true, 'soft');
+      judge({ 'how do I add synonyms': 0.9 });
+      const seen: number[] = [];
+      function Readout() {
+        // As the democenter's Scenarios bar: the judgement into the page's state, on every call.
+        const [judged, setJudged] = useState<unknown>(null);
+        return <>{page({ layout, onJudged: setJudged })}<span data-testid="judged">{judged ? 'yes' : 'no'}</span></>;
+      }
+      const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+      render(<Readout />, { wrapper });
+      const input = await screen.findByPlaceholderText('Search or ask');
+      await new Promise(r => setTimeout(r, 50));
+      fireEvent.change(input, { target: { value: 'how do I add synonyms' } });
+      await screen.findByText('Ask the assistant about this');
+      seen.push(errors.mock.calls.filter(c => String(c[0]).includes('Maximum update depth')).length);
+      errors.mockRestore();
+      expect(seen).toEqual([0]);
+      expect(screen.getByTestId('judged').textContent).toBe('yes');
+    });
+  }
 
   it('global starts no answer on its own on a proactive dataset: it offers instead', async () => {
     settings(true, true, 'proactive');

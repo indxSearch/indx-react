@@ -86,6 +86,17 @@ export interface SearchOrAskProps {
   className?: string;
 }
 
+/** Hands each judgement to `onJudged`, once per change of what the judge read. Not on the state
+ *  object itself: useSearchOrAsk returns a new one every render, so a page that keeps the judgement
+ *  in its own state (the democenter's readout) re-rendered, judged anew and looped (16 Nov 2026). */
+function useJudged(onJudged: ((sor: SearchOrAskState) => void) | undefined, sor: SearchOrAskState) {
+  const latest = useRef(sor);
+  latest.current = sor;
+  useEffect(() => { onJudged?.(latest.current); },
+    [onJudged, sor.available, sor.p, sor.answerable, sor.finished, sor.found, sor.criteria, sor.offer, sor.offerRow,
+     sor.offerKind, sor.door, sor.mode, sor.held, sor.notFound, sor.text, sor.refocus]);
+}
+
 /** The layout's width, against the fold. */
 function useNarrow(ref: React.RefObject<HTMLElement | null>, below: number) {
   const [narrow, setNarrow] = useState(false);
@@ -153,7 +164,7 @@ function SideLayout({
   const [panel, setPanel] = useState<Panel>('filters');
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState('');
-  useEffect(() => { onJudged?.(sor); }, [onJudged, sor]);
+  useJudged(onJudged, sor);
   useEffect(() => { if (!narrow) setOpen(false); }, [narrow]);
 
   // Asking turns the column to the assistant (on a narrow screen, opens it); a proactive start too,
@@ -284,7 +295,7 @@ function GlobalLayout({
   const focusField = () => field.current?.querySelector('input')?.focus();
   const [view, setView] = useState<'search' | 'ask'>('search');
   const [draft, setDraft] = useState('');
-  useEffect(() => { onJudged?.(sor); }, [onJudged, sor]);
+  useJudged(onJudged, sor);
 
   const ask = (text: string, how?: { proactive?: boolean }) => { flow.ask(text, how); setView('ask'); setDraft(''); };
   const askExample = (text: string) => { flow.askExample(text); setView('ask'); };
@@ -363,7 +374,7 @@ function PicksLayout({
   // back to the search, the answer kept for the next question.
   const [following, setFollowing] = useState(false);
   const [backToSearch, setBackToSearch] = useState(false);
-  useEffect(() => { onJudged?.(sor); }, [onJudged, sor]);
+  useJudged(onJudged, sor);
   useEffect(() => { setFollowing(false); setBackToSearch(false); }, [flow.run]);
 
   // The answer is the page while it is for what is in the field: asked, or started on its own for it.
