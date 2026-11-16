@@ -1,5 +1,25 @@
 # Changelog
 
+## 4.0.0-beta.3
+
+### Minor Changes
+
+- b74e040: New `AskChat`: Search or ask as a support chat, for a help or docs site. A launcher in the page's corner opens a chat window over it, with an intro and example questions, then the conversation with follow-ups. The answer cites the articles it read, and `actions` adds your own ways on, such as "Talk to a person". Escape closes it, and the conversation is kept for when it opens again.
+- 4e13349: New `useAskFlow`: what happens on a search page around Search or ask's answer, in one hook. Asking turns the page to the answer, and the page waits for the assistant, then for your search with the filters it read, until the list has settled, so the question's own list does not flash first. Typing hands the field back to the search, a proactive start leaves the page as the visitor has it, and Clear takes off an order the assistant put on. Spread `inputProps` on `SearchInput` and `panelProps` on `AskPanel`. `SearchInput` gains `onClear`.
+- b1c0c4e: Search or ask's offer has two surfaces, each with one job. `SearchInput`'s Ask is the door: a quiet button wherever the dataset's mode allows asking, with the same words every time. The new `AskOffer`, a row for above the results, appears only when there is something to say: the sure offer, an early hint, or Thinking before a proactive answer. It no longer repeats what was typed, and the sure offer says what the judge read: a question, something not among the results, or a description to explore. Its words are yours through `words`, which is given what the row is about to say. Enter now asks on the sure offer only and otherwise searches, in every mode. `askOffer="door"` is for a page that draws `AskOffer`; `askOffer="below"` and `QuickAnswer` are deprecated.
+- a6dcf78: A value ticked from a `ValueFilterPanel`'s own search field is now reported to the dataset's statistics with the search the tick makes: the field, the value and what was typed, and whether the value came from the closest matches rather than an exact one. Statistics show it as a step of the visit in Journeys. `toggleFilter` takes the pick as an optional fourth argument for panels of your own. Nothing is sent for what is typed into a facet without a pick. Needs Indx server 6.0; an older server ignores it.
+- 7c0f997: `useSearchOrAsk` says what each surface of Search or ask's offer should show, so a page drawing its own can follow the same rules: `door` (a quiet Ask in the field, wherever asking is allowed), `offerRow` (the row above the results, only when there is something to say: the early hint, the sure offer, or Thinking before a proactive answer), `offerKind` (what the sure offer can say: a question, what was asked about not being among the results, or a description to find matches for) and `enterAsks` (Enter asks on the sure offer only). `quick` and `askAnytime` are deprecated, and the components use the new fields.
+- 1cabfa6: New `SearchOrAsk`: Search or ask as a search component. It holds the field with its quiet Ask, `AskOffer` above the results, and beside them a column that two buttons switch between your filters and the assistant, while the list becomes what the assistant found. The wait after asking, an empty assistant with example questions, and a narrow screen are handled. Set the words with `words` and `labels`.
+- 90b27a9: New `SearchPage`: Search or ask as a whole search page. A title, your filters on the left, and the search field and results on the right, with no background so it sits on your page as part of it. Asking switches the page to ask mode: the conversation takes the full width with the assistant's picks under it, and Back to search returns the page with the question in the field. `AskPanel` gets `showSearched`, to leave out what an answer searched with when the page shows it elsewhere.
+- 4238951: `ValueFilterPanel` gets a search field at the top of the panel for a field with thousands of values: actors, authors, brands. What a visitor types is matched on the server with Indx's own matching, typos and word starts included, and the matching values are listed with their counts in the current search, the most first. Ticked values stay at the top, and when nothing in the results matches, the panel says whether other records hold it. `searchable` is `'auto'` by default, which shows the field from 50 values; set it to `true` or `false` to decide yourself, and `searchPlaceholder` to word it. Needs Indx server 6.0 (`facets/{field}/search`); against an older server the field matches among the values the panel holds.
+
+### Patch Changes
+
+- d92d079: The search field at the top of a long facet is a plain micro search field again, without the filled background.
+- Updated dependencies [fff9a3e]
+- Updated dependencies [f231695]
+  - @indxsearch/systm@2.25.0-beta.1
+
 ## 4.0.0-beta.2
 
 ### Minor Changes
