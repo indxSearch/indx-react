@@ -125,6 +125,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Portal onboarding', path: '/portal-onboarding' },
       { label: 'Portal support', path: '/portal-support' },
       { label: 'Field profiles', path: '/field-profiles' },
+      { label: 'Text rules', path: '/text-rules' },
       { label: 'Preview number filters', path: '/preview-ranges' },
       { label: 'Console shell', path: '/console-shell' },
       { label: 'Console with Sidebar', path: '/console-sidebar' },
