@@ -177,6 +177,11 @@ export const SearchProvider: React.FC<{
   allowEmptySearch?: boolean;
   maxResults?: number;
   facetDebounceDelayMillis?: number;
+  /** How the facet counts follow typing. `inFlight` (default, 18 Nov 2026): one facets-only search
+   *  always on its way, the next sent as soon as it lands, so the counts move with the typing a round
+   *  trip behind. `debounce`: one search with facets once typing pauses for `facetDebounceDelayMillis`,
+   *  fewer requests. */
+  facetTiming?: 'inFlight' | 'debounce';
   enableFacets?: boolean;
   mode?: SearchMode; // Left out: the dataset's, else EditDistance. Until 6.0 enableCoverage (false was Bm25f)
   match?: MatchSetup; // Until 6.0 parts of initialCoverageSetup
@@ -200,7 +205,8 @@ export const SearchProvider: React.FC<{
   dataset,
   allowEmptySearch = false,
   maxResults = 10,
-  facetDebounceDelayMillis = 500, // debounce faceted searches only
+  facetDebounceDelayMillis = 500, // with facetTiming 'debounce', and the range sliders
+  facetTiming = 'inFlight',
   enableFacets = true,
   mode,
   match = {},
@@ -305,6 +311,7 @@ export const SearchProvider: React.FC<{
     locale,
     count,
     searchTextOf: textOf,
+    facetTiming,
   });
 
   // Reports a chosen result to the dataset's statistics: the queryId of the search it came from,

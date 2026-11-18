@@ -34,6 +34,8 @@ export interface UseSearchExecutionOptions {
   count: boolean;
   /** The text to search for what is typed (SearchProvider's `searchTextOf`). Absent: the typed text. */
   searchTextOf?: (typed: string) => string;
+  /** How the facet counts follow typing (SearchProvider's `facetTiming`). Default `inFlight`. */
+  facetTiming?: 'inFlight' | 'debounce';
 }
 
 export interface UseSearchExecutionResult {
@@ -58,6 +60,7 @@ export function useSearchExecution({
   locale,
   count,
   searchTextOf,
+  facetTiming = 'inFlight',
 }: UseSearchExecutionOptions): UseSearchExecutionResult {
   // What is searched: the typed text, or what the page makes of it. Everything below reads this
   // and keys on it, so a change of the searched text alone (the visitor asking for their exact
@@ -68,7 +71,14 @@ export function useSearchExecution({
   const typedRef = useRef(state.query);
   typedRef.current = state.query;
   const latestRequestId = useRef(0);
-  const performSearchRef = useRef<((options: { enableFacets: boolean; pick?: FacetPick }) => Promise<void>) | undefined>(undefined);
+  const performSearchRef = useRef<((options: { enableFacets: boolean; pick?: FacetPick; facetsOnly?: boolean }) => Promise<void>) | undefined>(undefined);
+  // The facet counts' own order (facets in flight, 18 Nov 2026). A facets-only search does not take
+  // a request id, so it never makes the keystroke's search stale; it is dropped instead when a search
+  // that carried authoritative facets (a filter, a sort, an empty search) or a cleared field came
+  // after it was sent (the epoch), or when a later facets-only answer has already been shown.
+  const facetEpoch = useRef(0);
+  const facetSent = useRef(0);
+  const facetShown = useRef(0);
   const hasInitialized = useRef(false);
 
   const [fixedFacetStats, setFixedFacetStats] = useState<Record<string, { min: number; max: number }>>({});
@@ -112,17 +122,22 @@ export function useSearchExecution({
   const sortAscending = state.sortAscending;
 
   const performSearch = useCallback(
-    async ({ enableFacets, pick }: { enableFacets: boolean; pick?: FacetPick }) => {
+    async ({ enableFacets, pick, facetsOnly = false }: { enableFacets: boolean; pick?: FacetPick; facetsOnly?: boolean }) => {
       if (!auth.token) return;
       // Before the request id and the loading flag: a search that is not sent must not leave
       // isLoading on, nor make the search in flight look superseded.
       const isEmptyQuery = query.trim() === '';
       if (isEmptyQuery && !allowEmptySearch) return;
-      const currentRequestId = ++latestRequestId.current;
-      setState(prev => ({ ...prev, isLoading: true }));
+      // A facets-only search leaves the results' order alone: no request id, no loading flag.
+      const currentRequestId = facetsOnly ? latestRequestId.current : ++latestRequestId.current;
+      const facetNumber = facetsOnly ? ++facetSent.current : 0;
+      if (facetsOnly) enableFacets = true;
+      else setState(prev => ({ ...prev, isLoading: true }));
 
       // Backend rejects empty text + enableFacets=false
       if (isEmptyQuery) enableFacets = true;
+      // A search bringing its own facets makes the facets-only ones sent before it stale.
+      const epoch = facetsOnly || !enableFacets ? facetEpoch.current : ++facetEpoch.current;
 
       try {
         // 1) Build the combined filter proxy, plus one per OR field with a selection.
@@ -154,7 +169,8 @@ export function useSearchExecution({
         ]);
 
         // 2) Determine if we should fetch results
-        const shouldFetchResults = allowEmptySearch || query.trim() !== '';
+        // Facets only: no records, so the answer is the counts alone.
+        const shouldFetchResults = !facetsOnly && (allowEmptySearch || query.trim() !== '');
         const commonBody = {
           text: query,
           mode: settingsMode,
@@ -300,7 +316,19 @@ export function useSearchExecution({
         // 6) Discard if a newer request has arrived. This must come before any
         //    state write below: a slow, superseded response must not leave the
         //    range rails or the per-query bounds layer at its own (older) query.
-        if (currentRequestId !== latestRequestId.current) return;
+        //    Facets in flight: counts for a slightly older text are shown while typing goes on,
+        //    the panels moving with it, unless something newer about the facets came first.
+        if (facetsOnly) {
+          if (epoch !== facetEpoch.current || facetNumber < facetShown.current) return;
+          facetShown.current = facetNumber;
+          if (currentRequestId !== latestRequestId.current) {
+            const counts = Object.keys(panelFacetOverrides).length > 0
+              ? { ...(searchData.facets ?? {}), ...panelFacetOverrides }
+              : searchData.facets;
+            if (counts && Object.keys(counts).length > 0) setState(prev => ({ ...prev, facets: counts }));
+            return;
+          }
+        } else if (currentRequestId !== latestRequestId.current) return;
 
         // 7) Determine if query changed
         const queryChanged = query !== lastQueryText;
@@ -345,6 +373,11 @@ export function useSearchExecution({
           return result.score >= settingsMinimumScore;
         }).map((result, idx) => ({ ...result, position: idx + 1 }));
 
+        if (facetsOnly) {
+          setState(prev => ({ ...prev, facets: displayFacets, facetStats: mergedFacetStats }));
+          return;
+        }
+
         setState(prev => ({
           ...prev,
           results: filteredResults,
@@ -380,7 +413,8 @@ export function useSearchExecution({
           }
         }
 
-        if (currentRequestId !== latestRequestId.current) return;
+        // A facets-only search that fails leaves the page as it is: the counts catch up with the next.
+        if (facetsOnly || currentRequestId !== latestRequestId.current) return;
         setState(prev => ({
           ...prev,
           results: null,
@@ -444,6 +478,30 @@ export function useSearchExecution({
     return () => { searchWithFacetsDebounced.current?.cancel(); };
   }, [state.facetDebounceDelayMillis]); // enableDebugLogs intentionally omitted
 
+  // Facets in flight: at most one facets-only search on its way; when it lands and the text has
+  // moved on, the next goes at once. The counts follow typing a round trip behind, with no timer.
+  const facetInFlight = useRef(false);
+  const facetAgain = useRef(false);
+  const facetsInFlight = useRef<() => void>(() => {});
+  facetsInFlight.current = () => {
+    if (facetInFlight.current) { facetAgain.current = true; return; }
+    facetInFlight.current = true;
+    facetAgain.current = false;
+    void (performSearchRef.current?.({ enableFacets: true, facetsOnly: true }) ?? Promise.resolve()).finally(() => {
+      facetInFlight.current = false;
+      if (facetAgain.current) facetsInFlight.current();
+    });
+  };
+  const followFacets = () => {
+    if (facetTiming === 'debounce') searchWithFacetsDebounced.current?.();
+    else facetsInFlight.current();
+  };
+  const dropFacetFollowUp = () => {
+    searchWithFacetsDebounced.current?.cancel();
+    facetAgain.current = false;
+    facetEpoch.current++;
+  };
+
   // Trigger: initial search after auth completes. The query trigger waits for this, so text
   // typed while the page was starting is searched here too; until Nov 2026 it was searched only
   // when empty searches were allowed, and a visitor quick off the mark had to type again.
@@ -470,18 +528,18 @@ export function useSearchExecution({
       // pending search drop its answer, success or failure, which otherwise brought the old
       // results back under an empty field; the debounced facet search goes with it.
       latestRequestId.current++;
-      searchWithFacetsDebounced.current?.cancel();
+      dropFacetFollowUp();
       setState(prev => (prev.resultsSuppressed && !prev.isLoading ? prev : { ...prev, resultsSuppressed: true, isLoading: false }));
       return;
     }
 
     if (isEmptySearch) {
-      searchWithFacetsDebounced.current?.cancel();
+      dropFacetFollowUp();
       performSearchRef.current?.({ enableFacets: facetsEnabled });
     } else if (facetsEnabled) {
       if (enableDebugLogs) console.log('Search fired');
       performSearchRef.current?.({ enableFacets: false });
-      searchWithFacetsDebounced.current?.();
+      followFacets();
     } else {
       performSearchRef.current?.({ enableFacets: false });
     }

@@ -483,7 +483,8 @@ Two optional `SearchProvider` props shape what the statistics see:
 | `allowEmptySearch` | `boolean` | ❌ | `false` | Show results without query |
 | `enableFacets` | `boolean` | ❌ | `true` | Enable faceted search |
 | `maxResults` | `number` | ❌ | `10` | Max results per search |
-| `facetDebounceDelayMillis` | `number` | ❌ | `500` | Debounce delay for facet updates (ms) |
+| `facetTiming` | `'inFlight' \| 'debounce'` | ❌ | `'inFlight'` | How the facet counts follow typing. `inFlight`: one counts-only search always on its way, the next sent as soon as it lands, so the counts move with the typing. `debounce`: one search with facets once typing pauses |
+| `facetDebounceDelayMillis` | `number` | ❌ | `500` | The pause before the facet search with `facetTiming="debounce"`, and the range sliders' delay (ms) |
 | `mode` | `SearchMode` | ❌ | `Coverage` | `Coverage`, `EditDistance` or `Bm25f` (ranking alone, no word lookup) |
 | `match` | `MatchSetup` | ❌ | `{}` | What counts as a hit: `tolerance`, `rungs`, the word being typed. A member left out is the server's default |
 | `candidates` | `CandidateSetup` | ❌ | `{}` | Who comes in: `candidatesPerRow`, `maxCandidates`, `fallback` |

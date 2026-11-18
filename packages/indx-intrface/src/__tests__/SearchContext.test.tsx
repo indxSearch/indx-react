@@ -588,3 +588,79 @@ describe('typing before the page is ready', () => {
     expect(searched.filter(t => t === 'shoes')).toHaveLength(1);
   });
 });
+
+// ─── Facets in flight ─────────────────────────────────────────────────────────
+
+describe('facets in flight', () => {
+  const SEARCH = 'http://localhost/api/teams/team/datasets/test/search';
+  type Body = { text: string; enableFacets: boolean; maxNumberOfRecordsToReturn: number; includeDocuments?: boolean };
+
+  /** Records answers at once; a facets-only search answers after `facetMs`, its counts naming its text. */
+  function serve(facetMs: number) {
+    const facetBodies: Body[] = [];
+    let inFlight = 0, mostInFlight = 0;
+    server.use(http.post(SEARCH, async ({ request }) => {
+      const body = await request.json() as Body;
+      if (body.enableFacets && body.maxNumberOfRecordsToReturn === 0) {
+        facetBodies.push(body);
+        mostInFlight = Math.max(mostInFlight, ++inFlight);
+        await delay(facetMs);
+        inFlight--;
+        return HttpResponse.json({ records: [], facets: { genre: [{ key: body.text, value: 1 }] } });
+      }
+      return HttpResponse.json(SEARCH_RESPONSE);
+    }));
+    return { facetBodies, mostInFlight: () => mostInFlight };
+  }
+
+  it('keeps one facets-only search on its way while typing, and ends on the last text', async () => {
+    const s = serve(60);
+    const { result } = setup({ enableFacets: true });
+    await waitForAuth(result);
+
+    for (const text of ['t', 'to', 'toy', 'toy s']) {
+      act(() => result.current.setQuery(text));
+      await new Promise(r => setTimeout(r, 15));
+    }
+    // The records do not wait for the counts.
+    await waitFor(() => expect(result.current.state.results).not.toBeNull());
+    await waitFor(() => expect(result.current.state.facets?.genre?.[0]?.key).toBe('toy s'));
+
+    expect(s.mostInFlight()).toBe(1);
+    // Fewer than one per keystroke: the ones typed while one was out are folded into the next.
+    expect(s.facetBodies.length).toBeLessThan(4);
+    expect(s.facetBodies[s.facetBodies.length - 1].text).toBe('toy s');
+    // Counts only: no records asked for, none sent.
+    expect(s.facetBodies.every(b => b.maxNumberOfRecordsToReturn === 0 && !b.includeDocuments)).toBe(true);
+  });
+
+  it('shows the counts for an earlier text while typing goes on', async () => {
+    serve(40);
+    const { result } = setup({ enableFacets: true });
+    await waitForAuth(result);
+
+    act(() => result.current.setQuery('to'));
+    await new Promise(r => setTimeout(r, 10));
+    act(() => result.current.setQuery('toy'));
+    // The answer for "to" lands while "toy" is the text, and is shown rather than dropped.
+    await waitFor(() => expect(result.current.state.facets?.genre?.[0]?.key).toBe('to'));
+    await waitFor(() => expect(result.current.state.facets?.genre?.[0]?.key).toBe('toy'));
+  });
+
+  it('with facetTiming="debounce", one search with facets once typing pauses', async () => {
+    const s = serve(0);
+    const { result } = setup({ enableFacets: true, facetTiming: 'debounce', facetDebounceDelayMillis: 80 });
+    await waitForAuth(result);
+    // The provider's own start asks for the facet keys; count what typing sends after it.
+    const atStart = s.facetBodies.length;
+
+    for (const text of ['t', 'to', 'toy']) {
+      act(() => result.current.setQuery(text));
+      await new Promise(r => setTimeout(r, 15));
+    }
+    await waitFor(() => expect(result.current.state.facets).toBeTruthy());
+    await new Promise(r => setTimeout(r, 120));
+    // The debounced search is a whole search with facets, not a facets-only one.
+    expect(s.facetBodies.length).toBe(atStart);
+  });
+});
