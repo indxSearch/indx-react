@@ -21,6 +21,7 @@
     "intrface-ask-step-details",
     "intrface-facet-picks",
     "intrface-facet-search-plain",
+    "intrface-facets-in-flight",
     "intrface-no-remove-duplicates",
     "intrface-offer-surfaces",
     "intrface-search-or-ask-layout",
