@@ -140,6 +140,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Question suggestions', path: '/question-suggestions' },
       { label: 'Support', path: '/support' },
       { label: 'Observr Agent', path: '/observr-agent' },
+      { label: 'Recommendations', path: '/recommendations' },
     ],
   },
 ];

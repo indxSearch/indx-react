@@ -97,6 +97,7 @@ import PortalSupportMockup from './portal-support/page';
 import AdminLicenseMockup from './admin-license/page';
 import SupportMockup from './support/page';
 import ObservrAgentMockup from './observr-agent/page';
+import RecommendationsMockup from './recommendations/page';
 import FieldProfilesMockup from './field-profiles/page';
 import TextRulesMockup from './text-rules/page';
 import ConsoleShellMockup from './console-shell/page';
@@ -203,6 +204,7 @@ export default function App() {
         <Route path="/admin-license" element={<AdminLicenseMockup />} />
         <Route path="/support" element={<SupportMockup />} />
         <Route path="/observr-agent" element={<ObservrAgentMockup />} />
+        <Route path="/recommendations" element={<RecommendationsMockup />} />
         <Route path="/field-profiles" element={<FieldProfilesMockup />} />
         <Route path="/text-rules" element={<TextRulesMockup />} />
         <Route path="/console-shell" element={<ConsoleShellMockup />} />

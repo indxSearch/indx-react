@@ -1,0 +1,72 @@
+.main { padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; max-width: 1200px; min-width: 0; }
+.section { display: flex; flex-direction: column; gap: 0.75rem; }
+.pageTitle { font: var(--text-2xl); margin: 0; }
+.desc { font: var(--text-base); color: var(--lv5); margin: 0; max-width: 80ch; }
+.note { font: var(--text-sm); color: var(--lv5); margin: 0; max-width: 80ch; display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.faint { font: var(--text-xs); color: var(--lv5); }
+.small { font: var(--text-sm); color: var(--lv8); }
+.num { font: var(--text-sm); color: var(--lv8); font-variant-numeric: tabular-nums; text-align: right; }
+.h2 { font: var(--text-base); font-weight: var(--med); color: var(--lv8); margin: 0; }
+.h3 { font: var(--text-sm); font-weight: var(--med); color: var(--lv8); margin: 0; }
+.stack { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.tag { font: var(--text-xs); color: var(--lv6); background: var(--lv2); padding: 0 5px; white-space: nowrap; }
+
+/* ── Models ─────────────────────────────────────────────────────────────────────────────── */
+.tier { display: flex; flex-direction: column; gap: 10px; }
+.tierHead { display: flex; flex-direction: column; gap: 4px; }
+.modelList { display: flex; flex-direction: column; border-top: 0.5px solid var(--lv3); }
+.model {
+  display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; padding: 12px 0;
+  border-bottom: 0.5px solid var(--lv3);
+}
+@media (max-width: 760px) { .model { grid-template-columns: minmax(0, 1fr); } }
+.modelMain { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.modelName { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; font: var(--text-sm); font-weight: var(--med); color: var(--lv8); }
+.railTitle { font: var(--text-xs); font-weight: var(--reg); color: var(--lv5); }
+.modelSide { display: flex; flex-direction: column; gap: 8px; }
+.state { display: inline-flex; align-items: center; gap: 6px; font: var(--text-sm); color: var(--lv8); flex-wrap: wrap; }
+.stateColumn { display: flex; flex-direction: column; gap: 5px; }
+.spark { display: inline-flex; align-items: center; gap: 8px; color: var(--lv6); }
+.fillBar { display: block; height: 3px; background: var(--lv2); overflow: hidden; }
+.fillBar > span { display: block; height: 100%; background: var(--lv6); }
+.callout {
+  margin: 0; padding: 10px 12px; background: var(--lv1); font: var(--text-sm); color: var(--lv7);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+
+/* ── A product ──────────────────────────────────────────────────────────────────────────── */
+.productHead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.railGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .railGrid { grid-template-columns: minmax(0, 1fr); } }
+.railPanel { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 0.5px solid var(--lv3); min-width: 0; }
+.railHead { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.pick { display: grid; grid-template-columns: 18px 40px minmax(0, 1fr); gap: 10px; align-items: start; }
+.pickLeft { opacity: 0.45; }
+.rank { font: var(--text-xs); color: var(--lv5); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.thumb { width: 40px; height: 40px; background: var(--lv2); }
+.pickMain { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pickName { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font: var(--text-sm); color: var(--lv8); }
+
+/* Observr's word: monochrome, a quiet surface, its mark in front. */
+.flag { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; margin-top: 6px; background: var(--lv1); }
+.flagHead { display: inline-flex; align-items: center; gap: 6px; font: var(--text-xs); font-weight: var(--med); color: var(--lv7); }
+.flagActions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ── Category graph ─────────────────────────────────────────────────────────────────────── */
+.graphRow > td { vertical-align: top; }
+.arrowCell { width: 24px; color: var(--lv5); }
+.mapRow { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 0; border-top: 0.5px solid var(--lv3); }
+.trendRow { display: grid; grid-template-columns: minmax(0, 1fr) 96px 48px; gap: 10px; align-items: center; color: var(--lv6); }
+
+/* ── On the site ────────────────────────────────────────────────────────────────────────── */
+.shop { display: flex; flex-direction: column; gap: 24px; padding: 20px; border: 0.5px solid var(--lv3); background: var(--lv0); }
+.shopProduct { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 20px; }
+@media (max-width: 640px) { .shopProduct { grid-template-columns: minmax(0, 1fr); } }
+.shopImage { aspect-ratio: 1; background: var(--lv2); }
+.shopInfo { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.shopTitle { font: var(--text-xl); margin: 0; color: var(--lv8); }
+.shopPrice { font: var(--text-lg); color: var(--lv8); font-variant-numeric: tabular-nums; }
+.shopRail { display: flex; flex-direction: column; gap: 10px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cardImage { aspect-ratio: 1; background: var(--lv2); }
