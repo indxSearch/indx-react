@@ -747,4 +747,4 @@ These components are also exported and can be used for custom layouts:
 
 ## Support
 
-- **Documentation:** [docs.indx.co](https://docs.indx.co)
+- **Documentation:** [v6.docs.indx.co](https://v6.docs.indx.co) (Indx 6, in beta)
