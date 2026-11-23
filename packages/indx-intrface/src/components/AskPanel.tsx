@@ -9,6 +9,7 @@ import { useAsk, type AskSource, type AskStatus, type AskTurn, type AskFilters, 
 import { answerMarkdown } from '../utils/answerMarkdown';
 import { useSearchContext } from '../context/SearchContext';
 import styles from './AskPanel.module.css';
+import { recordKey } from '../utils/keys';
 
 export interface AskPanelProps {
   /** The question to answer. A new value asks it and starts a new conversation; null or empty
@@ -198,7 +199,7 @@ export const AskPanel: React.FC<AskPanelProps> = ({
       setPast(p => [...p, turn]);
       history.current = [...history.current, {
         question: turn.question, answer: turn.answer,
-        ...(turn.picks ? { shown: { picks: turn.picks.picks.map(x => ({ documentKey: x.documentKey, title: x.title })) } }
+        ...(turn.picks ? { shown: { picks: turn.picks.picks.map(x => ({ documentKey: x.documentKey, ...(typeof recordKey(x) === 'string' ? { key: x.key } : {}), title: x.title })) } }
           : turn.filters ? { shown: { filters: turn.filters.filters, text: turn.filters.text, sort: turn.filters.sort ?? null } } : {}),
       }];
     }

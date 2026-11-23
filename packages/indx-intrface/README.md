@@ -418,7 +418,7 @@ articles it read (`onSourceClick` opens one in your page), and `actions` are you
 <SearchProvider url={url} team={team} dataset="help-articles" preAuthenticatedToken={token}>
   <AskChat intro="Ask about your account or billing." examples={['Can I get a refund?']}
            actions={[{ label: 'Talk to a person', onClick: openSupport }]}
-           onSourceClick={s => router.push(`/help/${s.documentKey}`)} />
+           onSourceClick={s => router.push(`/help/${s.key ?? s.documentKey}`)} />
 </SearchProvider>
 ```
 
@@ -622,7 +622,7 @@ const { results, isLoading, error, search } = useVectorSearch(embeddingFn, {
 });
 
 await search('comfortable running shoes');
-// results: Array<{ document, documentKey, score }> | null
+// results: Array<{ document, documentKey, key?, score }> | null
 ```
 
 ### useHybridSearch
@@ -641,7 +641,7 @@ const { results, isLoading, error, search } = useHybridSearch(embeddingFn, {
 });
 
 await search('comfortable running shoes');
-// results: Array<{ document, documentKey, score }> | null
+// results: Array<{ document, documentKey, key?, score }> | null
 ```
 
 ## Additional Components

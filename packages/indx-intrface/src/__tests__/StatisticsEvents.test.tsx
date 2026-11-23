@@ -211,3 +211,53 @@ describe('convertResult', () => {
     await expect(result.current.convertResult!(1, 'order')).resolves.toBeUndefined();
   });
 });
+
+describe('text keys', () => {
+  // A text key is held under a number past what a JavaScript number holds exactly (6.0): the
+  // client looks it up and reports it by its key as text; a number key goes as before.
+  const TEXT_KEYED = {
+    records: [
+      { documentKey: -5123456789012345678, key: 'sku-007', score: 90 },
+      { documentKey: 2, key: '2', score: 80 },
+    ],
+    facets: {},
+    isFallback: false,
+  };
+
+  it('looks up and reports a text key by its text, a number key by its number', async () => {
+    let looked: unknown = null;
+    let selected: unknown = null;
+    let converted: unknown = null;
+    server.use(
+      http.post(`${DS_BASE}/search`, () => HttpResponse.json(TEXT_KEYED, { headers: { 'Indx-Query-Id': 'q-t' } })),
+      http.post(`${DS_BASE}/documents/lookup`, async ({ request }) => {
+        looked = await request.json();
+        return HttpResponse.json([{ id: 'sku-007', title: 'Shoe A' }, { id: 2, title: 'Shoe B' }]);
+      }),
+      http.post(`${DS_BASE}/events/select`, async ({ request }) => {
+        selected = await request.json();
+        return new HttpResponse(null, { status: 202 });
+      }),
+      http.post(`${DS_BASE}/events/convert`, async ({ request }) => {
+        converted = await request.json();
+        return new HttpResponse(null, { status: 202 });
+      }),
+    );
+
+    const { result } = setup();
+    await waitFor(() => expect(result.current.isFetchingInitial).toBe(false));
+    act(() => result.current.setQuery('shoe'));
+    await waitFor(() => expect(result.current.state.queryId).toBe('q-t'));
+    await waitFor(() => expect(result.current.state.results?.length).toBe(2));
+
+    expect(looked).toEqual(['sku-007', 2]);
+    const [first, second] = result.current.state.results!;
+    expect(first.key).toBe('sku-007');
+    await act(() => result.current.selectResult!(first));
+    expect(selected).toEqual({ queryId: 'q-t', key: 'sku-007', position: 1 });
+    await act(() => result.current.convertResult!('sku-007', 'order'));
+    expect(converted).toEqual({ queryId: 'q-t', key: 'sku-007', type: 'order' });
+    await act(() => result.current.selectResult!(second));
+    expect(selected).toEqual({ queryId: 'q-t', documentKey: 2, position: 2 });
+  });
+});

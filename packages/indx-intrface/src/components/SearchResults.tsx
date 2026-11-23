@@ -12,6 +12,7 @@ import { Button } from '@indxsearch/systm';
 import type { SearchOrAskState } from '../hooks/useSearchOrAsk';
 import type { AskPicks } from '../hooks/useAsk';
 import { useFilterSuggestion } from '../hooks/useFilterSuggestion';
+import { keyBody, recordKey } from '../utils/keys';
 
 export interface SearchResultsProps {
   fields?: string[];
@@ -120,12 +121,12 @@ const PickedResults: React.FC<{
   children: SearchResultsProps['children'];
 }> = ({ picks, fields, parseArrayStrings, label, onShowSearch, children }) => {
   const { url, team, dataset, authenticatedFetch, count } = useSearchContext();
-  const [docs, setDocs] = useState<Map<number, unknown> | null>(null);
+  const [docs, setDocs] = useState<Map<number | string, unknown> | null>(null);
 
   useEffect(() => {
     let gone = false;
     setDocs(null);
-    const keys = picks.picks.map(p => p.documentKey);
+    const keys = picks.picks.map(p => recordKey(p));
     (async () => {
       try {
         const res = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/documents/lookup`, {
@@ -143,13 +144,13 @@ const PickedResults: React.FC<{
   }, [picks, url, team, dataset, authenticatedFetch]);
 
   // A pick opened is a cited source opened: a select naming the answer, at the pick's number.
-  const select = (documentKey: number, n: number) => async () => {
+  const select = (key: number | string, n: number) => async () => {
     if (!picks.askId) return;
     try {
       await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/events/select`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ queryId: picks.askId, documentKey, position: n, ...(count === false ? { count: false } : {}) }),
+        body: JSON.stringify({ queryId: picks.askId, ...keyBody(key), position: n, ...(count === false ? { count: false } : {}) }),
       });
     } catch {
       // Not recorded; nothing else changes.
@@ -172,12 +173,12 @@ const PickedResults: React.FC<{
       {docs === null ? <SearchResultsSkeleton rows={Math.max(1, picks.picks.length)} /> : (
         <div>
           {picks.picks.map(p => {
-            const doc = docs.get(p.documentKey);
+            const doc = docs.get(recordKey(p));
             const display = doc == null ? null : displayOf(doc, fields, parseArrayStrings);
             if (!display) return null;
             return (
-              <SearchResult key={p.documentKey} index={p.n} showScore={false}>
-                {children(display, { result: { document: doc, documentKey: p.documentKey, score: 0, position: p.n }, select: select(p.documentKey, p.n) })}
+              <SearchResult key={recordKey(p)} index={p.n} showScore={false}>
+                {children(display, { result: { document: doc, documentKey: p.documentKey, ...(p.key != null ? { key: p.key } : {}), score: 0, position: p.n }, select: select(recordKey(p), p.n) })}
                 {p.why && <div className={styles.why}><Ai_agent size={12} color="currentColor" /><span>{p.why}</span></div>}
               </SearchResult>
             );

@@ -3,6 +3,7 @@ import { useSearchContext } from '../context/SearchContext';
 import type { FilterProxy } from '@indxsearch/indx-types';
 import { IndxApiError } from '../context/IndxApiError';
 import type { EmbeddingResult } from './useVectorSearch';
+import { recordKey } from '../utils/keys';
 
 export interface UseHybridSearchOptions {
   fieldName: string;
@@ -53,14 +54,14 @@ export function useHybridSearch(
 
       if (!response.ok) throw await IndxApiError.fromResponse('HybridSearch', response);
 
-      const entries: Array<{ documentKey: number; score: number }> = await response.json();
+      const entries: Array<{ documentKey: number; key?: string; score: number }> = await response.json();
       if (!current()) return;
       if (entries.length === 0) {
         setResults([]);
         return;
       }
 
-      const keys = entries.map(e => e.documentKey);
+      const keys = entries.map(e => recordKey(e));
       const jsonResponse = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/documents/lookup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -73,7 +74,8 @@ export function useHybridSearch(
 
       setResults(documents.map((doc, idx) => ({
         document: doc,
-        documentKey: keys[idx],
+        documentKey: entries[idx].documentKey,
+        ...(entries[idx].key != null ? { key: entries[idx].key } : {}),
         score: entries[idx].score,
       })));
     } catch (err) {

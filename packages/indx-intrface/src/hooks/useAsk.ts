@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchContext } from '../context/SearchContext';
 import { readSse, statisticsParams } from '../utils/searchOrAsk';
+import { keyBody, recordKey } from '../utils/keys';
 
 /** A record the answer may use, numbered as the answer cites it ([n]). */
 export interface AskSource {
   n: number;
   documentKey: number;
+  /** The key as text (6.0); look a text key up by it. */
+  key?: string;
   title: string;
 }
 
@@ -15,7 +18,7 @@ export interface AskTurn {
   answer: string;
   /** On a catalogue, the list that turn put on the page, a search or the assistant's picks: a
    *  follow-up is about it. */
-  shown?: { filters?: AskFilters['filters']; text?: string; sort?: AskFilters['sort']; picks?: { documentKey: number; title: string }[] };
+  shown?: { filters?: AskFilters['filters']; text?: string; sort?: AskFilters['sort']; picks?: { documentKey: number; key?: string; title: string }[] };
 }
 
 /** A record the assistant picked for the page's list, numbered as the answer cites it ([n]), with
@@ -23,6 +26,8 @@ export interface AskTurn {
 export interface AskPick {
   n: number;
   documentKey: number;
+  /** The key as text (6.0); look a text key up by it. */
+  key?: string;
   title: string;
   why: string;
 }
@@ -221,7 +226,7 @@ export function useAsk() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          queryId: askId, documentKey: source.documentKey, position: source.n,
+          queryId: askId, ...keyBody(recordKey(source)), position: source.n,
           ...(ctxRef.current.count === false ? { count: false } : {}),
         }),
       });

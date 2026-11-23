@@ -5,6 +5,8 @@ import { IndxProblem } from './problem.js';
 
 export interface ScoreEntry {
   documentKey: number;
+  /** The key as text (6.0: keys are text); a text key's documentKey is past what a number holds exactly. */
+  key?: string;
   score: number;
 }
 
@@ -21,6 +23,8 @@ export interface QueryWordMatch {
 
 export interface RecordMatch {
   documentKey: number;
+  /** The key as text (6.0: keys are text); a text key's documentKey is past what a number holds exactly. */
+  key?: string;
   /** The query's words, in its order. */
   words: QueryWordMatch[];
 }

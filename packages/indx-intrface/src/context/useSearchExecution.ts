@@ -4,6 +4,7 @@ import type { IndxAuthResult } from './useIndxAuth';
 import { buildFilterProxy } from './buildFilterProxy';
 import { IndxApiError } from './IndxApiError';
 import { describeSearchError } from './searchError';
+import { recordKey } from '../utils/keys';
 
 function debounce<F extends (...args: any[]) => void>(fn: F, delay: number) {
   let timer: ReturnType<typeof setTimeout>;
@@ -267,7 +268,7 @@ export function useSearchExecution({
 
         // 4) Fetch actual documents if needed
         const records = searchData.records || [];
-        const keys = records.map((record: any) => record.documentKey);
+        const keys = records.map((record: any) => recordKey(record));
         const scores = records.map((record: any) => record.score);
 
         let combinedResults: any[] = [];
@@ -290,7 +291,8 @@ export function useSearchExecution({
           }
           combinedResults = documentsData.map((doc: any, idx: number) => ({
             document: doc,
-            documentKey: keys[idx],
+            documentKey: records[idx].documentKey,
+            ...(records[idx].key != null ? { key: records[idx].key } : {}),
             score: scores[idx],
           }));
         }

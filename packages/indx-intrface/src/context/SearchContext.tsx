@@ -6,6 +6,7 @@ import type { SearchErrorInfo } from './searchError';
 import { useIndxAuth } from './useIndxAuth';
 import { useSearchExecution } from './useSearchExecution';
 import type { ValueMatch, NumericRange } from './buildFilterProxy';
+import { keyBody, recordKey } from '../utils/keys';
 
 export type { ValueMatch, NumericRange };
 
@@ -36,6 +37,7 @@ export interface SearchSettings {
 export interface SearchResult {
   document: any; // The actual document
   documentKey: number; // The document key
+  key?: string; // The key as text (6.0); a text key's documentKey is past what a number holds exactly
   score: number; // The search score
   position: number; // 1-based place in the list the visitor saw; what selectResult reports
 }
@@ -129,7 +131,7 @@ export interface SearchContextType {
   // Optional in the type so a context built by hand (a test, a mock provider) stays valid; the
   // SearchProvider always supplies both.
   selectResult?: (result: SearchResult) => Promise<void>; // Reports that the visitor chose this result (events/select). Never throws
-  convertResult?: (documentKey: number, type: string, options?: { queryId?: string; quantity?: number }) => Promise<void>; // Reports a conversion on a document (events/convert): an order, an add to cart; the type is yours. Tied to the search the document was chosen from. Never throws
+  convertResult?: (documentKey: number | string, type: string, options?: { queryId?: string; quantity?: number }) => Promise<void>; // Reports a conversion on a document (events/convert), by its documentKey or its key as text: an order, an add to cart; the type is yours. Tied to the search the document was chosen from. Never throws
   sessionId?: string; // This page load's session id, sent with every search
   source?: string; // The provider's source, sent with every search and with what belongs to it
   count?: boolean; // The provider's count; false leaves everything from this page out of the numbers
@@ -321,17 +323,17 @@ export const SearchProvider: React.FC<{
   queryIdRef.current = state.queryId;
   // The search each document was last chosen from, so a conversion later in the visit (an add to
   // cart, an order) is credited to that search rather than to whatever was searched since.
-  const chosenFromRef = useRef(new Map<number, string | undefined>());
+  const chosenFromRef = useRef(new Map<number | string, string | undefined>());
   const selectResult = useCallback(async (result: SearchResult) => {
     if (!auth.token) return;
-    chosenFromRef.current.set(result.documentKey, queryIdRef.current);
+    chosenFromRef.current.set(recordKey(result), queryIdRef.current);
     try {
       const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/events/select`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           queryId: queryIdRef.current,
-          documentKey: result.documentKey,
+          ...keyBody(recordKey(result)),
           position: result.position,
           // The server also leaves uncounted a select on an uncounted search; saying so here
           // covers a select whose search it cannot find.
@@ -339,7 +341,7 @@ export const SearchProvider: React.FC<{
         }),
       });
       if (enableDebugLogs) {
-        if (response.ok) console.log(`[select] document ${result.documentKey} at position ${result.position}`);
+        if (response.ok) console.log(`[select] document ${recordKey(result)} at position ${result.position}`);
         else console.warn(`[select] not recorded: ${response.status}`);
       }
     } catch (error) {
@@ -350,7 +352,7 @@ export const SearchProvider: React.FC<{
   // Reports a conversion to the dataset's statistics: the document, the customer's own name for
   // what happened, and the search it was chosen from (or the queryId given). A count, never a value:
   // statistics hold no order values. Fire-and-forget, as selectResult.
-  const convertResult = useCallback(async (documentKey: number, type: string, options?: { queryId?: string; quantity?: number }) => {
+  const convertResult = useCallback(async (documentKey: number | string, type: string, options?: { queryId?: string; quantity?: number }) => {
     if (!auth.token || !type.trim()) return;
     const queryId = options?.queryId ?? chosenFromRef.current.get(documentKey) ?? queryIdRef.current;
     try {
@@ -359,7 +361,7 @@ export const SearchProvider: React.FC<{
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           queryId,
-          documentKey,
+          ...keyBody(documentKey),
           type: type.trim(),
           ...(options?.quantity != null ? { quantity: options.quantity } : {}),
           ...(count ? {} : { count: false }),
