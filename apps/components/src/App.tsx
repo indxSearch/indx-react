@@ -89,6 +89,7 @@ import AdminTeamsMockup from './admin-teams/page';
 import PortalOnboardingMockup from './portal-onboarding/page';
 import PortalSupportMockup from './portal-support/page';
 import AdminLicenseMockup from './admin-license/page';
+import SecurityUpdateMockup from './security-update/page';
 import SupportMockup from './support/page';
 import ObservrAgentMockup from './observr-agent/page';
 import FieldProfilesMockup from './field-profiles/page';
@@ -188,6 +189,7 @@ export default function App() {
         <Route path="/portal-onboarding" element={<PortalOnboardingMockup />} />
         <Route path="/portal-support" element={<PortalSupportMockup />} />
         <Route path="/admin-license" element={<AdminLicenseMockup />} />
+        <Route path="/security-update" element={<SecurityUpdateMockup />} />
         <Route path="/support" element={<SupportMockup />} />
         <Route path="/observr-agent" element={<ObservrAgentMockup />} />
         <Route path="/field-profiles" element={<FieldProfilesMockup />} />

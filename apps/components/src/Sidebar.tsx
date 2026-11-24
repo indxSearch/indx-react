@@ -121,6 +121,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Records browser', path: '/records-browser' },
       { label: 'Admin teams', path: '/admin-teams' },
       { label: 'Admin license', path: '/admin-license' },
+      { label: 'Security update', path: '/security-update' },
       { label: 'Portal onboarding', path: '/portal-onboarding' },
       { label: 'Portal support', path: '/portal-support' },
       { label: 'Field profiles', path: '/field-profiles' },
