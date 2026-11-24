@@ -22,7 +22,6 @@ export interface FieldProxy {
   numberOfStartCharacters?: number | null;
   numberOfStopCharacters?: number | null;
   embeddable?: boolean | null;
-  preloadFilters?: boolean | null;
   /** Score weight multiplier (typical 1.0–3.0). Only meaningful when searchable. */
   weight?: number | null;
   /** Per-field length-normalisation parameter b. Range [0,1]. */

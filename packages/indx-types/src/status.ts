@@ -18,6 +18,12 @@ export interface LicenseInfo {
 export interface SystemStatus {
   systemState: SystemState;
   documentCount: number;
+  /** The filters kept between searches, how many there are. */
+  filterCacheFilters: number;
+  /** What the kept filters take, in bytes. */
+  filterCacheBytes: number;
+  /** The most they may take, in bytes: the dataset's filter cache in megabytes. 0 while it is not loaded. */
+  filterCacheLimitBytes: number;
   searchCounter: number;
   secondsToIndex: number;
   invalidDataSetName: boolean;
