@@ -332,6 +332,118 @@ export default function AdvancedSearch() {
 }
 ```
 
+## Search or ask
+
+When the dataset has Search or ask switched on (Indx server 6.0), the field also answers questions
+from the records. Two surfaces show the offer, each with one job: the **field's Ask**, a quiet
+button wherever the dataset's mode allows asking, and **`AskOffer`**, a row above the results that
+appears only when there is something to say (the sure offer, an early hint, or Thinking before a
+proactive answer). Enter asks on the sure offer only; otherwise it searches.
+
+```tsx
+import { SearchInput, AskOffer, AskPanel, SearchResults, useSearchOrAsk } from '@indxsearch/intrface';
+
+function SearchOrAskPage() {
+  const sor = useSearchOrAsk();
+  const [question, setQuestion] = useState<string | null>(null);
+  return (
+    <>
+      <SearchInput askOffer="door" searchOrAsk={sor} onAsk={setQuestion} />
+      <AskOffer searchOrAsk={sor} onAsk={setQuestion} />
+      {question ? <AskPanel question={question} followUps /> : <SearchResults />}
+    </>
+  );
+}
+```
+
+The sure offer says only what the judge read (`offerKind`): a question (`ask`), what was asked about
+not being among the results (`notFound`), or, on a catalogue, a description to find matches for
+(`describe`, "Explore"). The words are yours: `AskOffer`'s `words` is given what the row is about to
+say (the kind and the judge's scores) and returns your line and button, for your language and voice.
+What it leaves out keeps the English default.
+
+```tsx
+<AskOffer searchOrAsk={sor} onAsk={setQuestion}
+  words={o => o.kind === 'describe' ? { action: 'Få hjelp av assistenten' } : o.row === 'ready' ? { action: 'Spør assistenten' } : undefined} />
+```
+
+`useSearchOrAsk` also gives the same as data (`door`, `offerRow`, `offerKind`, `enterAsks`) for a
+page that draws its own offer. `QuickAnswer` is the old name of `AskOffer`, deprecated.
+
+### The whole component: `SearchOrAsk`
+
+`SearchOrAsk` puts it all together as a search component: the field with its quiet Ask, `AskOffer`
+above the results, and beside them a column that two buttons switch between your filters and the
+assistant. The list becomes what the assistant found, the wait after asking is handled, an empty
+assistant offers questions to start from, and a narrow screen gets two buttons under the field.
+
+```tsx
+<SearchProvider url={url} team={team} dataset={dataset} preAuthenticatedToken={token} allowEmptySearch>
+  <SearchOrAsk
+    filters={<><ValueFilterPanel field="genres" label="Genres" /></>}
+    renderResult={item => <h3>{item.title}</h3>}
+    intro="Ask about a film, or describe what you would like to watch."
+    examples={['Films about grief', 'Who directed Titanic?']} />
+</SearchProvider>
+```
+
+`words` sets the offer's words and `labels` the component's own, `results` the rest of
+SearchResults' props, and `restore` your page's own start, which Clear runs again after the
+assistant put an order on.
+
+### The whole page: `SearchPage`
+
+`SearchPage` is Search or ask as a search page rather than a component: a title, your filters on the
+left, and the field and the results on the right, with no background of its own. Asking switches the
+page to ask mode: the field and the filters step aside, and the conversation takes the page's width
+with the assistant's picks under it. Back to search returns the page with the question in the field.
+
+```tsx
+<SearchProvider url={url} team={team} dataset={dataset} preAuthenticatedToken={token} allowEmptySearch>
+  <SearchPage
+    title="Films"
+    filters={<><ValueFilterPanel field="genres" label="Genres" /></>}
+    renderResult={item => <h3>{item.title}</h3>}
+    examples={['Films about grief', 'Who directed Titanic?']} />
+</SearchProvider>
+```
+
+### A support chat: `AskChat`
+
+For a help or docs site, where visitors ask for help rather than for a list: a launcher in the page's
+corner opens a chat window over it, and the page stays usable beside it. The answer cites the
+articles it read (`onSourceClick` opens one in your page), and `actions` are your own ways on.
+
+```tsx
+<SearchProvider url={url} team={team} dataset="help-articles" preAuthenticatedToken={token}>
+  <AskChat intro="Ask about your account or billing." examples={['Can I get a refund?']}
+           actions={[{ label: 'Talk to a person', onClick: openSupport }]}
+           onSourceClick={s => router.push(`/help/${s.key ?? s.documentKey}`)} />
+</SearchProvider>
+```
+
+`contained` places it in a positioned box of yours instead of the window's corner; `open` and
+`onOpenChange` let your page open it.
+
+### The conversation on the page: `useAskFlow`
+
+What happens around an answer is the same in every layout, and has details that are easy to get
+wrong, so `useAskFlow` keeps it: asking turns the page to the answer; the page then waits for the
+assistant (its answer, then your search with the filters it read, until the list has settled, so
+the question's own longer list does not flash first); typing hands the field back to the search;
+a proactive start leaves the page as the visitor has it; and Clear takes off an order the assistant
+put on (with `restore`, your page's own start).
+
+```tsx
+const sor = useSearchOrAsk();
+const flow = useAskFlow({ searchOrAsk: sor });
+
+<SearchInput askOffer="door" {...flow.inputProps} />
+{flow.offerShown && <AskOffer searchOrAsk={sor} onAsk={flow.ask} />}
+{flow.question && <AskPanel key={flow.run} {...flow.panelProps} followUps />}
+{flow.waiting ? <p>The assistant is searching…</p> : <SearchResults searchOrAsk={sor} />}
+```
+
 ## Search statistics
 
 The dataset's **Statistics** tab shows what people search for, what they find nothing for, and what they choose. The page takes part in two ways:
@@ -370,12 +482,13 @@ Two optional `SearchProvider` props shape what the statistics see:
 | `dataset` | `string` | ✅ | - | Dataset name |
 | `allowEmptySearch` | `boolean` | ❌ | `false` | Show results without query |
 | `enableFacets` | `boolean` | ❌ | `true` | Enable faceted search |
-| `enableCoverage` | `boolean` | ❌ | `true` | Enable coverage-based fuzzy matching |
 | `maxResults` | `number` | ❌ | `10` | Max results per search |
-| `facetDebounceDelayMillis` | `number` | ❌ | `500` | Debounce delay for facet updates (ms) |
-| `coverageDepth` | `number` | ❌ | `500` | Search depth for fuzzy matching |
-| `removeDuplicates` | `boolean` | ❌ | `true` | Remove duplicate results |
-| `initialCoverageSetup` | `Partial<CoverageSetup>` | ❌ | `{}` | Override default coverage settings |
+| `facetTiming` | `'inFlight' \| 'debounce'` | ❌ | `'inFlight'` | How the facet counts follow typing. `inFlight`: one counts-only search always on its way, the next sent as soon as it lands, so the counts move with the typing. `debounce`: one search with facets once typing pauses |
+| `facetDebounceDelayMillis` | `number` | ❌ | `500` | The pause before the facet search with `facetTiming="debounce"`, and the range sliders' delay (ms) |
+| `mode` | `SearchMode` | ❌ | `Coverage` | `Coverage`, `EditDistance` or `Bm25f` (ranking alone, no word lookup) |
+| `match` | `MatchSetup` | ❌ | `{}` | What counts as a hit: `tolerance`, `rungs`, the word being typed. A member left out is the server's default |
+| `candidates` | `CandidateSetup` | ❌ | `{}` | Who comes in: `candidatesPerRow`, `maxCandidates`, `fallback` |
+| `ranking` | `RankingProxy` | ❌ | `{}` | The order: the blend, field weights and boosts, `boosts`, `buries` |
 | `enableDebugLogs` | `boolean` | ❌ | `false` | Enable detailed console logging |
 | `source` | `string` | ❌ | - | Names this search surface in the statistics (`"header"`, `"app"`); counted as usual. See [Search statistics](#search-statistics) |
 | `count` | `boolean` | ❌ | `true` | `false` keeps this page's searches and clicks out of the statistics (stored, not counted) |
@@ -387,6 +500,8 @@ Two optional `SearchProvider` props shape what the statistics see:
 | `showClear` | `boolean` | `true` | Show clear button |
 | `showFocus` | `boolean` | `false` | Show focus ring |
 | `inputSize` | `'micro' \| 'default'` | `'default'` | Input size |
+| `onAsk` | `(text, how?) => void` | | Search or ask: the field offers to ask, and calls this with the text. See [Search or ask](#search-or-ask) |
+| `askOffer` | `'chip' \| 'door' \| 'none'` | `'chip'` | What the field shows of the offer. `door` when the page draws `AskOffer` above its results: only the quiet Ask. `chip` for a page with no row: the chip also turns primary on the sure offer. (`'below'` is deprecated) |
 
 > The placeholder text is configured on the provider via `searchSettings.placeholderText` (default `'Type to search'`), not as a prop on `SearchInput`.
 
@@ -414,6 +529,8 @@ Initialisation failures (bad token, unknown dataset, unreachable server) and fai
 | `startCollapsed` | `boolean` | `false` | Start collapsed |
 | `showCount` | `boolean` | `true` | Show facet counts |
 | `showNull` | `boolean` | `false` | List the `null` facet bucket (documents without the field) as an option |
+| `searchable` | `boolean \| 'auto'` | `'auto'` | A search field at the top of the panel, for a field with more values than it lists (actors, authors, brands). What is typed is matched on the server with Indx's own matching, typos and word starts included, among the values the panel holds for the current search, listed with their counts, the most first; ticked values stay at the top. `'auto'` shows it when the field has more values than `limit` and at least 50. Needs Indx server 6.0 (`facets/{field}/search`); against an older server it matches among the panel's values by their text. A value ticked from the field's answer is reported to the statistics with the search the tick makes (the console's Journeys) |
+| `searchPlaceholder` | `string` | `'Type to search'` | The search field's placeholder |
 | `match` | `'all' \| 'any'` | `'all'` | How several selected values combine. `'all'` requires every selected value (right for multi-valued fields such as genres: each click narrows). `'any'` matches at least one (use on scalar fields, where a document holds a single value). An `any` field with a selection costs one extra facets-only search per query, so its other values keep their counts and stay selectable. |
 
 Different fields and range filters always narrow the result set (ANDed). With `control="toggle"` the field is treated as boolean whenever its facet keys are `true` / `false` / `null`, and the `null` bucket counts as `false`.
@@ -505,7 +622,7 @@ const { results, isLoading, error, search } = useVectorSearch(embeddingFn, {
 });
 
 await search('comfortable running shoes');
-// results: Array<{ document, documentKey, score }> | null
+// results: Array<{ document, documentKey, key?, score }> | null
 ```
 
 ### useHybridSearch
@@ -524,7 +641,7 @@ const { results, isLoading, error, search } = useHybridSearch(embeddingFn, {
 });
 
 await search('comfortable running shoes');
-// results: Array<{ document, documentKey, score }> | null
+// results: Array<{ document, documentKey, key?, score }> | null
 ```
 
 ## Additional Components
@@ -630,4 +747,4 @@ These components are also exported and can be used for custom layouts:
 
 ## Support
 
-- **Documentation:** [docs.indx.co](https://docs.indx.co)
+- **Documentation:** [v6.docs.indx.co](https://v6.docs.indx.co) (Indx 6, in beta)

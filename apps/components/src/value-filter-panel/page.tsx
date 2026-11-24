@@ -192,6 +192,26 @@ export default function ValueFilterPanelPage() {
       </div>
 
       <div className={styles.section} style={{ marginTop: '3rem' }}>
+        <h2 className={styles.title} style={{ fontSize: '1.25rem' }}>Searchable</h2>
+        <p className={styles.desc}>
+          <code>searchable</code>: a search field at the top of the panel, for a field with thousands of values (actors, authors,
+          brands). Against a 6.0 server what is typed is matched with Indx's matching, typos and word starts included, and the
+          values are counted in the current search; ticked values stay at the top. <code>'auto'</code> (the default) shows it
+          from 50 values. Here, with no server, it matches among the values the panel holds. Live, on 89,367 actors: the
+          democenter's Movies (labs/democenter).
+        </p>
+      </div>
+
+      <div className={styles.grid}>
+        <MockSearchProvider>
+          <div className={styles.demo}>
+            <h2 className={styles.heading}>Search field over the values</h2>
+            <ValueFilterPanel label="Pokemon Type" field="type" limit={3} searchable searchPlaceholder="Search types" />
+          </div>
+        </MockSearchProvider>
+      </div>
+
+      <div className={styles.section} style={{ marginTop: '3rem' }}>
         <h2 className={styles.title} style={{ fontSize: '1.25rem' }}>Skeleton loading</h2>
         <p className={styles.desc}>Shown during <code>isFetchingInitial</code> — before the first search result arrives.</p>
       </div>

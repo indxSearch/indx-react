@@ -1,5 +1,119 @@
 # Changelog
 
+## 4.0.0-beta.4
+
+### Minor Changes
+
+- 6c1ae26: Facet counts now follow typing instead of waiting for a pause. While the visitor types, one search for the counts alone is always on its way, and the next goes as soon as it lands, so the filter panels move with the text a round trip behind. The results never wait for it. `facetTiming="debounce"` on `SearchProvider` keeps the earlier behaviour, one search with facets once typing pauses, for a page that wants fewer requests.
+
+## 4.0.0-beta.3
+
+### Minor Changes
+
+- b74e040: New `AskChat`: Search or ask as a support chat, for a help or docs site. A launcher in the page's corner opens a chat window over it, with an intro and example questions, then the conversation with follow-ups. The answer cites the articles it read, and `actions` adds your own ways on, such as "Talk to a person". Escape closes it, and the conversation is kept for when it opens again.
+- 4e13349: New `useAskFlow`: what happens on a search page around Search or ask's answer, in one hook. Asking turns the page to the answer, and the page waits for the assistant, then for your search with the filters it read, until the list has settled, so the question's own list does not flash first. Typing hands the field back to the search, a proactive start leaves the page as the visitor has it, and Clear takes off an order the assistant put on. Spread `inputProps` on `SearchInput` and `panelProps` on `AskPanel`. `SearchInput` gains `onClear`.
+- b1c0c4e: Search or ask's offer has two surfaces, each with one job. `SearchInput`'s Ask is the door: a quiet button wherever the dataset's mode allows asking, with the same words every time. The new `AskOffer`, a row for above the results, appears only when there is something to say: the sure offer, an early hint, or Thinking before a proactive answer. It no longer repeats what was typed, and the sure offer says what the judge read: a question, something not among the results, or a description to explore. Its words are yours through `words`, which is given what the row is about to say. Enter now asks on the sure offer only and otherwise searches, in every mode. `askOffer="door"` is for a page that draws `AskOffer`; `askOffer="below"` and `QuickAnswer` are deprecated.
+- a6dcf78: A value ticked from a `ValueFilterPanel`'s own search field is now reported to the dataset's statistics with the search the tick makes: the field, the value and what was typed, and whether the value came from the closest matches rather than an exact one. Statistics show it as a step of the visit in Journeys. `toggleFilter` takes the pick as an optional fourth argument for panels of your own. Nothing is sent for what is typed into a facet without a pick. Needs Indx server 6.0; an older server ignores it.
+- 7c0f997: `useSearchOrAsk` says what each surface of Search or ask's offer should show, so a page drawing its own can follow the same rules: `door` (a quiet Ask in the field, wherever asking is allowed), `offerRow` (the row above the results, only when there is something to say: the early hint, the sure offer, or Thinking before a proactive answer), `offerKind` (what the sure offer can say: a question, what was asked about not being among the results, or a description to find matches for) and `enterAsks` (Enter asks on the sure offer only). `quick` and `askAnytime` are deprecated, and the components use the new fields.
+- 1cabfa6: New `SearchOrAsk`: Search or ask as a search component. It holds the field with its quiet Ask, `AskOffer` above the results, and beside them a column that two buttons switch between your filters and the assistant, while the list becomes what the assistant found. The wait after asking, an empty assistant with example questions, and a narrow screen are handled. Set the words with `words` and `labels`.
+- 90b27a9: New `SearchPage`: Search or ask as a whole search page. A title, your filters on the left, and the search field and results on the right, with no background so it sits on your page as part of it. Asking switches the page to ask mode: the conversation takes the full width with the assistant's picks under it, and Back to search returns the page with the question in the field. `AskPanel` gets `showSearched`, to leave out what an answer searched with when the page shows it elsewhere.
+- 4238951: `ValueFilterPanel` gets a search field at the top of the panel for a field with thousands of values: actors, authors, brands. What a visitor types is matched on the server with Indx's own matching, typos and word starts included, and the matching values are listed with their counts in the current search, the most first. Ticked values stay at the top, and when nothing in the results matches, the panel says whether other records hold it. `searchable` is `'auto'` by default, which shows the field from 50 values; set it to `true` or `false` to decide yourself, and `searchPlaceholder` to word it. Needs Indx server 6.0 (`facets/{field}/search`); against an older server the field matches among the values the panel holds.
+
+### Patch Changes
+
+- d92d079: The search field at the top of a long facet is a plain micro search field again, without the filled background.
+- Updated dependencies [fff9a3e]
+- Updated dependencies [f231695]
+  - @indxsearch/systm@2.25.0-beta.1
+
+## 4.0.0-beta.2
+
+### Minor Changes
+
+- 2017916: `useAsk()` gives each of the assistant's steps as its parts too, in `stepDetails`: what kind of step it is (`read`, `search` or `pick`), what a search searched with and how many it found, and how many records were picked. Show the steps in your page's own language and words, rather than the English sentence in `steps`.
+
+## 4.0.0-beta.1
+
+### Major Changes
+
+- 867e6a3: `removeDuplicates` is gone from `SearchProvider` and the search settings, and searches no longer send it: the server never acted on it. To show one row per title or per work, use the server's `collapseBy`.
+
+## 4.0.0-beta.0
+
+### Major Changes
+
+- 1d26629: Search or ask searches what the visitor types. The Ask phrases are gone: the list is no longer rewritten while a question is typed, and the invitation comes from the judge, which reads a question from its first word in any language. `stripAskPhrases` and the `AskPhrases` type are no longer exported.
+- 14cca8a: A page sends only what it sets, so a dataset's query parameters decide the rest (6.0). The provider's
+  `mode` is left out unless the page sets it (the dataset's mode, else EditDistance), and
+  `setSearchSettings({ match: undefined })` (or `candidates`, `ranking`) hands a whole part back to the
+  dataset. The settings panel shows the dataset's values where the page sets none, from
+  `query-parameters`' `effective`. While the offer to ask is strong, the page's searches take
+  `STRICT_MATCH` (`tolerance: Exact`, `typingPrefixFrom: 0`, `joinedWords: false`; was
+  `STRICT_COVERAGE`), and `visibleResults` takes the count of records counted where it took the
+  truncation index.
+- a394c82: The 6.0 wire: a query in three parts. `QueryProxy` takes `mode` (`SearchMode`: `EditDistance`,
+  the default, or `Bm25f`; whether the records are reranked by Coverage is `ranking.rerank`, on by
+  default) and three parts, `match` (`MatchSetup`: tolerance, rungs, the word being
+  typed), `candidates` (`CandidateSetup`: `candidatesPerRow`, `maxCandidates`, `fallback`, `rest`) and
+  `ranking` (`RankingProxy`: the blend, field weights and boosts, `boosts` and `buries`).
+  `enableCoverage`, `coverageDepth`, `coverageSetup` and the `CoverageSetup` and `CloudQuery` types are
+  gone. Enums are strings, by name, as the server now sends and reads them (`BoostStrength.Med`, was
+  `Medium`). `Result` loses `truncationIndex` and `truncationScore` and has `toleranceCounts`,
+  `countedTolerance`, `count`, `ranked`, `isFallback`, `reason` and `systemState` (`toleranceCounts.rest`
+  with `candidates.rest`). The provider's `countedTotal` is the result's `count`. `FieldProxy` follows the
+  server's: `wordMatching` in place of `searchable`, and `tolerance` (`Exact`, `OneEdit`,
+  `TwoEdits`) in place of `coverageStrictness`, whose `None` is a `rerankWeight` of 0; the
+  `CoverageStrictness` enum is gone. Coverage is called reranking: `enableMatchReport`,
+  `matchReport` (`MatchReport`) and a field's `rerankWeight` in place of `enableCoverageReport`,
+  `coverageReport` and `coverageWeight`.
+
+  The settings panel shows the mode and a rerank switch. The intrface provider takes `mode`, `match`, `candidates` and `ranking` in place of
+  `enableCoverage`, `coverageDepth` (now `candidates.maxCandidates`) and `initialCoverageSetup`;
+  `SearchSettings` holds the same, and `setSearchSettings` merges a part member by member. The state's
+  `truncationIndex` is `countedTotal`, the records the search counted, with `isFallback` beside it.
+  Needs a 6.0 server.
+
+- 3b0b1fd: Search or ask follows each of its five modes as the 6.0 server defines them.
+
+  - The list under an offer is never cut. With the server's "strong matches only" gone, the cut emptied the list under most questions. `cutResults`, `cutRule`, `visibleResults`, `DEFAULT_CUT`, `CutRule` and `SCORE_SCALE` are removed.
+  - `SearchResults` dims the list, with a line above it, when the judge reads what is asked about as not in the results (`found` below `thresholds.found`). The hook's state has `found` and `notFound`; `notFoundLabel` words the line.
+  - While asking is held, nothing is offered in any mode: no Ask button in open, no hint in inviting, no answer starting in proactive, and Enter searches. That is when the model provider refuses answers (reason `paused`) or the dataset's calls for today are spent. The state says so as `held`.
+  - `AskPanel` tells a refusal apart: a proactive start the server refuses shows nothing, a spent budget says asking is back tomorrow, and asking that is not on here gets a sentence for the visitor rather than the server's text for the owner.
+  - An intent answering 404 (the dataset does not show Search or ask) turns the hook off, as a 409 does.
+  - `SearchOrAskMode` and `pageMode` are exported. The hook's `mode` doc now says what it does: a page's `proactive` is `inviting` where the dataset is not proactive.
+  - `setSearchRewrite`, the Ask phrases' hook into the provider, is gone; the provider's `searchTextOf` stays.
+  - `QuickAnswer` shows the plain Ask of open, inviting and proactive (a new `ask` quick state, `labels.ask`), so a page that puts the offer in a row of its own keeps the Ask that those modes always have. `SearchInput`'s chip reads the same state.
+
+- 75714b7: On a catalogue, the assistant's picks are the result list while the conversation is open, with nothing for the page to wire. The answer chooses the records that answer the visitor by reading them, best first, each with why. `AskPanel` puts them on the `SearchProvider` (`picks`, `showPicks`); `SearchResults` lists them in place of the search, numbered as the answer cites them, with the reason under each row, and a way back ("Show the search instead", or "Show all 45 found" when the picks came with a search); `SearchInput` drops its Nearest and No results chips, which are about the search. Typing, Clear, a new conversation or the panel going gives the list back. A proactive answer leaves the list alone. `AskPanel`'s `onPicks` reports them and `listPicks={false}` keeps them in the panel; `SearchResults` takes `picks` and `onShowSearch` to override. A pick opened is reported against the answer, and a follow-up sends the picks as what the last turn showed (`AskTurn.shown.picks`). New types `AskPick`, `AskPicks`.
+
+### Minor Changes
+
+- 0b3925e: `filters/combine` takes a list. `CombinedFilterProxy` is `{ filters: FilterProxy[], useAndOperation }`
+  in place of `{ a, b, useAndOperation }`, and the server makes one filter of the whole list. The
+  intrface sends one combine per field and one for the whole selection, where it sent one per pair:
+  three values on one field were two requests and are one. Needs a server with the list form.
+- 496a2dc: The search state keeps the rest of what a 6.0 search says about itself: `toleranceCounts` (the
+  counted records by typo level, for "140 results, 45 with a typo"), `countedTolerance`, `ranked`,
+  `reranked` and `fill`, beside `countedTotal` and `isFallback`.
+
+### Patch Changes
+
+- 342e1a4: A search asks the server to send the records with its answer, so each search is one call instead of a search followed by a lookup. A server that does not send them yet is asked for them as before.
+- 2c89d15: Search or ask offers to answer once the question is whole. While a question is still being typed ("which school is"), the visitor sees the invitation, and the offer to answer follows when the rest is there.
+- Updated dependencies [c4f1ecb]
+- Updated dependencies [0b3925e]
+- Updated dependencies [a880596]
+- Updated dependencies [c3d895c]
+- Updated dependencies [9085f78]
+- Updated dependencies [a394c82]
+- Updated dependencies [1ba5cc7]
+- Updated dependencies [c4ff027]
+- Updated dependencies [9bd6669]
+- Updated dependencies [4829cc7]
+- Updated dependencies [496a2dc]
+  - @indxsearch/systm@2.25.0-beta.0
+  - @indxsearch/indx-types@4.0.0-beta.0
+
 ## 3.15.1
 
 ### Patch Changes

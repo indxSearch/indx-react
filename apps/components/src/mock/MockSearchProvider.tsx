@@ -2,6 +2,7 @@
 import React, { useState, ReactNode } from 'react';
 import { SearchContext } from '@indxsearch/intrface';
 import type { SearchContextType, NumericRange, SearchErrorInfo } from '@indxsearch/intrface';
+import { SearchMode } from '@indxsearch/indx-types';
 
 // Numeric facets for range filter / histogram demos
 const numericFacets = {
@@ -60,9 +61,8 @@ export interface MockSearchProviderProps {
   initialRangeFilters?: Record<string, { min: number; max: number }>;
   /** Number of results the last search returned; null for no search yet. */
   resultCount?: number | null;
-  /** As the server reports it: with coverage on and a text query, -1 means no result reached the coverage bar. */
-  truncationIndex?: number;
-  enableCoverage?: boolean;
+  /** As the server reports it (6.0): no record held every query word, so the list is the fallback. */
+  isFallback?: boolean;
   /** A failed search, classified as intrface does it (describeSearchError). */
   errorInfo?: SearchErrorInfo;
   /** A failed initialisation (token, dataset, server), classified. */
@@ -76,7 +76,7 @@ export interface MockSearchProviderProps {
   /** The page's placeholder. intrface's own default is 'Type to search', which SearchInput turns
    *  into 'Search or ask' while asking is on. */
   placeholderText?: string;
-  /** The page sets no coverage values of its own, so each is the dataset's (SearchSettingsPanel). */
+  /** The page sets no search values of its own, so each is the dataset's (SearchSettingsPanel). */
   pageSetsNothing?: boolean;
   /** Answers the requests a component sends itself (Search or ask's settings, intent and ask). */
   authenticatedFetch?: SearchContextType['authenticatedFetch'];
@@ -90,8 +90,7 @@ export function MockSearchProvider({
   initialFilters = {},
   initialRangeFilters = {},
   resultCount = null,
-  truncationIndex,
-  enableCoverage = false,
+  isFallback,
   errorInfo,
   authErrorInfo,
   resultsSuppressed,
@@ -146,12 +145,14 @@ export function MockSearchProvider({
   };
 
   const resetFilters = () => { setFilters({}); setRangeFiltersState({}); setBucketFilters({}); };
+  // The assistant's picks, with the field's text they were for, as SearchProvider keeps them.
+  const [picked, setPicked] = useState<{ picks: NonNullable<SearchContextType['picks']>; query: string } | null>(null);
 
   const value: SearchContextType = {
     state: {
       query,
       results: resultCount === null ? null : Array.from({ length: resultCount }, (_, i) => ({ documentKey: i, score: 100 - i, position: i + 1, document: {} })),
-      truncationIndex,
+      isFallback,
       error: errorInfo?.message,
       errorInfo,
       resultsSuppressed,
@@ -183,15 +184,9 @@ export function MockSearchProvider({
       sortAscending,
       searchSettings: {
         maxNumberOfRecordsToReturn: 30,
-        coverageDepth: pageSetsNothing ? undefined : 0,
-        enableCoverage,
-        removeDuplicates: false,
-        coverageSetup: pageSetsNothing ? {} : {
-          coverWholeQuery: false, coverWholeWords: false, coverFuzzyWords: false,
-          coverJoinedWords: false, coverPrefixSuffix: false, truncate: false,
-          includePatternMatches: false, minWordSize: 0, levenshteinMaxWordSize: 0,
-          truncateWordHitLimit: 0, truncateWordHitTolerance: 0, truncationScore: 0,
-        },
+        match: {},
+        candidates: {},
+        ranking: {},
         minimumScore: 0,
         showScore: false,
         placeholderText,
@@ -222,12 +217,16 @@ export function MockSearchProvider({
     setSort: (field, ascending) => { setSortBy(field); setSortAscending(ascending); },
     setSearchSettings: next => setSettings(prev => ({
       ...prev, ...next,
-      coverageSetup: { ...(prev.coverageSetup ?? {}), ...(next.coverageSetup ?? {}) } as never,
+      match: 'match' in next ? (next.match ? { ...(prev.match ?? {}), ...next.match } : {}) : prev.match,
+      candidates: 'candidates' in next ? (next.candidates ? { ...(prev.candidates ?? {}), ...next.candidates } : {}) : prev.candidates,
+      ranking: 'ranking' in next ? (next.ranking ? { ...(prev.ranking ?? {}), ...next.ranking } : {}) : prev.ranking,
     })),
     // No facet search and no dataset bounds in a mock; intrface asks for both since its Search or ask filters (8fc98e04).
     facetsEnabled: false,
     datasetBounds: {},
     fetchMoreResults: noop,
+    picks: picked && picked.query === query ? picked.picks : null,
+    showPicks: p => setPicked(p ? { picks: p, query } : null),
   };
 
   return (

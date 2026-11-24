@@ -1,9 +1,10 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import type { SearchState } from './SearchContext';
+import type { SearchState, FacetPick } from './SearchContext';
 import type { IndxAuthResult } from './useIndxAuth';
 import { buildFilterProxy } from './buildFilterProxy';
 import { IndxApiError } from './IndxApiError';
 import { describeSearchError } from './searchError';
+import { recordKey } from '../utils/keys';
 
 function debounce<F extends (...args: any[]) => void>(fn: F, delay: number) {
   let timer: ReturnType<typeof setTimeout>;
@@ -34,6 +35,8 @@ export interface UseSearchExecutionOptions {
   count: boolean;
   /** The text to search for what is typed (SearchProvider's `searchTextOf`). Absent: the typed text. */
   searchTextOf?: (typed: string) => string;
+  /** How the facet counts follow typing (SearchProvider's `facetTiming`). Default `inFlight`. */
+  facetTiming?: 'inFlight' | 'debounce';
 }
 
 export interface UseSearchExecutionResult {
@@ -58,17 +61,25 @@ export function useSearchExecution({
   locale,
   count,
   searchTextOf,
+  facetTiming = 'inFlight',
 }: UseSearchExecutionOptions): UseSearchExecutionResult {
   // What is searched: the typed text, or what the page makes of it. Everything below reads this
   // and keys on it, so a change of the searched text alone (the visitor asking for their exact
   // words back) searches again, and an unchanged one does not.
   const query = searchTextOf ? searchTextOf(state.query) : state.query;
   // What was typed, read when a search is sent: the statistics fold a visitor's keystrokes into one
-  // search by the typing, which the searched text leaves when Ask phrases start to match.
+  // search by the typing, which the searched text leaves when `searchTextOf` changes it.
   const typedRef = useRef(state.query);
   typedRef.current = state.query;
   const latestRequestId = useRef(0);
-  const performSearchRef = useRef<((options: { enableFacets: boolean }) => Promise<void>) | undefined>(undefined);
+  const performSearchRef = useRef<((options: { enableFacets: boolean; pick?: FacetPick; facetsOnly?: boolean }) => Promise<void>) | undefined>(undefined);
+  // The facet counts' own order (facets in flight, 18 Nov 2026). A facets-only search does not take
+  // a request id, so it never makes the keystroke's search stale; it is dropped instead when a search
+  // that carried authoritative facets (a filter, a sort, an empty search) or a cleared field came
+  // after it was sent (the epoch), or when a later facets-only answer has already been shown.
+  const facetEpoch = useRef(0);
+  const facetSent = useRef(0);
+  const facetShown = useRef(0);
   const hasInitialized = useRef(false);
 
   const [fixedFacetStats, setFixedFacetStats] = useState<Record<string, { min: number; max: number }>>({});
@@ -102,26 +113,32 @@ export function useSearchExecution({
 
   // Extract primitives from state to keep the dep arrays stable
   const settingsMaxResults = state.searchSettings.maxNumberOfRecordsToReturn;
-  const settingsEnableCoverage = state.searchSettings.enableCoverage;
-  const settingsRemoveDuplicates = state.searchSettings.removeDuplicates;
-  const settingsCoverageDepth = state.searchSettings.coverageDepth;
+  const settingsMode = state.searchSettings.mode;
+  const settingsRefocus = state.searchSettings.refocus;
+  const settingsMatch = state.searchSettings.match;
+  const settingsCandidates = state.searchSettings.candidates;
+  const settingsRanking = state.searchSettings.ranking;
   const settingsMinimumScore = state.searchSettings.minimumScore;
-  const settingsCoverageSetup = state.searchSettings.coverageSetup;
   const sortBy = state.sortBy;
   const sortAscending = state.sortAscending;
 
   const performSearch = useCallback(
-    async ({ enableFacets }: { enableFacets: boolean }) => {
+    async ({ enableFacets, pick, facetsOnly = false }: { enableFacets: boolean; pick?: FacetPick; facetsOnly?: boolean }) => {
       if (!auth.token) return;
       // Before the request id and the loading flag: a search that is not sent must not leave
       // isLoading on, nor make the search in flight look superseded.
       const isEmptyQuery = query.trim() === '';
       if (isEmptyQuery && !allowEmptySearch) return;
-      const currentRequestId = ++latestRequestId.current;
-      setState(prev => ({ ...prev, isLoading: true }));
+      // A facets-only search leaves the results' order alone: no request id, no loading flag.
+      const currentRequestId = facetsOnly ? latestRequestId.current : ++latestRequestId.current;
+      const facetNumber = facetsOnly ? ++facetSent.current : 0;
+      if (facetsOnly) enableFacets = true;
+      else setState(prev => ({ ...prev, isLoading: true }));
 
       // Backend rejects empty text + enableFacets=false
       if (isEmptyQuery) enableFacets = true;
+      // A search bringing its own facets makes the facets-only ones sent before it stale.
+      const epoch = facetsOnly || !enableFacets ? facetEpoch.current : ++facetEpoch.current;
 
       try {
         // 1) Build the combined filter proxy, plus one per OR field with a selection.
@@ -153,18 +170,22 @@ export function useSearchExecution({
         ]);
 
         // 2) Determine if we should fetch results
-        const shouldFetchResults = allowEmptySearch || query.trim() !== '';
+        // Facets only: no records, so the answer is the counts alone.
+        const shouldFetchResults = !facetsOnly && (allowEmptySearch || query.trim() !== '');
         const commonBody = {
           text: query,
-          enableCoverage: settingsEnableCoverage,
-          removeDuplicates: settingsRemoveDuplicates,
-          coverageDepth: settingsCoverageDepth,
-          coverageSetup: settingsCoverageSetup,
+          mode: settingsMode,
+          match: settingsMatch,
+          candidates: settingsCandidates,
+          ranking: settingsRanking,
         };
         const searchBody = {
           ...commonBody,
           maxNumberOfRecordsToReturn: shouldFetchResults ? settingsMaxResults : 0,
           enableFacets,
+          // The records' JSON in the search's own answer (6.0, 11 Nov 2026): one call per
+          // keystroke instead of a search and a documents/lookup. An older server ignores it.
+          ...(shouldFetchResults ? { includeDocuments: true } : {}),
           ...(filterProxy ? { filter: filterProxy } : {}),
           ...(sortBy ? { sortBy } : {}),
           ...(sortAscending !== undefined ? { sortAscending } : {}),
@@ -185,7 +206,15 @@ export function useSearchExecution({
         const lang = locale ?? pageLanguage();
         if (lang) searchParams.set('locale', lang);
         if (!count) searchParams.set('count', 'false');
+        if (settingsRefocus) searchParams.set('refocus', 'true');
         if (typedRef.current.trim() !== query.trim()) searchParams.set('typed', typedRef.current);
+        // The value this search's tick picked from its facet's search: a step of the visit's journey.
+        if (pick) {
+          searchParams.set('pickField', pick.field);
+          searchParams.set('pickValue', pick.value);
+          searchParams.set('pickText', pick.text);
+          if (pick.fallback) searchParams.set('pickFallback', 'true');
+        }
         const postSearch = (body: unknown) =>
           authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/search?${searchParams}`, {
             method: 'POST',
@@ -209,7 +238,16 @@ export function useSearchExecution({
         const searchData = await searchResponse.json();
         // The id the server minted for this search; a click on one of its results sends it back.
         const queryId = searchResponse.headers.get('Indx-Query-Id') ?? undefined;
-        const truncationIndex = searchData.truncationIndex ?? -1;
+        // How many records answer the search (Result.count, 2 Nov 2026; until 6.0 the truncation
+        // index): the counted rung in EditDistance, every record scored in Bm25f. Undefined in a fallback.
+        const countedTotal: number | undefined = searchData.isFallback ? undefined : searchData.count;
+        const isFallback = searchData.isFallback === true;
+        // The rest of what the search says about itself (6.0): by typo level, the bound, the fill.
+        const toleranceCounts = searchData.toleranceCounts ?? null;
+        const countedTolerance = searchData.countedTolerance ?? null;
+        const ranked: number | undefined = searchData.ranked;
+        const reranked: boolean | undefined = searchData.reranked;
+        const fill = searchData.fill ?? null;
 
         // The OR fields' own panels read their counts from the excluded-field
         // responses; everything else, including facetStats and so the range
@@ -230,23 +268,31 @@ export function useSearchExecution({
 
         // 4) Fetch actual documents if needed
         const records = searchData.records || [];
-        const keys = records.map((record: any) => record.documentKey);
+        const keys = records.map((record: any) => recordKey(record));
         const scores = records.map((record: any) => record.score);
 
         let combinedResults: any[] = [];
         if (shouldFetchResults && keys.length > 0) {
-          const jsonResponse = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/documents/lookup`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(keys),
-          });
-          if (!jsonResponse.ok) {
-            throw await IndxApiError.fromResponse('Document lookup', jsonResponse);
+          // A server that sent the records with the search needs no lookup; one that did not
+          // (before 6.0) is asked for them as before.
+          let documentsData: any[];
+          if (Array.isArray(searchData.documents) && searchData.documents.length === keys.length) {
+            documentsData = searchData.documents;
+          } else {
+            const jsonResponse = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/documents/lookup`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(keys),
+            });
+            if (!jsonResponse.ok) {
+              throw await IndxApiError.fromResponse('Document lookup', jsonResponse);
+            }
+            documentsData = await jsonResponse.json();
           }
-          const documentsData = await jsonResponse.json();
           combinedResults = documentsData.map((doc: any, idx: number) => ({
             document: doc,
-            documentKey: keys[idx],
+            documentKey: records[idx].documentKey,
+            ...(records[idx].key != null ? { key: records[idx].key } : {}),
             score: scores[idx],
           }));
         }
@@ -272,7 +318,19 @@ export function useSearchExecution({
         // 6) Discard if a newer request has arrived. This must come before any
         //    state write below: a slow, superseded response must not leave the
         //    range rails or the per-query bounds layer at its own (older) query.
-        if (currentRequestId !== latestRequestId.current) return;
+        //    Facets in flight: counts for a slightly older text are shown while typing goes on,
+        //    the panels moving with it, unless something newer about the facets came first.
+        if (facetsOnly) {
+          if (epoch !== facetEpoch.current || facetNumber < facetShown.current) return;
+          facetShown.current = facetNumber;
+          if (currentRequestId !== latestRequestId.current) {
+            const counts = Object.keys(panelFacetOverrides).length > 0
+              ? { ...(searchData.facets ?? {}), ...panelFacetOverrides }
+              : searchData.facets;
+            if (counts && Object.keys(counts).length > 0) setState(prev => ({ ...prev, facets: counts }));
+            return;
+          }
+        } else if (currentRequestId !== latestRequestId.current) return;
 
         // 7) Determine if query changed
         const queryChanged = query !== lastQueryText;
@@ -317,6 +375,11 @@ export function useSearchExecution({
           return result.score >= settingsMinimumScore;
         }).map((result, idx) => ({ ...result, position: idx + 1 }));
 
+        if (facetsOnly) {
+          setState(prev => ({ ...prev, facets: displayFacets, facetStats: mergedFacetStats }));
+          return;
+        }
+
         setState(prev => ({
           ...prev,
           results: filteredResults,
@@ -325,7 +388,13 @@ export function useSearchExecution({
           resultsSuppressed: !shouldFetchResults,
           ...(enableFacets ? { facets: displayFacets, facetStats: mergedFacetStats } : {}),
           isLoading: false,
-          truncationIndex,
+          countedTotal,
+          isFallback,
+          toleranceCounts,
+          countedTolerance,
+          ranked,
+          reranked,
+          fill,
           queryId,
         }));
       } catch (error) {
@@ -346,7 +415,8 @@ export function useSearchExecution({
           }
         }
 
-        if (currentRequestId !== latestRequestId.current) return;
+        // A facets-only search that fails leaves the page as it is: the counts catch up with the next.
+        if (facetsOnly || currentRequestId !== latestRequestId.current) return;
         setState(prev => ({
           ...prev,
           results: null,
@@ -367,10 +437,11 @@ export function useSearchExecution({
       sortBy,
       sortAscending,
       settingsMaxResults,
-      settingsEnableCoverage,
-      settingsRemoveDuplicates,
-      settingsCoverageDepth,
-      settingsCoverageSetup,
+      settingsMode,
+      settingsRefocus,
+      settingsMatch,
+      settingsCandidates,
+      settingsRanking,
       settingsMinimumScore,
       authenticatedFetch,
       auth.initialFacetStats,
@@ -409,6 +480,30 @@ export function useSearchExecution({
     return () => { searchWithFacetsDebounced.current?.cancel(); };
   }, [state.facetDebounceDelayMillis]); // enableDebugLogs intentionally omitted
 
+  // Facets in flight: at most one facets-only search on its way; when it lands and the text has
+  // moved on, the next goes at once. The counts follow typing a round trip behind, with no timer.
+  const facetInFlight = useRef(false);
+  const facetAgain = useRef(false);
+  const facetsInFlight = useRef<() => void>(() => {});
+  facetsInFlight.current = () => {
+    if (facetInFlight.current) { facetAgain.current = true; return; }
+    facetInFlight.current = true;
+    facetAgain.current = false;
+    void (performSearchRef.current?.({ enableFacets: true, facetsOnly: true }) ?? Promise.resolve()).finally(() => {
+      facetInFlight.current = false;
+      if (facetAgain.current) facetsInFlight.current();
+    });
+  };
+  const followFacets = () => {
+    if (facetTiming === 'debounce') searchWithFacetsDebounced.current?.();
+    else facetsInFlight.current();
+  };
+  const dropFacetFollowUp = () => {
+    searchWithFacetsDebounced.current?.cancel();
+    facetAgain.current = false;
+    facetEpoch.current++;
+  };
+
   // Trigger: initial search after auth completes. The query trigger waits for this, so text
   // typed while the page was starting is searched here too; until Nov 2026 it was searched only
   // when empty searches were allowed, and a visitor quick off the mark had to type again.
@@ -435,18 +530,18 @@ export function useSearchExecution({
       // pending search drop its answer, success or failure, which otherwise brought the old
       // results back under an empty field; the debounced facet search goes with it.
       latestRequestId.current++;
-      searchWithFacetsDebounced.current?.cancel();
+      dropFacetFollowUp();
       setState(prev => (prev.resultsSuppressed && !prev.isLoading ? prev : { ...prev, resultsSuppressed: true, isLoading: false }));
       return;
     }
 
     if (isEmptySearch) {
-      searchWithFacetsDebounced.current?.cancel();
+      dropFacetFollowUp();
       performSearchRef.current?.({ enableFacets: facetsEnabled });
     } else if (facetsEnabled) {
       if (enableDebugLogs) console.log('Search fired');
       performSearchRef.current?.({ enableFacets: false });
-      searchWithFacetsDebounced.current?.();
+      followFacets();
     } else {
       performSearchRef.current?.({ enableFacets: false });
     }
@@ -466,7 +561,8 @@ export function useSearchExecution({
     const trimmedQuery = query.trim();
     const shouldSkipSearch = !allowEmptySearch && trimmedQuery === '';
     if (!shouldSkipSearch) {
-      performSearchRef.current?.({ enableFacets: facetsEnabled });
+      const pick = state.pick?.revision === state.filterRevision ? state.pick : undefined;
+      performSearchRef.current?.({ enableFacets: facetsEnabled, pick });
     }
   }, [state.filterRevision]);
 
@@ -508,10 +604,11 @@ export function useSearchExecution({
     }
   }, [
     settingsMaxResults,
-    settingsEnableCoverage,
-    settingsRemoveDuplicates,
-    settingsCoverageDepth,
-    settingsCoverageSetup,
+    settingsMode,
+    settingsRefocus,
+    settingsMatch,
+    settingsCandidates,
+    settingsRanking,
     settingsMinimumScore,
   ]);
   // Declared after the settings trigger so that, within one commit, the trigger

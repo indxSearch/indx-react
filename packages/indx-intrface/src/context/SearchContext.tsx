@@ -1,20 +1,34 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
-import type { CoverageSetup } from '@indxsearch/indx-types';
+import type { AskPicks } from '../hooks/useAsk';
+import { SearchMode } from '@indxsearch/indx-types';
+import type { MatchSetup, CandidateSetup, RankingProxy, ToleranceCounts, PageFill, Tolerance } from '@indxsearch/indx-types';
 import type { SearchErrorInfo } from './searchError';
 import { useIndxAuth } from './useIndxAuth';
 import { useSearchExecution } from './useSearchExecution';
 import type { ValueMatch, NumericRange } from './buildFilterProxy';
+import { keyBody, recordKey } from '../utils/keys';
 
 export type { ValueMatch, NumericRange };
 
+/**
+ * What every search from this provider is asked with: the query's mode and its three parts, as
+ * the server takes them (6.0). The mode, or a member of a part, left out is the dataset's on the
+ * server (its query parameters), else the engine default, so a page sets only what it means to
+ * decide itself: every value it sends wins over the dataset's.
+ */
 export interface SearchSettings {
   maxNumberOfRecordsToReturn: number;
-  // Coverage values this page decides for itself. One left out is not sent, and the server takes
-  // it from the dataset's query parameters (its Query parameters tab), else the engine default.
-  coverageDepth?: number;
-  enableCoverage: boolean;
-  removeDuplicates: boolean;
-  coverageSetup: CoverageSetup;
+  /** Left out: the dataset's mode, else EditDistance. */
+  mode?: SearchMode;
+  /** What counts as a hit: tolerance, rungs, the word being typed. */
+  match: MatchSetup;
+  /** Who comes in: the bound on the candidates, the fallback. */
+  candidates: CandidateSetup;
+  /** The order: the blend, field weights and boosts, boosts and buries. */
+  ranking: RankingProxy;
+  /** Ask the server to order a search no record holds every word of by the rarest words the records
+   *  hold (`?refocus=true`). useSearchOrAsk sets it while the judge reads a question or a description. */
+  refocus?: boolean;
   minimumScore: number;
   showScore: boolean;
   placeholderText: string;
@@ -23,6 +37,7 @@ export interface SearchSettings {
 export interface SearchResult {
   document: any; // The actual document
   documentKey: number; // The document key
+  key?: string; // The key as text (6.0); a text key's documentKey is past what a number holds exactly
   score: number; // The search score
   position: number; // 1-based place in the list the visitor saw; what selectResult reports
 }
@@ -62,9 +77,29 @@ export interface SearchState {
   sortBy?: string; // The field currently being used to sort results
   sortAscending?: boolean; // Whether the current sort is ascending (true) or descending (false)
   searchSettings: SearchSettings;
-  truncationIndex?: number;
+  countedTotal?: number; // The records the search counted, all of them, beyond the rows returned too; undefined when it counted nothing (the fallback) or in Bm25f mode. Until 6.0 truncationIndex
+  isFallback?: boolean; // Nothing held every query word: the results are the most words, then pattern matches
+  toleranceCounts?: ToleranceCounts | null; // The counted records by typo level, each with those before it ("140 results, 45 with a typo"); null in Bm25f mode
+  countedTolerance?: Tolerance | null; // The typo level the list was taken from; null when nothing was counted
+  ranked?: number; // How many of the counted records were ranked; below countedTotal when the candidate bound was reached
+  reranked?: boolean; // Whether the reranker ordered the list
+  fill?: PageFill | null; // How many listed records fill a short page from further typo levels (nextRungs) and from the most words (mostWords), below the counted
   totalDocumentCount?: number; // Total number of documents in the dataset
   queryId?: string; // The Indx-Query-Id of the search behind `results`; selectResult sends it back
+  pick?: FacetPick; // The value just ticked from its facet's search, sent with the search that tick makes (its filterRevision) and with no other
+}
+
+/** A value ticked from its facet's own search field: the statistics' Journeys show it as a step,
+ *  with what was typed, a near match marked (server 6.0, Nov 2026). */
+export interface FacetPick {
+  field: string;
+  value: string;
+  /** What was typed into the facet's search field. */
+  text: string;
+  /** The answer was the fallback: no value held every word typed, and the visitor knew this one. */
+  fallback: boolean;
+  /** The filterRevision of the tick: only the search it makes carries the pick. */
+  revision: number;
 }
 
 export interface SearchContextType {
@@ -81,7 +116,7 @@ export interface SearchContextType {
   dataset: string;
   authenticatedFetch: (url: string, options?: RequestInit) => Promise<Response>;
   setQuery: (query: string) => void; // Updates the search query text
-  toggleFilter: (field: string, value: string, exclusive?: boolean) => void; // Toggles a value on a field. `exclusive` makes it single-select: the value replaces the selection, and clicking the selected value clears it
+  toggleFilter: (field: string, value: string, exclusive?: boolean, pickedFrom?: { text: string; fallback: boolean }) => void; // Toggles a value on a field. `exclusive` makes it single-select: the value replaces the selection, and clicking the selected value clears it. `pickedFrom`: the value was found by typing into the facet's own search field (ValueFilterPanel), reported with the search the tick makes
   setValueMatch: (field: string, match: ValueMatch) => void; // How several selected values on one field combine: 'all' (AND) or 'any' (OR)
   setRangeFilter: (field: string, min: number, max: number) => void; // Sets min/max values for a range filter
   resetFilters: () => void; // Clears all active filters and range filters
@@ -96,17 +131,36 @@ export interface SearchContextType {
   // Optional in the type so a context built by hand (a test, a mock provider) stays valid; the
   // SearchProvider always supplies both.
   selectResult?: (result: SearchResult) => Promise<void>; // Reports that the visitor chose this result (events/select). Never throws
-  convertResult?: (documentKey: number, type: string, options?: { queryId?: string; quantity?: number }) => Promise<void>; // Reports a conversion on a document (events/convert): an order, an add to cart; the type is yours. Tied to the search the document was chosen from. Never throws
+  convertResult?: (documentKey: number | string, type: string, options?: { queryId?: string; quantity?: number }) => Promise<void>; // Reports a conversion on a document (events/convert), by its documentKey or its key as text: an order, an add to cart; the type is yours. Tied to the search the document was chosen from. Never throws
   sessionId?: string; // This page load's session id, sent with every search
   source?: string; // The provider's source, sent with every search and with what belongs to it
   count?: boolean; // The provider's count; false leaves everything from this page out of the numbers
-  /** What the search runs on: `state.query`, or what `searchTextOf` or a registered rewrite made of it. */
+  /** What the search runs on: `state.query`, or what the provider's `searchTextOf` made of it. */
   searchText?: string;
+  /** The assistant's picks, while they are the list: `AskPanel` puts them here when they come, and
+   *  they stand for the text in the field then, so typing or Clear gives the list back to the
+   *  search. SearchResults lists them, and SearchInput drops its Nearest and No results chips,
+   *  which are about the search. */
+  picks?: AskPicks | null;
+  /** Makes picks the list, or null to give it back to the search. */
+  showPicks?: (picks: AskPicks | null) => void;
   /** Searches the typed text as it is, this once: the way back from a rewrite ("Search for your exact words"). */
   searchAsTyped?: () => void;
-  /** Registers what the search runs on for what is typed, for a hook inside the provider
-   *  (useSearchOrAsk's Ask phrases); null takes it off. The provider's own `searchTextOf` wins. */
-  setSearchRewrite?: (rewrite: ((typed: string) => string) | null) => void;
+  /** The values of a facetable field that match what was typed into its panel's own search field,
+   *  with Indx's matching (typos, word starts, any word of the value) (`POST facets/{field}/search`,
+   *  server 6.0). `among`: match only among these values, as a panel sends the values its facet holds
+   *  for the current search (at most 3,000); left out, among every value of the field. The counts
+   *  are over every record: a panel shows its own. `fallback` says no value held every word typed and
+   *  the values come closest first. Optional so a context built by hand stays valid; ValueFilterPanel
+   *  then matches among the values it holds, as it does when this answers null (a server before 6.0,
+   *  without the route). */
+  searchFacetValues?: (field: string, text: string, rows: number, among?: string[]) => Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
+}
+
+/** A value a facet search found, with how many records hold it. */
+export interface FacetValueHit {
+  value: string;
+  count: number;
 }
 
 /** The field's placeholder unless the page sets one. SearchInput says "Search or ask" instead
@@ -125,11 +179,16 @@ export const SearchProvider: React.FC<{
   allowEmptySearch?: boolean;
   maxResults?: number;
   facetDebounceDelayMillis?: number;
+  /** How the facet counts follow typing. `inFlight` (default, 18 Nov 2026): one facets-only search
+   *  always on its way, the next sent as soon as it lands, so the counts move with the typing a round
+   *  trip behind. `debounce`: one search with facets once typing pauses for `facetDebounceDelayMillis`,
+   *  fewer requests. */
+  facetTiming?: 'inFlight' | 'debounce';
   enableFacets?: boolean;
-  coverageDepth?: number;
-  removeDuplicates?: boolean;
-  enableCoverage?: boolean;
-  initialCoverageSetup?: Partial<CoverageSetup>;
+  mode?: SearchMode; // Left out: the dataset's, else EditDistance. Until 6.0 enableCoverage (false was Bm25f)
+  match?: MatchSetup; // Until 6.0 parts of initialCoverageSetup
+  candidates?: CandidateSetup; // Until 6.0 coverageDepth (now maxCandidates) and includePatternMatches (now fallback)
+  ranking?: RankingProxy;
   enableDebugLogs?: boolean;
   preAuthenticatedToken?: string; // Bearer token used for all requests
   source?: string; // Names this search surface in the statistics: a search box, an app ("header", "app")
@@ -137,8 +196,8 @@ export const SearchProvider: React.FC<{
   locale?: string;
   count?: boolean; // false: searches and selects from here are stored but not counted (a test page, an agent)
   /** The text to search for what is typed, when it is not the typed text itself: the field keeps
-   *  showing what the visitor typed, and the search runs on this. Search or ask's Ask phrases use
-   *  it ("help me find the movie about the green ogre" searches "green ogre"). Called on every
+   *  showing what the visitor typed, and the search runs on this ("help me find the movie about the
+   *  green ogre" searching "green ogre"). Called on every
    *  render with the typed text; return it unchanged to search it as typed. */
   searchTextOf?: (typed: string) => string;
 }> = ({
@@ -148,12 +207,13 @@ export const SearchProvider: React.FC<{
   dataset,
   allowEmptySearch = false,
   maxResults = 10,
-  facetDebounceDelayMillis = 500, // debounce faceted searches only
+  facetDebounceDelayMillis = 500, // with facetTiming 'debounce', and the range sliders
+  facetTiming = 'inFlight',
   enableFacets = true,
-  coverageDepth,
-  removeDuplicates = true,
-  enableCoverage = true,
-  initialCoverageSetup = {},
+  mode,
+  match = {},
+  candidates = {},
+  ranking = {},
   enableDebugLogs = false,
   preAuthenticatedToken,
   source,
@@ -163,15 +223,13 @@ export const SearchProvider: React.FC<{
 }) => {
   const shouldFetchMore = useRef(false);
   const sessionId = useRef(newSessionId()).current;
-  // What the search runs on: the prop, else a rewrite a hook registered, else the typed text; and
-  // the one typed text the visitor asked to have searched as typed.
-  const [rewrite, setRewrite] = useState<{ fn: ((typed: string) => string) | null }>({ fn: null });
+  // What the search runs on: the prop's text, else the typed text; and the one typed text the
+  // visitor asked to have searched as typed.
   const [asTyped, setAsTyped] = useState<string | null>(null);
-  const textOf = useCallback((typed: string) => {
-    const fn = searchTextOf ?? rewrite.fn;
-    return !fn || typed === asTyped ? typed : fn(typed);
-  }, [searchTextOf, rewrite, asTyped]);
-  const setSearchRewrite = useCallback((fn: ((typed: string) => string) | null) => setRewrite({ fn }), []);
+  // The assistant's picks, with the field's text they were for.
+  const [picked, setPicked] = useState<{ picks: AskPicks; query: string } | null>(null);
+  const textOf = useCallback((typed: string) =>
+    !searchTextOf || typed === asTyped ? typed : searchTextOf(typed), [searchTextOf, asTyped]);
   // The page size the user wants. Starts at the maxResults prop and follows
   // setSearchSettings({ maxNumberOfRecordsToReturn }); a new query resets the
   // "load more" expansion back to this value rather than to the prop.
@@ -197,14 +255,13 @@ export const SearchProvider: React.FC<{
     rangeBounds: {},
     searchSettings: {
       maxNumberOfRecordsToReturn: maxResults,
-      coverageDepth,
-      enableCoverage,
-      removeDuplicates,
+      mode,
+      match,
+      candidates,
+      ranking,
       minimumScore: 0,
       showScore: true,
       placeholderText: DEFAULT_PLACEHOLDER,
-      // Only what the page sets: every value sent overrides the dataset's choice for it.
-      coverageSetup: { ...initialCoverageSetup },
     },
   });
 
@@ -256,6 +313,7 @@ export const SearchProvider: React.FC<{
     locale,
     count,
     searchTextOf: textOf,
+    facetTiming,
   });
 
   // Reports a chosen result to the dataset's statistics: the queryId of the search it came from,
@@ -265,17 +323,17 @@ export const SearchProvider: React.FC<{
   queryIdRef.current = state.queryId;
   // The search each document was last chosen from, so a conversion later in the visit (an add to
   // cart, an order) is credited to that search rather than to whatever was searched since.
-  const chosenFromRef = useRef(new Map<number, string | undefined>());
+  const chosenFromRef = useRef(new Map<number | string, string | undefined>());
   const selectResult = useCallback(async (result: SearchResult) => {
     if (!auth.token) return;
-    chosenFromRef.current.set(result.documentKey, queryIdRef.current);
+    chosenFromRef.current.set(recordKey(result), queryIdRef.current);
     try {
       const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/events/select`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           queryId: queryIdRef.current,
-          documentKey: result.documentKey,
+          ...keyBody(recordKey(result)),
           position: result.position,
           // The server also leaves uncounted a select on an uncounted search; saying so here
           // covers a select whose search it cannot find.
@@ -283,7 +341,7 @@ export const SearchProvider: React.FC<{
         }),
       });
       if (enableDebugLogs) {
-        if (response.ok) console.log(`[select] document ${result.documentKey} at position ${result.position}`);
+        if (response.ok) console.log(`[select] document ${recordKey(result)} at position ${result.position}`);
         else console.warn(`[select] not recorded: ${response.status}`);
       }
     } catch (error) {
@@ -294,7 +352,7 @@ export const SearchProvider: React.FC<{
   // Reports a conversion to the dataset's statistics: the document, the customer's own name for
   // what happened, and the search it was chosen from (or the queryId given). A count, never a value:
   // statistics hold no order values. Fire-and-forget, as selectResult.
-  const convertResult = useCallback(async (documentKey: number, type: string, options?: { queryId?: string; quantity?: number }) => {
+  const convertResult = useCallback(async (documentKey: number | string, type: string, options?: { queryId?: string; quantity?: number }) => {
     if (!auth.token || !type.trim()) return;
     const queryId = options?.queryId ?? chosenFromRef.current.get(documentKey) ?? queryIdRef.current;
     try {
@@ -303,7 +361,7 @@ export const SearchProvider: React.FC<{
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           queryId,
-          documentKey,
+          ...keyBody(documentKey),
           type: type.trim(),
           ...(options?.quantity != null ? { quantity: options.quantity } : {}),
           ...(count ? {} : { count: false }),
@@ -355,19 +413,16 @@ export const SearchProvider: React.FC<{
     setState(prev => {
       const newSettings = { ...prev.searchSettings, ...settings };
 
-      // Not mentioned: keep it. Mentioned as undefined: clear it, so the dataset decides every
-      // coverage value again. Otherwise merge, so setting one value leaves the others alone.
-      if (!('coverageSetup' in settings)) {
-        newSettings.coverageSetup = prev.searchSettings.coverageSetup;
-      } else if (!settings.coverageSetup) {
-        newSettings.coverageSetup = {};
-      } else {
-        // Merge with existing when provided
-        newSettings.coverageSetup = {
-          ...prev.searchSettings.coverageSetup,
-          ...settings.coverageSetup,
-        };
-      }
+      // A part given is merged into the one there, member by member; one not mentioned keeps its
+      // reference, so the search effect does not run for nothing; one given as undefined is cleared,
+      // so the dataset decides every member of it again.
+      const part = <K extends 'match' | 'candidates' | 'ranking'>(key: K) =>
+        !(key in settings) ? prev.searchSettings[key]
+          : settings[key] === undefined ? {}
+          : { ...prev.searchSettings[key], ...settings[key] };
+      newSettings.match = part('match');
+      newSettings.candidates = part('candidates');
+      newSettings.ranking = part('ranking');
 
       return {
         ...prev,
@@ -388,11 +443,12 @@ export const SearchProvider: React.FC<{
   }, []);
 
   // Function to toggle a value filter on/off for a given field
-  const toggleFilter = useCallback((field: string, value: string, exclusive: boolean = false) => {
+  const toggleFilter = useCallback((field: string, value: string, exclusive: boolean = false, pickedFrom?: { text: string; fallback: boolean }) => {
     setState(prev => {
       const updatedFilters = { ...prev.filters };
       const currentValues = updatedFilters[field] || [];
-      const newValues = currentValues.includes(value)
+      const ticked = !currentValues.includes(value);
+      const newValues = !ticked
         ? currentValues.filter(v => v !== value)
         : exclusive ? [value] : [...currentValues, value];
 
@@ -406,6 +462,8 @@ export const SearchProvider: React.FC<{
         ...prev,
         filters: updatedFilters,
         filterRevision: prev.filterRevision + 1,
+        // A pick is a value ticked on, never off: taking a filter away is no pick.
+        pick: ticked && pickedFrom ? { field, value, ...pickedFrom, revision: prev.filterRevision + 1 } : undefined,
       };
     });
   }, []);
@@ -487,6 +545,19 @@ export const SearchProvider: React.FC<{
     });
   }, []);
 
+  // A facet's own search field (ValueFilterPanel): the panel names the values it holds, and keeps its
+  // own counts, so the server only matches (14 Nov 2026).
+  const searchFacetValues = useCallback(async (field: string, text: string, rows: number, among?: string[]) => {
+    const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/facets/${encodeURIComponent(field)}/search`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, rows, ...(among ? { values: among } : {}) }),
+    });
+    if (!response.ok) return null;
+    const body = await response.json() as { values?: FacetValueHit[]; fallback?: boolean };
+    return { values: body.values ?? [], fallback: body.fallback === true };
+  }, [url, team, dataset, authenticatedFetch]);
+
   // Function to set the sort field and direction
   const setSort = useCallback((field: string | null, ascending: boolean) => {
     setState(prev => ({
@@ -530,8 +601,10 @@ export const SearchProvider: React.FC<{
         source,
         count,
         searchText: textOf(state.query),
+        picks: picked && picked.query === state.query ? picked.picks : null,
+        showPicks: (p: AskPicks | null) => setPicked(p ? { picks: p, query: state.query } : null),
         searchAsTyped: () => setAsTyped(state.query),
-        setSearchRewrite,
+        searchFacetValues,
       }}
     >
       {children}

@@ -7,10 +7,12 @@ import { useSearchContext } from '../context/SearchContext';
 import type { SearchResult as SearchResultData } from '../context/SearchContext';
 import { SearchResult } from './SearchResult';
 import { SearchResultsSkeleton } from './SearchResultsSkeleton';
-import { Indx } from '@indxsearch/pixl';
+import { Ai_agent, Indx } from '@indxsearch/pixl';
 import { Button } from '@indxsearch/systm';
 import type { SearchOrAskState } from '../hooks/useSearchOrAsk';
-import { visibleResults } from '../utils/searchOrAsk';
+import type { AskPicks } from '../hooks/useAsk';
+import { useFilterSuggestion } from '../hooks/useFilterSuggestion';
+import { keyBody, recordKey } from '../utils/keys';
 
 export interface SearchResultsProps {
   fields?: string[];
@@ -29,11 +31,27 @@ export interface SearchResultsProps {
    */
   children: (item: Record<string, any>, meta: SearchResultMeta) => React.ReactNode;
   /**
-   * The offer, when the page runs `useSearchOrAsk`: while it is strong and the dataset has the
-   * rule on, the list shows coverage hits only (up to the truncation point), and nothing when
-   * nothing is confirmed, so the offer stands alone. Without it the list is never cut.
+   * The offer, when the page runs `useSearchOrAsk`: under the full offer to a question whose
+   * answer the judge reads as not in the results (`notFound`), the list is dimmed with a line
+   * above it, so the offer is what the visitor reads first. The list itself is never cut.
    */
   searchOrAsk?: SearchOrAskState;
+  /** The line above a dimmed list, for a page in another language. */
+  notFoundLabel?: string;
+  /**
+   * The records the assistant picked. Left out, the provider's: `AskPanel` puts them there, and
+   * while they stand the list is those, in the assistant's order and numbered as its answer cites
+   * them, each with why it was picked, in place of the search. They stand for the field's text as it
+   * was when they came: once the visitor types or clears the field, the list is the search again.
+   * Given, these instead; null never lists picks.
+   */
+  picks?: AskPicks | null;
+  /** The way back to the search over the picks: "Show all 45 found" when the picks came with a
+   *  search, "Show the search instead" otherwise. Left out, it does that itself: applies the
+   *  picks' search when there is one, and gives the list back. */
+  onShowSearch?: () => void;
+  /** The heading over the picks. Default "Picked by the assistant". */
+  picksLabel?: string;
   /**
    * Shows each result's score beside it. Given, it wins over the `showScore` search setting (the
    * toggle in SearchSettingsPanel); left out, that setting decides, and it is on by default.
@@ -67,9 +85,114 @@ export function parseArrayString(value: string): string[] | undefined {
   return items;
 }
 
-export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPerPage, parseArrayStrings = false, searchOrAsk, showScore, children }) => {
+/** A document as a result row's render prop gets it: parsed, cut to `fields`, lists read. Null
+ *  when it is not JSON. */
+function displayOf(rawItem: unknown, fields: string[] | undefined, parseArrayStrings: boolean): Record<string, any> | null {
+  let parsed: Record<string, any>;
+  try {
+    parsed = typeof rawItem === 'string' ? JSON.parse(rawItem) : (rawItem as Record<string, any>);
+  } catch {
+    return null;
+  }
+  let displayData: Record<string, any>;
+  if (fields && fields.length > 0) {
+    displayData = {};
+    for (const key of fields) {
+      if (key in parsed) displayData[key] = parsed[key];
+    }
+  } else {
+    displayData = { ...parsed };
+  }
+  if (parseArrayStrings) {
+    for (const key in displayData) {
+      const val = displayData[key];
+      if (typeof val === 'string') {
+        const list = parseArrayString(val);
+        if (list) displayData[key] = list;
+      }
+    }
+  }
+  return displayData;
+}
+
+/** The assistant's picks as the list: looked up by key, each row with why it was picked. */
+const PickedResults: React.FC<{
+  picks: AskPicks; fields?: string[]; parseArrayStrings: boolean; label: string; onShowSearch?: () => void;
+  children: SearchResultsProps['children'];
+}> = ({ picks, fields, parseArrayStrings, label, onShowSearch, children }) => {
+  const { url, team, dataset, authenticatedFetch, count } = useSearchContext();
+  const [docs, setDocs] = useState<Map<number | string, unknown> | null>(null);
+
+  useEffect(() => {
+    let gone = false;
+    setDocs(null);
+    const keys = picks.picks.map(p => recordKey(p));
+    (async () => {
+      try {
+        const res = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/documents/lookup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(keys),
+        });
+        const list = res.ok ? await res.json() as unknown[] : [];
+        if (!gone) setDocs(new Map(keys.map((k, i) => [k, list[i]])));
+      } catch {
+        if (!gone) setDocs(new Map());
+      }
+    })();
+    return () => { gone = true; };
+  }, [picks, url, team, dataset, authenticatedFetch]);
+
+  // A pick opened is a cited source opened: a select naming the answer, at the pick's number.
+  const select = (key: number | string, n: number) => async () => {
+    if (!picks.askId) return;
+    try {
+      await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/events/select`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ queryId: picks.askId, ...keyBody(key), position: n, ...(count === false ? { count: false } : {}) }),
+      });
+    } catch {
+      // Not recorded; nothing else changes.
+    }
+  };
+
+  const search = picks.search;
+  return (
+    <>
+      <div className={styles.picksHead}>
+        <span className={styles.picksTitle}><Ai_agent size={14} color="currentColor" />{label}</span>
+        <span className={styles.picksCount}>{picks.picks.length}</span>
+        <span className={styles.picksSpacer} />
+        {onShowSearch && (
+          <Button variant="ghost" size="micro" onClick={onShowSearch}>
+            {search ? `Show all ${search.found}${search.more ? '+' : ''} found` : 'Show the search instead'}
+          </Button>
+        )}
+      </div>
+      {docs === null ? <SearchResultsSkeleton rows={Math.max(1, picks.picks.length)} /> : (
+        <div>
+          {picks.picks.map(p => {
+            const doc = docs.get(recordKey(p));
+            const display = doc == null ? null : displayOf(doc, fields, parseArrayStrings);
+            if (!display) return null;
+            return (
+              <SearchResult key={recordKey(p)} index={p.n} showScore={false}>
+                {children(display, { result: { document: doc, documentKey: p.documentKey, ...(p.key != null ? { key: p.key } : {}), score: 0, position: p.n }, select: select(recordKey(p), p.n) })}
+                {p.why && <div className={styles.why}><Ai_agent size={12} color="currentColor" /><span>{p.why}</span></div>}
+              </SearchResult>
+            );
+          })}
+        </div>
+      )}
+    </>
+  );
+};
+
+export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPerPage, parseArrayStrings = false, searchOrAsk, notFoundLabel = 'These results may not hold what you are asking about',
+  picks: picksProp, onShowSearch, picksLabel = 'Picked by the assistant', showScore, children }) => {
   const {
-    state: { results, resultsSuppressed, searchSettings, truncationIndex, query, error, errorInfo },
+    state: { results, resultsSuppressed, searchSettings, countedTotal, query, error, errorInfo },
     isFetchingInitial,
     authError,
     authErrorInfo,
@@ -79,7 +202,20 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
     selectResult,
     searchText,
     searchAsTyped,
+    picks: providerPicks,
+    showPicks,
   } = useSearchContext();
+  const { apply } = useFilterSuggestion();
+  const picks = picksProp === undefined ? providerPicks : picksProp;
+  const showSearch = onShowSearch ?? (() => {
+    if (picks?.search) apply(picks.search);
+    showPicks?.(null);
+  });
+
+  // The picks stand for the text in the field when they came; typing or Clear brings the search back.
+  const picksFor = useRef<{ picks: AskPicks; query: string } | null>(null);
+  if (picks && picksFor.current?.picks !== picks) picksFor.current = { picks, query };
+  const picksShown = !!picks && picksFor.current?.query === query;
 
   const pageSize = resultsPerPage ?? 30;
   const [visibleCount, setVisibleCount] = useState(pageSize);
@@ -95,17 +231,19 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
     previousQuery.current = query;
   }, [results, pageSize, query]);
 
-  // Under a strong offer with the rule on, the list is the confirmed matches only (visibleResults).
-  const shown = results ? visibleResults(results, truncationIndex, !!searchOrAsk?.cutResults, searchOrAsk?.cutRule) : [];
-  // The list searched something other than what was typed (Ask phrases): say so, with the way back.
+  const shown = results ?? [];
+  // Under the full offer, the judge reads what is asked about as not in this list.
+  const dimmed = !!searchOrAsk?.notFound;
+  // The list searched something other than what was typed (the provider's `searchTextOf`): say so,
+  // with the way back.
   const rewritten = searchText != null && searchText.trim() !== query.trim() ? searchText : null;
-  // The server may hold more than came back when the batch filled what was asked for and nothing
-  // cut the list: not coverage's truncation inside it, nor Search or ask's rule. Until Nov 2026
-  // Load more showed only for hits already fetched beyond the page, so with the provider's 10 and
-  // this page's 30 the first batch never offered it.
-  const serverMayHaveMore = !!results && !searchOrAsk?.cutResults
+  // The server may hold more than came back when the batch filled what was asked for and the
+  // counted set does not end inside it. Until Nov 2026 Load more showed only for hits already
+  // fetched beyond the page, so with the provider's 10 and this page's 30 the first batch never
+  // offered it.
+  const serverMayHaveMore = !!results
     && results.length >= searchSettings.maxNumberOfRecordsToReturn
-    && (!truncationIndex || truncationIndex === -1 || truncationIndex > results.length);
+    && (countedTotal === undefined || countedTotal > results.length);
   const canLoadMore = !!results && (shown.length > visibleCount || serverMayHaveMore);
 
   const handleLoadMore = () => {
@@ -115,6 +253,11 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
       fetchMoreResults(results.length + pageSize);
     }
   };
+
+  if (picks && picksShown && !isFetchingInitial && !authError) {
+    return <PickedResults picks={picks} fields={fields} parseArrayStrings={parseArrayStrings} label={picksLabel}
+                          onShowSearch={showSearch}>{children}</PickedResults>;
+  }
 
   if (isFetchingInitial) {
     return allowEmptySearch
@@ -136,7 +279,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
     return <div className={styles.placeholder}><Indx size={200} color="var(--lv5)"/></div>;
   }
 
-  // Nothing to show: SearchInput's No results chip says so; under the rule, the offer stands alone.
+  // Nothing to show: SearchInput's No results chip says so.
   if (shown.length === 0) {
     return null;
   }
@@ -149,41 +292,17 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
           {searchAsTyped && <Button variant="ghost" size="micro" onClick={searchAsTyped}>Search for your exact words</Button>}
         </div>
       )}
-      <div>
+      {dimmed && <p className={styles.notFound} aria-live="polite">{notFoundLabel}</p>}
+      <div className={dimmed ? styles.dimmed : undefined}>
         {shown.slice(0, visibleCount).map((result, idx) => {
-          const rawItem = result.document;
           const score = result.score;
-          let parsed: Record<string, any>;
-          try {
-            parsed = typeof rawItem === 'string' ? JSON.parse(rawItem) : rawItem;
-          } catch {
+          const displayData = displayOf(result.document, fields, parseArrayStrings);
+          if (!displayData) {
             return (
               <div key={idx} className={styles.invalid}>
                 <p>Invalid JSON</p>
               </div>
             );
-          }
-
-          let displayData: Record<string, any>;
-          if (fields && fields.length > 0) {
-            displayData = {};
-            for (const key of fields) {
-              if (key in parsed) {
-                displayData[key] = parsed[key];
-              }
-            }
-          } else {
-            displayData = { ...parsed };
-          }
-
-          if (parseArrayStrings) {
-            for (const key in displayData) {
-              const val = displayData[key];
-              if (typeof val === 'string') {
-                const list = parseArrayString(val);
-                if (list) displayData[key] = list;
-              }
-            }
           }
 
           return (
@@ -203,8 +322,8 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
           <Button variant="secondary" size="micro" onClick={handleLoadMore}>
             {(() => {
               if (query.trim() === '') return 'Load more';
-              if (truncationIndex !== -1 && truncationIndex !== undefined && truncationIndex > 0) {
-                return `Load results ${visibleCount + 1}-${Math.min(visibleCount + pageSize, results.length, truncationIndex)} of ${truncationIndex}`;
+              if (countedTotal !== undefined && countedTotal > 0) {
+                return `Load results ${visibleCount + 1}-${Math.min(visibleCount + pageSize, results.length, countedTotal)} of ${countedTotal}`;
               }
               return 'Load more';
             })()}

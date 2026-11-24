@@ -1,0 +1,51 @@
+/* SearchOrAsk: the field and the results, and a column beside them that switches between the
+   filters and the assistant (the Indx demos' design, from the democenter). */
+.wrapper { width: 100%; display: flex; justify-content: center; }
+.component { display: flex; gap: 5px; width: 100%; padding: var(--spacing); }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.header { display: flex; align-items: center; gap: 10px; }
+.searchInput { flex: 1; }
+.body { padding: var(--spacing); min-height: 600px; }
+.body[hidden] { display: none; }
+
+/* The offer above the results, a step in from the body's edge. */
+.offer { margin: calc(var(--spacing) * 2) calc(var(--spacing) * 2) 0; }
+/* After asking, in the results' place: the assistant at work. */
+.working { padding: calc(var(--spacing) * 4); }
+
+/* The column: wider than a filter column, since it also holds the answer. */
+.column { width: 340px; flex-shrink: 0; position: relative; }
+/* Beside the results the panel fills the column without adding to its height (the results decide
+   it), and sticks to the window at most a window high, so on a long list the follow-up field stays
+   in view. Its two panels scroll inside it. */
+.frame { position: absolute; inset: 0; }
+.frame > .side { position: sticky; top: 10px; height: min(100%, calc(100vh - 20px)); min-height: 0; }
+.frame .sidePanels { min-height: 0; }
+.frame .sideBody:not(.assistant) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.frame .sideBody.assistant { min-height: 0; overflow: hidden; }
+
+.side { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.sideHead { padding: 5px 0 4px; }
+.buttons { display: flex; gap: 6px; }
+.sidePanels { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+/* The assistant on the filter panels' surface (FilterPanelBase: lv0, its radius and padding). */
+.sideBody.assistant { flex: 1; display: flex; flex-direction: column; gap: 10px;
+  background: var(--lv0); border-radius: var(--radius); padding: calc(var(--spacing) * 3); }
+.assistantHead { display: flex; justify-content: flex-start; }
+.askFill { flex: 1; min-height: 0; }
+/* Empty: what it does and questions to start from at the top, its own field at the bottom. */
+.assistantEmpty { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 4px 2px; }
+.assistantEmpty > :last-child { margin-top: auto; }
+.assistantEmpty p { margin: 0; color: var(--lv5); font: var(--text-sm); }
+
+/* A narrow screen: two buttons under the field, and the open panel in the results' place. */
+.mobileBar { display: flex; justify-content: flex-end; gap: 6px; padding: 6px var(--spacing) 0; }
+.mobilePanel { display: flex; flex-direction: column; gap: 10px; padding: var(--spacing); }
+.mobileBack { margin-right: auto; }
+/* The assistant a screen tall, less the field and the bar over it, so the follow-up field sits at
+   the bottom of the screen and the conversation scrolls above it. */
+.mobilePanel .sideBody.assistant { flex: none; height: calc(100dvh - 110px); min-height: 380px; overflow: hidden; }
+
+/* A panel switched away stays hidden whatever else it is (the assistant's own display: flex above,
+   of the same weight, showed the empty assistant under the filters, 16 Nov 2026). */
+.sidePanels > .sideBody[hidden] { display: none; }

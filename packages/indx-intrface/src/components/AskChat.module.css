@@ -1,0 +1,5 @@
+/* AskChat's content in systm's ChatLauncher window: the conversation, or the empty start. */
+.panel { flex: 1; min-height: 0; }
+.empty { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+.empty > :last-child { margin-top: auto; }
+.intro { margin: 0; font: var(--text-sm); color: var(--lv5); }

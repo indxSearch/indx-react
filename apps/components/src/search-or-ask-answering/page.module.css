@@ -1,0 +1,82 @@
+.main { padding: 2rem; display: flex; flex-direction: column; gap: 1.25rem; max-width: 1400px; min-width: 0; }
+.section { display: flex; flex-direction: column; gap: 0.75rem; }
+.pageTitle { font: var(--text-2xl); margin: 0; }
+.desc { font: var(--text-base); color: var(--lv5); margin: 0; max-width: 80ch; }
+.note { font: var(--text-sm); color: var(--lv5); margin: 0; max-width: 90ch; }
+.controls { display: flex; gap: 10px; }
+
+/* The page in a frame: a site's search page. */
+.frame { position: relative; padding: 20px; background: var(--lv1); border-radius: var(--radius); min-width: 0; overflow: hidden; }
+.pageCol { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.fieldRow { display: flex; align-items: center; gap: 10px; }
+.field { flex: 1; min-width: 0; }
+.withFilters { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 800px) { .withFilters { grid-template-columns: minmax(0, 1fr); } }
+
+/* The offer row above the results, QuickAnswer's look. */
+.offer { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; background: var(--lv2); border-radius: var(--radius); font: var(--text-sm); color: var(--lv8); }
+.offerIcon { display: inline-flex; color: var(--lv5); }
+.offerText { flex: 1; min-width: 0; }
+.offerEnter { display: inline-flex; color: var(--lv4); }
+
+.filters { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: var(--lv0); border-radius: var(--radius); }
+.filterTitle { font: var(--text-xs); color: var(--lv5); margin-top: 6px; }
+.filterTitle:first-child { margin-top: 0; }
+
+.list { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.listHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; font: var(--text-xs); color: var(--lv5); }
+.film { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; background: var(--lv0); border-radius: var(--radius); }
+.dim { opacity: 0.5; }
+.filmN { font: var(--text-xs); color: var(--lv5); width: 14px; flex: none; padding-top: 2px; font-variant-numeric: tabular-nums; }
+.poster { width: 34px; aspect-ratio: 2 / 3; flex: none; background: var(--lv2); border-radius: 2px; }
+.filmBody { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.filmTitle { font: var(--text-sm); color: var(--lv8); }
+.filmYear { color: var(--lv5); }
+.filmMeta { font: var(--text-xs); color: var(--lv5); }
+.filmWhy { font: var(--text-xs); color: var(--lv7); }
+
+.conversation { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.answerText { margin: 0; font: var(--text-sm); color: var(--lv8); line-height: 1.6; }
+.composer { margin-top: 4px; }
+
+/* A: the answer as the page, the picks beside it on a wide screen. */
+.globalAnswer { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; padding-top: 8px; }
+@media (max-width: 900px) { .globalAnswer { grid-template-columns: minmax(0, 1fr); } }
+
+/* B: the results, and the column beside them. */
+.sideLayout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .sideLayout { grid-template-columns: minmax(0, 1fr); } }
+.sideColumn { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sideTabs { display: flex; gap: 6px; }
+.sidePanel { padding: 12px; background: var(--lv0); border-radius: var(--radius); }
+
+/* C: the answer on top of the list. */
+.answerCard { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; background: var(--lv0); border-radius: var(--radius); }
+.answerHead { display: inline-flex; align-items: center; gap: 6px; font: var(--text-xs); color: var(--lv5); }
+.answerFoot { display: flex; align-items: center; gap: 12px; }
+.answerNote { font: var(--text-xs); color: var(--lv5); }
+
+/* C: the picks in the filters' column, the answer beside them. */
+.picksLayout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 800px) { .picksLayout { grid-template-columns: minmax(0, 1fr); } }
+.picksColumn { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pick { display: flex; gap: 10px; padding: 10px 12px; background: var(--lv0); border-radius: var(--radius); }
+.inlineAnswer { padding: 14px 16px; background: var(--lv0); border-radius: var(--radius); }
+
+/* F: a help page, and a chat window over its corner. */
+.supportStage { position: relative; min-height: 640px; }
+.helpPage { display: flex; flex-direction: column; gap: 20px; }
+.helpHero { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 24px 0 8px; max-width: 560px; }
+.helpHero .field { width: 100%; }
+.helpTitle { font: var(--text-2xl); color: var(--lv8); }
+.helpGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 720px; }
+.helpTile { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: var(--lv0); border-radius: var(--radius); }
+.chatWindow { position: absolute; right: 0; bottom: 52px; width: min(380px, 100%); max-height: 560px; display: flex; flex-direction: column; gap: 12px;
+  padding: 14px; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--radius); }
+.chatThread { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; min-height: 0; flex: 1; }
+.drawerHead { display: flex; align-items: center; justify-content: space-between; font: var(--text-sm); color: var(--lv8); }
+.drawerHead span { display: inline-flex; align-items: center; gap: 6px; }
+.sources { display: flex; flex-direction: column; gap: 4px; }
+.source { display: flex; gap: 8px; font: var(--text-xs); color: var(--lv7); }
+.launcher { position: absolute; right: 0; bottom: 0; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px;
+  border: none; border-radius: 20px; background: var(--lv8); color: var(--lv0); font: var(--text-sm); cursor: pointer; }

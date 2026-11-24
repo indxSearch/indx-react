@@ -26,6 +26,14 @@ export default function SearchFieldPage() {
       </div>
 
       <div className={styles.section}>
+        <h2 className={styles.heading}>Filled</h2>
+        <div className={styles.column}>
+          <SearchField id="search-filled" name="search-filled" filled placeholder="Type to search" />
+          <SearchField id="search-filled-micro" name="search-filled-micro" filled inputSize="micro" placeholder="Type to search" />
+        </div>
+      </div>
+
+      <div className={styles.section}>
         <h2 className={styles.heading}>With Focus Border</h2>
         <div className={styles.column}>
           <SearchField id="search-focus-border" name="search-focus-border" placeholder="Focus to see border" showFocusBorder />

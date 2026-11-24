@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchContext } from '../context/SearchContext';
 import { readSse, statisticsParams } from '../utils/searchOrAsk';
+import { keyBody, recordKey } from '../utils/keys';
 
 /** A record the answer may use, numbered as the answer cites it ([n]). */
 export interface AskSource {
   n: number;
   documentKey: number;
+  /** The key as text (6.0); look a text key up by it. */
+  key?: string;
   title: string;
 }
 
@@ -13,8 +16,30 @@ export interface AskSource {
 export interface AskTurn {
   question: string;
   answer: string;
-  /** On a catalogue, the list that turn put on the page: a follow-up is about it. */
-  shown?: { filters: AskFilters['filters']; text: string; sort?: AskFilters['sort'] };
+  /** On a catalogue, the list that turn put on the page, a search or the assistant's picks: a
+   *  follow-up is about it. */
+  shown?: { filters?: AskFilters['filters']; text?: string; sort?: AskFilters['sort']; picks?: { documentKey: number; key?: string; title: string }[] };
+}
+
+/** A record the assistant picked for the page's list, numbered as the answer cites it ([n]), with
+ *  why it was picked. */
+export interface AskPick {
+  n: number;
+  documentKey: number;
+  /** The key as text (6.0); look a text key up by it. */
+  key?: string;
+  title: string;
+  why: string;
+}
+
+/** On a catalogue, the records the assistant picked by reading them: the page's list while the
+ *  conversation is open. `search` is the search behind them when the visitor asked for all of
+ *  something (every private school in a town), so the page can offer all it found. `askId` names
+ *  the answer, for reporting a pick that is opened. */
+export interface AskPicks {
+  picks: AskPick[];
+  search?: AskFilters | null;
+  askId?: string;
 }
 
 export type AskStatus = 'idle' | 'searching' | 'writing' | 'answered' | 'error' | 'limited';
@@ -26,16 +51,37 @@ export interface AskState {
   answer: string;
   sources: AskSource[];
   /** Why it failed, when status is 'error': the server's code (nothingFound, upstreamBusy, failed,
-   *  or an HTTP problem code) and a sentence for the page. */
+   *  or an HTTP problem code: searchOrAskDisabled, searchOrAskUnavailable, http404 where the dataset
+   *  does not show it) and a sentence for the visitor. A refusal's own text is the owner's, so the
+   *  sentence for one is intrface's. */
   error?: { code: string; message: string };
   /** When status is 'limited': seconds until asking again may succeed. */
   retryAfterSeconds?: number;
+  /** When status is 'limited': `address`, too many questions from this visitor for now; `budget`,
+   *  the dataset's questions for today are spent, until midnight UTC. */
+  limit?: 'address' | 'budget';
   /** The server's id for this ask (Indx-Ask-Id). A source opened is reported against it. */
   askId?: string;
   /** On a catalogue, a description's filters, as the server searched with them, and what it found. */
   filters?: AskFilters;
+  /** On a catalogue, the records the assistant picked for the list (its several searches). */
+  picks?: AskPicks;
   /** What the agent has done so far ("Searching: Folkehøyskole, by Elevtall"), while it works. */
   steps: string[];
+  /** The same steps as their parts, to say them in the page's own language and words. */
+  stepDetails: AskStep[];
+}
+
+/** A step of the agent's, as its sentence and its parts: `read` (reading the question), `search`
+ *  (what it searched with and how many it found) or `pick` (how many records it picked). */
+export interface AskStep {
+  step: string;
+  kind?: 'read' | 'search' | 'pick';
+  /** For `search`: the filters, a filter expression, the words and the order it searched with, and
+   *  how many it found (`more` when that is the cap). */
+  search?: AskFilters & { filter?: string | null };
+  /** For `pick`: how many records it picked. */
+  count?: number;
 }
 
 /** What a catalogue's description was searched with: filters, words no filter covers, and the count. */
@@ -49,7 +95,7 @@ export interface AskFilters {
   more: boolean;
 }
 
-const IDLE: AskState = { question: '', status: 'idle', answer: '', sources: [], steps: [] };
+const IDLE: AskState = { question: '', status: 'idle', answer: '', sources: [], steps: [], stepDetails: [] };
 
 /**
  * Asks the dataset a question (`search-or-ask/ask`) and follows the answer as it streams: the
@@ -67,14 +113,16 @@ export function useAsk() {
   stateRef.current = state;
   const abortRef = useRef<AbortController | null>(null);
 
-  // `proactive`: the page started this answer on its own (the proactive mode), not the visitor.
+  // `proactive`: the page started this answer on its own (the proactive mode), not the visitor. A
+  // refused proactive start (the day's proactive answers spent, a limit) goes back to idle: nobody
+  // asked, so there is nothing to tell.
   const ask = useCallback(async (question: string, history: AskTurn[] = [], options: { proactive?: boolean } = {}) => {
     const q = question.trim();
     if (!q) return;
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    setState({ question: q, status: 'searching', answer: '', sources: [], steps: [] });
+    setState({ question: q, status: 'searching', answer: '', sources: [], steps: [], stepDetails: [] });
 
     // Text arrives faster than frames; one update per frame keeps the layout from re-flowing
     // several times between paints.
@@ -99,28 +147,37 @@ export function useAsk() {
         signal: controller.signal,
       });
       if (res.status === 429) {
-        const body = await res.json().catch(() => ({})) as { retryAfterSeconds?: number };
+        const body = await res.json().catch(() => ({})) as { code?: string; retryAfterSeconds?: number };
+        if (options.proactive) { setState(IDLE); return; }
         const header = Number(res.headers.get('Retry-After'));
-        setState(s => ({ ...s, status: 'limited', retryAfterSeconds: body.retryAfterSeconds ?? (Number.isFinite(header) ? header : undefined) }));
+        setState(s => ({ ...s, status: 'limited', limit: body.code === 'searchOrAskBudgetSpent' ? 'budget' : 'address',
+          retryAfterSeconds: body.retryAfterSeconds ?? (Number.isFinite(header) ? header : undefined) }));
         return;
       }
       const askId = res.headers.get('Indx-Ask-Id') ?? undefined;
       if (askId) setState(s => ({ ...s, askId }));
       if (!res.ok || !res.body) {
-        const body = await res.json().catch(() => ({})) as { code?: string; detail?: string };
-        fail(body.code ?? `http${res.status}`, body.detail ?? 'The question could not be asked.');
+        const body = await res.json().catch(() => ({})) as { code?: string };
+        if (options.proactive) { setState(IDLE); return; }
+        // Not on here (409, 404): the problem's detail is written for the owner ("no model key
+        // configured"), so the visitor gets a sentence of intrface's.
+        const off = res.status === 409 || res.status === 404;
+        fail(body.code ?? `http${res.status}`, off ? 'Answers are not available here right now. Search still works.' : 'The question could not be asked.');
         return;
       }
 
       for await (const { event, data } of readSse(res.body)) {
         switch (event) {
           case 'status': {
-            const step = (data as { step?: string }).step;
-            if (step) setState(s => ({ ...s, steps: [...s.steps, step] }));
+            const detail = data as AskStep;
+            if (detail.step) setState(s => ({ ...s, steps: [...s.steps, detail.step], stepDetails: [...s.stepDetails, detail] }));
             break;
           }
           case 'filters':
             setState(s => ({ ...s, filters: data as AskFilters }));
+            break;
+          case 'picks':
+            setState(s => ({ ...s, picks: { ...(data as AskPicks), askId: s.askId } }));
             break;
           case 'sources':
             setState(s => ({ ...s, status: 'writing', sources: data as AskSource[] }));
@@ -169,7 +226,7 @@ export function useAsk() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          queryId: askId, documentKey: source.documentKey, position: source.n,
+          queryId: askId, ...keyBody(recordKey(source)), position: source.n,
           ...(ctxRef.current.count === false ? { count: false } : {}),
         }),
       });

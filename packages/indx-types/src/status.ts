@@ -1,5 +1,5 @@
-import { SystemState } from './enums';
-import { ProcessErrorCount, ProcessError } from './errors';
+import { SystemState } from './enums.js';
+import { ProcessErrorCount, ProcessError } from './errors.js';
 
 export interface LicenseInfo {
   licensed: boolean;
@@ -18,14 +18,25 @@ export interface LicenseInfo {
 export interface SystemStatus {
   systemState: SystemState;
   documentCount: number;
+  /** The filters kept between searches, how many there are. */
+  filterCacheFilters: number;
+  /** What the kept filters take, in bytes. */
+  filterCacheBytes: number;
+  /** The most they may take, in bytes: the dataset's filter cache in megabytes. 0 while it is not loaded. */
+  filterCacheLimitBytes: number;
   searchCounter: number;
   secondsToIndex: number;
   invalidDataSetName: boolean;
   invalidState: boolean;
   invalidArgument: boolean;
-  tooLongClientText: boolean;
+  /** A query's text was over the length a search takes, and the search was refused. */
   tooLongSearchText: boolean;
-  unknownConfigurationError: boolean;
+  /** A record's text was cut at the length the index takes (the record is stored whole). */
+  indexedTextTruncated: boolean;
+  /** A word longer than the configuration takes was cut to it. */
+  wordTokenSizeCapped: boolean;
+  /** A field's own k1 is set on a BM25F dataset, where the dataset's k1 is used instead. */
+  fieldK1Ignored: boolean;
   licenseInfo: LicenseInfo;
   recoverableErrors?: ProcessErrorCount[] | null;
   unrecoverableErrors?: ProcessError[] | null;

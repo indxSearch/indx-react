@@ -180,10 +180,10 @@ All routes below are relative to `/api/teams/{teamName}/datasets/{dataSetName}`.
   filter?: FilterProxy;
   sortBy?: string;
   sortAscending?: boolean;
-  enableCoverage?: boolean;
-  removeDuplicates?: boolean;
-  coverageDepth?: number;
-  coverageSetup?: CoverageSetup;
+  mode?: 'EditDistance' | 'Bm25f';   // default EditDistance; ranking.rerank (default true) reranks by Coverage
+  match?: MatchSetup;          // what counts as a hit: tolerance, rungs, the word being typed
+  candidates?: CandidateSetup; // who comes in: candidatesPerRow, maxCandidates, fallback
+  ranking?: RankingProxy;      // the order: the blend, field weights and boosts, boosts, buries
 }
 ```
 - **Returns:**
@@ -191,7 +191,11 @@ All routes below are relative to `/api/teams/{teamName}/datasets/{dataSetName}`.
 {
   records: Array<{documentKey: number, score: number}>;
   facets?: Record<string, Array<{key: string, value: number}>>;
-  truncationIndex?: number;
+  toleranceCounts?: {exact: number, oneEdit?: number, twoEdits?: number}; // records holding every word, per rung
+  countedTolerance?: 'Exact' | 'OneEdit' | 'TwoEdits'; // the rung the list was taken from
+  count?: number;       // how many records answer; count > ranked: the bound was too small
+  ranked?: number;      // how many were ranked; ranked > records.length: more than the rows asked
+  isFallback?: boolean; // nothing held every word: the most words, then pattern matches
 }
 ```
 
@@ -226,9 +230,9 @@ All routes below are relative to `/api/teams/{teamName}/datasets/{dataSetName}`.
 #### Combine filters
 - **Endpoint:** `POST …/filters/combine`
 - **Auth Required:** Yes
-- **Body:** `{ A: FilterProxy, B: FilterProxy, useAndOperation: boolean }`
+- **Body:** `{ filters: FilterProxy[], useAndOperation: boolean }`
 - **Returns:** Combined `FilterProxy` object
-- **Purpose:** Combine two filters with AND/OR logic
+- **Purpose:** Combine two or more filters with AND/OR logic into one, in one request
 
 #### Create boost from filter
 - **Endpoint:** `POST …/boosts/from-filter`
@@ -315,7 +319,7 @@ const filter2 = await filter2Res.json();
 // 2. Combine filters
 const combinedRes = await authenticatedFetch(`${base}/filters/combine`, {
   method: 'POST',
-  body: JSON.stringify({ A: filter1, B: filter2, useAndOperation: true })
+  body: JSON.stringify({ filters: [filter1, filter2], useAndOperation: true })
 });
 const combinedFilter = await combinedRes.json();
 

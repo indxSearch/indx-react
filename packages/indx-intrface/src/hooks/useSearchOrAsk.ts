@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchContext } from '../context/SearchContext';
 import {
-  DEFAULT_CUT, DEFAULT_THRESHOLDS, STRICT_COVERAGE, canAnswer, isIdentifier, nextOffer, pageMode, sentence, statisticsParams, triggers,
-  type CutRule, type Offer, type OfferThresholds, type SearchOrAskMode,
+  DEFAULT_THRESHOLDS, STRICT_MATCH, canAnswer, isIdentifier, nextOffer, pageMode, sentence, statisticsParams, triggers,
+  type Offer, type OfferThresholds, type SearchOrAskMode,
 } from '../utils/searchOrAsk';
-import { stripAskPhrases, type AskPhrases } from '../utils/askPhrases';
 
 export interface UseSearchOrAskOptions {
   /** false keeps the hook quiet: no settings read, no judgement. Default true. */
@@ -20,7 +19,7 @@ export interface UseSearchOrAskOptions {
   /** The page's own mode in place of the dataset's: `strict` on a page where a wrong offer costs
    *  more, `open` where asking should always be there. `proactive` applies only where the dataset
    *  is proactive too, since the server starts no answer on its own for any other; elsewhere it is
-   *  `open`. Left out, the dataset's mode applies. */
+   *  `inviting`. Left out, the dataset's mode applies. */
   mode?: SearchOrAskMode;
   /** Proactive: how long the visitor must have been still before an answer starts on its own, at
    *  least the pause. Default 1000 ms: a typing pause is a breath, this is having stopped. */
@@ -43,14 +42,27 @@ export interface SearchOrAskState {
   criteria: number | null;
   /** On a catalogue: the text describes what to list, so it can become filters (useFilterSuggestion). */
   describes: boolean;
-  /** The list should show coverage hits only: the offer is strong and the dataset has the rule on
-   *  (`cutWhileAsking`). SearchResults applies it when handed this state; `visibleResults` is the rule. */
-  cutResults: boolean;
-  /** The cut's two lines, the dataset's, for `visibleResults`. */
-  cutRule: CutRule;
-  /** The page's searches run with whole-word coverage: the offer is strong and the dataset has
-   *  that rule on. The hook sets and clears it on the search context itself. */
+  /** The judge's reading of whether what is asked about is among the results; null when it did not
+   *  say (a judge not asked it). */
+  found: number | null;
+  /** Under the full offer to a question, the judge reads what is asked about as not in the results
+   *  (`found` below the dataset's `thresholds.found`): dim the list, with a line above it, so the
+   *  offer is what the visitor reads first. SearchResults does it when handed this state. */
+  notFound: boolean;
+  /** Asking is held: the model provider refuses answers for now (the judgement's reason `paused`),
+   *  or the dataset's calls for today are spent. Nothing is offered, in any mode, until it passes;
+   *  the search works as before. */
+  held: boolean;
+  /** The page's searches match whole words only: the offer is strong and the dataset has that rule
+   *  on (`strictCoverageWhileAsking`). The hook sets and clears it on the search context itself. */
   strictCoverage: boolean;
+  /** The page's searches ask for `?refocus=true`: the judge read the text as a question or a
+   *  description (the dataset's `thresholds.refocus`), so a search no record holds every word of
+   *  comes back ordered by the rarest words the records hold. Sticky while the visitor types on:
+   *  it stays while the text extends the one judged and the next judgements stay near the line,
+   *  so the list does not flip at every pause. Silent: nothing on the page says so. The hook sets
+   *  and clears it on the search context itself. */
+  refocus: boolean;
   /** On a catalogue, what to do with a description while typing (the dataset's `filtersWhileTyping`):
    *  'off' leaves the list until Ask, 'facets' applies typed facet values at once, 'model' also asks
    *  the filters route for the rest. `useFilterSuggestion({ auto })` acts on it. */
@@ -58,8 +70,8 @@ export interface SearchOrAskState {
   /** The dataset's mode (`strict`, `soft`, `open`, `inviting`, `proactive`), as the latest
    *  judgement said it: proactive comes back as inviting once the day's proactive answers are spent. */
   mode: SearchOrAskMode;
-  /** Asking is there whatever the judge says (open, inviting and proactive): show an Ask button
-   *  once something is typed, and let Enter ask. */
+  /** @deprecated Read `door` for the Ask button and `enterAsks` for Enter (16 Nov 2026). True in
+   *  open, inviting and proactive, where asking is there whatever the judge says. */
   askAnytime: boolean;
   /** The judge's reading of whether the visitor has finished typing it ("what type is" has not);
    *  null when it did not say. */
@@ -69,13 +81,32 @@ export interface SearchOrAskState {
    *  SearchInput asks it once (`onAsk(text, { proactive: true })`); a page with its own field does
    *  the same. Null otherwise. */
   answerNow: string | null;
-  /** The offer as one state for a surface to draw (QuickAnswer, SearchInput's chip), so they never
+  /** The door: asking is possible here, so the field shows its quiet Ask, the same words every
+   *  time. Once something is typed in open, inviting and proactive (not while proactive thinks); in
+   *  soft once the judge reads a maybe or a question; never in strict. Nothing while asking is held. */
+  door: boolean;
+  /** The offer, for the row above the results (AskOffer): `hint`, the inviting modes' early
+   *  invitation; `ready`, the sure offer; `thinking`, proactive about to answer on its own; `none`
+   *  otherwise. Only when there is something to say: a text the judge has nothing to say about, or a
+   *  maybe, is the door's, not the row's. */
+  offerRow: OfferRow;
+  /** What the sure offer can say, with `offerRow` 'ready' (null otherwise): `ask`, a question;
+   *  `notFound`, what is asked about is not among the results (the list dims); `describe`, on a
+   *  catalogue a description of what to list. Only what the judgement knows: nothing claims the
+   *  records can answer (an `answer` kind from `answerable` was measured and dropped, 16 Nov 2026). */
+  offerKind: OfferKind | null;
+  /** Enter asks: on the sure offer only, in every mode. Otherwise Enter is the search field's. */
+  enterAsks: boolean;
+  /** @deprecated Read `door`, `offerRow` and `offerKind` (16 Nov 2026): one state for every surface
+   *  made the row repeat the typed text on every lookup in open mode. The offer as one state for a
+   *  surface to draw (QuickAnswer, SearchInput's chip), so they never
    *  disagree: `invite`, the quiet "Ask about this" (strict, soft, open); `hint`, the inviting
    *  modes' "For a quick answer, type a bit more", sweeping (inviting, proactive: from the
    *  thresholds' low `hint` score, or a sentence; also proactive's sure offer on a question not yet
    *  finished); `ready`, the full offer, Enter asks
    *  (every mode but proactive); `thinking`, proactive about to answer on its own, sweeping, no
-   *  button; `none` otherwise. Only while the offer stands for what is in the field. */
+   *  button; `ask`, a plain Ask with nothing more to say (open, inviting and proactive, where
+   *  asking is always there); `none` otherwise. Only while the offer stands for what is in the field. */
   quick: QuickState;
   /** The offer is for what is in the field now: the field still extends the text it was judged on.
    *  Typing on from a question keeps it (the hook does not ask again while the text only grows);
@@ -84,15 +115,24 @@ export interface SearchOrAskState {
   stands: boolean;
 }
 
-export type QuickState = 'none' | 'invite' | 'hint' | 'ready' | 'thinking';
+export type QuickState = 'none' | 'invite' | 'hint' | 'ready' | 'thinking' | 'ask';
+/** What the row above the results shows (`offerRow`). */
+export type OfferRow = 'none' | 'hint' | 'ready' | 'thinking';
+/** What the sure offer can say (`offerKind`). */
+export type OfferKind = 'ask' | 'notFound' | 'describe';
 
-/** Thresholds as sent, with the defaults where they say nothing (the settings' hint is null until a
- *  judgement resolves it for the dataset's kind). */
+/** Thresholds as sent, with the defaults where they say nothing. The server resolves every one, the
+ *  judge's own where the dataset sets none; the defaults are for a value it leaves out. */
 function withDefaults(t?: OfferThresholds): OfferThresholds {
-  return { ...DEFAULT_THRESHOLDS, ...t, hint: t?.hint ?? DEFAULT_THRESHOLDS.hint, finished: t?.finished ?? DEFAULT_THRESHOLDS.finished };
+  return { ...DEFAULT_THRESHOLDS, ...t, hint: t?.hint ?? DEFAULT_THRESHOLDS.hint, finished: t?.finished ?? DEFAULT_THRESHOLDS.finished,
+    found: t?.found ?? DEFAULT_THRESHOLDS.found, refocus: t?.refocus ?? DEFAULT_THRESHOLDS.refocus };
 }
 
-const IDLE: SearchOrAskState = { available: false, offer: 'none', p: null, answerable: null, text: '', criteria: null, describes: false, cutResults: false, cutRule: DEFAULT_CUT, strictCoverage: false, filtersWhileTyping: 'off', mode: 'soft', askAnytime: false, finished: null, answerNow: null, quick: 'none', stands: false };
+/** How far below the refocus line a judgement may fall while the visitor types on and the list stays
+ *  refocused, as the offers have their hide lines: a question scoring 0.42 then 0.38 is one question. */
+const REFOCUS_HIDE = 0.1;
+
+const IDLE: SearchOrAskState = { available: false, offer: 'none', p: null, answerable: null, text: '', criteria: null, describes: false, found: null, notFound: false, held: false, strictCoverage: false, refocus: false, filtersWhileTyping: 'off', mode: 'soft', askAnytime: false, finished: null, answerNow: null, quick: 'none', stands: false, door: false, offerRow: 'none', offerKind: null, enterAsks: false };
 
 /**
  * Decides, while the visitor types, whether to offer an answer beside the results. Reads the
@@ -121,8 +161,6 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
   const [available, setAvailable] = useState(false);
   const [state, setState] = useState<SearchOrAskState>(IDLE);
   const thresholds = useRef<OfferThresholds>(DEFAULT_THRESHOLDS);
-  const cutWhileAsking = useRef(true);
-  const cutRule = useRef<CutRule>(DEFAULT_CUT);
   const strictWhileAsking = useRef(true);
   const filtersWhileTyping = useRef<'off' | 'facets' | 'model'>('off');
   // The dataset's mode, as the settings and each judgement say it; `modeNow` is what applies.
@@ -130,14 +168,8 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
   const chosenModeRef = useRef(chosenMode);
   chosenModeRef.current = chosenMode;
   const mode = { get current() { return pageMode(datasetMode.current, chosenModeRef.current); } };
-  // The dataset's Ask phrases: registered on the search context, so the list searches what a
-  // question is about ("green ogre") while the field shows the question.
-  const phrases = useRef<AskPhrases | null>(null);
-  // The dataset's two rules for them: refocus the list, and invite on a question's shape.
-  const refocus = useRef(true);
-  const inviteOnPhrase = useRef(true);
   // The coverage values the strict setup replaced, to put back when the offer drops.
-  const relaxed = useRef<Partial<typeof STRICT_COVERAGE> | null>(null);
+  const relaxed = useRef<Record<string, unknown> | null>(null);
   const offerRef = useRef<Offer>('none');
   const lastAsked = useRef('');
   const seq = useRef(0);
@@ -152,6 +184,13 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
   latest.current = text;
   const availableRef = useRef(false);
   availableRef.current = available;
+  // The dataset's calls for today are spent (an intent's 429 searchOrAskBudgetSpent): held until then.
+  const [spentUntil, setSpentUntil] = useState(0);
+  useEffect(() => {
+    if (!spentUntil) return;
+    const timer = setTimeout(() => setSpentUntil(0), Math.max(0, spentUntil - Date.now()));
+    return () => clearTimeout(timer);
+  }, [spentUntil]);
 
   const base = `${url}/api/teams/${team}/datasets/${dataset}/search-or-ask`;
   // The inviting modes ask the judge from three characters, so "How" gets its hint.
@@ -172,17 +211,12 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
       try {
         const res = await authenticatedFetch(base);
         if (!res.ok) return;
-        const body = await res.json() as { settings?: { enabled?: boolean; mode?: SearchOrAskMode; thresholds?: OfferThresholds; cutWhileAsking?: boolean; cutShareOfTop?: number; cutTopFloor?: number; strictCoverageWhileAsking?: boolean; filtersWhileTyping?: 'off' | 'facets' | 'model'; refocusWhileTyping?: boolean; inviteOnAskPhrase?: boolean }; effective?: { askPhrases?: AskPhrases }; available?: boolean };
+        const body = await res.json() as { settings?: { enabled?: boolean; mode?: SearchOrAskMode; thresholds?: OfferThresholds; strictCoverageWhileAsking?: boolean; filtersWhileTyping?: 'off' | 'facets' | 'model'; }; available?: boolean };
         if (cancelled || !body.available || !body.settings?.enabled) return;
-        phrases.current = body.effective?.askPhrases ?? null;
-        refocus.current = body.settings.refocusWhileTyping ?? true;
-        inviteOnPhrase.current = body.settings.inviteOnAskPhrase ?? true;
         filtersWhileTyping.current = body.settings.filtersWhileTyping ?? 'off';
         datasetMode.current = body.settings.mode ?? 'soft';
         thresholds.current = withDefaults(body.settings.thresholds);
-        cutWhileAsking.current = body.settings.cutWhileAsking ?? true;
         strictWhileAsking.current = body.settings.strictCoverageWhileAsking ?? true;
-        cutRule.current = { shareOfTop: body.settings.cutShareOfTop ?? DEFAULT_CUT.shareOfTop, topFloor: body.settings.cutTopFloor ?? DEFAULT_CUT.topFloor };
         setAvailable(true);
       } catch {
         // Off is the safe reading.
@@ -224,15 +258,6 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
     });
   };
 
-  // The Ask phrases on the search context while Search or ask is on here, off with it.
-  useEffect(() => {
-    const { setSearchRewrite } = ctxRef.current;
-    const p = phrases.current;
-    if (!available || !p || !refocus.current || !setSearchRewrite) return;
-    setSearchRewrite(typed => stripAskPhrases(typed, p).text);
-    return () => setSearchRewrite(null);
-  }, [available]);
-
   useEffect(() => {
     if (!available) { setState(IDLE); return; }
     if (!text) {
@@ -244,11 +269,6 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
       if (isIdentifier(text)) setState(s => ({ ...s, available, offer: 'none', text }));
       return;
     }
-    // A question's shape, on the keystroke it takes: the quiet offer at once, the judge's word on
-    // the pause. It never forces the strong offer, and a judgement that says otherwise takes it back.
-    // Strict has no quiet offer.
-    if (mode.current !== 'strict' && inviteOnPhrase.current && phrases.current && stripAskPhrases(text, phrases.current).taken.length > 0)
-      setState(s => (s.offer === 'none' ? { ...s, available, offer: 'invite', text } : s));
     ahead.current(text);
     let gone = false;
     const timer = setTimeout(async () => {
@@ -270,37 +290,61 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
         });
         if (res.status === 429) {
           // Too many from this address, or the dataset's budget for today: stay quiet until told.
+          // A spent budget also holds asking, since an ask would be refused the same way.
           const after = Number(res.headers.get('Retry-After'));
           quietUntil.current = Date.now() + (Number.isFinite(after) && after > 0 ? after : 60) * 1000;
+          const { code } = await res.json().catch(() => ({})) as { code?: string };
+          if (code === 'searchOrAskBudgetSpent' && mine === seq.current) {
+            setSpentUntil(quietUntil.current);
+            setState(s => ({ ...s, offer: 'none', answerNow: null, strictCoverage: false, refocus: false, notFound: false }));
+          }
           return;
         }
-        if (res.status === 409) { setAvailable(false); return; } // switched off since the settings were read
+        // Switched off since the settings were read (409), or not shown on the dataset (404).
+        if (res.status === 409 || res.status === 404) { setAvailable(false); return; }
         if (!res.ok) return;
-        const { p, answerable, criteria, finished: fin, thresholds: judged, cutWhileAsking: cut, cutShareOfTop, cutTopFloor, strictCoverageWhileAsking: strict, filtersWhileTyping: fwt, mode: m } = await res.json() as
-          { p: number; answerable?: number | null; criteria?: number | null; finished?: number | null; thresholds?: OfferThresholds; cutWhileAsking?: boolean; cutShareOfTop?: number; cutTopFloor?: number; strictCoverageWhileAsking?: boolean; filtersWhileTyping?: 'off' | 'facets' | 'model'; mode?: SearchOrAskMode };
+        const { p, answerable, criteria, finished: fin, found: fnd, reason, thresholds: judged, strictCoverageWhileAsking: strict, filtersWhileTyping: fwt, mode: m, refocus: rf } = await res.json() as
+          { p: number; answerable?: number | null; criteria?: number | null; finished?: number | null; found?: number | null; reason?: string | null; thresholds?: OfferThresholds; strictCoverageWhileAsking?: boolean; filtersWhileTyping?: 'off' | 'facets' | 'model'; mode?: SearchOrAskMode; refocus?: boolean };
         if (fwt != null) filtersWhileTyping.current = fwt;
         if (mine !== seq.current) return; // a newer pause has asked since
         // The rules travel with every judgement, so an editor's change applies on the next pause.
-        if (cut != null) cutWhileAsking.current = cut;
         if (strict != null) strictWhileAsking.current = strict;
         if (m != null) datasetMode.current = m;
         // The judgement's thresholds are the dataset's resolved: the kind's hint filled in.
         if (judged) thresholds.current = withDefaults(judged);
-        if (cutShareOfTop != null && cutTopFloor != null) cutRule.current = { shareOfTop: cutShareOfTop, topFloor: cutTopFloor };
         setState(s => {
           const offer = nextOffer(s.offer, p, thresholds.current);
           const c = criteria ?? null;
           const describes = c != null && c >= thresholds.current.strong;
-          // On a catalogue a description is answered too (what it finds), so it gets the full offer.
-          const asked = offer === 'strong' && !canAnswer(text) ? 'invite' : offer;
-          const chosen = describes ? 'strong' : asked;
+          // The full offer waits for a whole question: one word holds nothing to answer, and the
+          // judge's "finished" reads the rest ("hvilken skole er" is sure but stops on a word still
+          // waiting). Until then the invitation. Entering only: a sure question typed on stays sure.
+          const typedOn = s.offer === 'strong' && !!s.text && text.startsWith(s.text);
+          const whole = typedOn || (canAnswer(text) && (fin == null || isFinished(fin)));
+          const asked = offer === 'strong' && !whole ? 'invite' : offer;
+          // On a catalogue a description is answered too (what it finds), so it gets the full offer,
+          // once it is whole as well: "barneskoler i" has no place yet.
+          const chosen = describes && whole ? 'strong' : describes ? 'invite' : asked;
           const final = mode.current === 'strict' && chosen === 'invite' ? 'none' : chosen;
           // Both can be high ("what is the largest": question 0.79, description 0.67). The larger
-          // decides: a description becomes filters, which replace the list; a question cuts it.
+          // decides: a description becomes filters, which replace the list; a question is answered
+          // beside it.
           const asking = final === 'strong' && !(describes && c! > p);
+          const found = fnd ?? null;
+          const foundLine = thresholds.current.found ?? 0;
+          // Refocus enters on the judge's word, and stays while the visitor types on from the text
+          // it was given and the judgements stay near the line; a changed text waits for its own.
+          const refocusLine = thresholds.current.refocus ?? 0;
+          const keepsRefocus = s.refocus && refocusLine > 0 && !!s.text && text.startsWith(s.text)
+            && Math.max(p, c ?? 0) >= refocusLine - REFOCUS_HIDE;
           return { available: true, offer: final, p, answerable: answerable ?? null, text, criteria: c, describes,
-            cutResults: cutWhileAsking.current && asking, cutRule: cutRule.current, strictCoverage: strictWhileAsking.current && asking,
+            found, notFound: asking && found != null && foundLine > 0 && found < foundLine,
+            // The provider refuses answers for now: the server answered p 0, and nothing is offered.
+            held: reason === 'paused',
+            strictCoverage: strictWhileAsking.current && asking,
+            refocus: !!rf || keepsRefocus,
             filtersWhileTyping: filtersWhileTyping.current, mode: mode.current, askAnytime: false, quick: 'none',
+            door: false, offerRow: 'none', offerKind: null, enterAsks: false,
             finished: fin ?? null,
             answerNow: mode.current === 'proactive' && final === 'strong' && isFinished(fin) ? text : null, stands: true };
         });
@@ -322,7 +366,7 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
     return () => clearTimeout(timer);
   }, [state.answerNow, text, answerAfterMs, pauseMs]);
 
-  // The strict coverage goes on the page's own searches while the offer is strong, and comes off
+  // The strict matching goes on the page's own searches while the offer is strong, and comes off
   // after; each change is a search, so the list tightens as the offer appears and loosens as it
   // goes. Only the values the strict setup names are touched, and they are put back as they were.
   const strictOn = available && state.strictCoverage;
@@ -330,33 +374,63 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
     const { setSearchSettings, state: search } = ctxRef.current;
     if (strictOn) {
       if (relaxed.current) return;
-      const before = search.searchSettings.coverageSetup ?? {};
-      relaxed.current = Object.fromEntries(Object.keys(STRICT_COVERAGE).map(k => [k, (before as Record<string, unknown>)[k]])) as Partial<typeof STRICT_COVERAGE>;
-      setSearchSettings({ coverageSetup: { ...STRICT_COVERAGE } });
+      const before = (search.searchSettings.match ?? {}) as Record<string, unknown>;
+      relaxed.current = Object.fromEntries(Object.keys(STRICT_MATCH).map(k => [k, before[k]]));
+      setSearchSettings({ match: { ...STRICT_MATCH } });
     } else if (relaxed.current) {
-      setSearchSettings({ coverageSetup: { ...relaxed.current } });
+      setSearchSettings({ match: { ...relaxed.current } });
       relaxed.current = null;
     }
   }, [strictOn]);
 
+  // Refocus goes on the page's own searches while the judgement holds for the text in the field, and
+  // comes off when it does not; each change is a search, so the list reorders once on the judge's
+  // word and keeps that order while the question is typed on.
+  const refocusOn = available && state.refocus && !state.held && spentUntil === 0 && !!state.text && text.startsWith(state.text);
+  useEffect(() => {
+    ctxRef.current.setSearchSettings({ refocus: refocusOn });
+  }, [refocusOn]);
+
   if (!available) return IDLE;
   const m = mode.current;
   const stands = !!state.text && text.startsWith(state.text);
+  const held = state.held || spentUntil > 0;
+  if (held) return { ...state, mode: m, held, offer: 'none', askAnytime: false, answerNow: null, quick: 'none', notFound: false, strictCoverage: false, refocus: false, stands,
+    door: false, offerRow: 'none', offerKind: null, enterAsks: false };
   const sweeps = m === 'inviting' || m === 'proactive';
   // Proactive's sure offer on the text in the field: it answers on its own, so it thinks rather
   // than offering a button; on a text that stops on "is", it is still a hint to type on.
   // Inviting and proactive invite early, to teach that the field answers: from the low hint score
   // (Jev reads "How" and "Hvordan" as a question starting, a name or a place as a lookup), and on
-  // a sentence whatever the judge says of it. No word list: the judge reads any language.
+  // a sentence (a question mark, or three words) whatever the judge says of it, before the judge
+  // has answered for it too. No word list: the judge reads any language.
   const hinted = sweeps && !!text && ((stands && state.p != null && state.p >= (thresholds.current.hint ?? 1)) || sentence(text));
   const quick: QuickState = !text ? 'none'
     : stands && state.offer === 'strong' ? (m === 'proactive' ? (isFinished(state.finished) ? 'thinking' : 'hint') : 'ready')
     : stands && state.offer === 'invite' ? (sweeps ? 'hint' : 'invite')
     : hinted ? 'hint'
+    : m === 'open' || sweeps ? 'ask'
     : 'none';
-  return { ...state, mode: m, askAnytime: m === 'open' || sweeps,
+  // One value per surface (16 Nov 2026, Notes/search-or-ask-kit-plan-2026-11-16.md): the row has
+  // something to say, or nothing; the door is there wherever asking is allowed.
+  const sure = stands && state.offer === 'strong';
+  const offerRow: OfferRow = !text ? 'none'
+    : sure ? (m === 'proactive' ? (isFinished(state.finished) ? 'thinking' : 'hint') : 'ready')
+    : (stands && state.offer === 'invite' && sweeps) || hinted ? 'hint'
+    : 'none';
+  // The larger reading decides, as for strict matching: a description scoring above the question
+  // becomes filters or picks; a question the judge reads as not among the results says so.
+  const offerKind: OfferKind | null = offerRow !== 'ready' ? null
+    : state.describes && (state.criteria ?? 0) > (state.p ?? 0) ? 'describe'
+    : state.notFound ? 'notFound'
+    : 'ask';
+  const door = !!text && offerRow !== 'thinking'
+    && (m === 'open' || sweeps || (m === 'soft' && stands && state.offer !== 'none'));
+  return { ...state, refocus: refocusOn, mode: m, askAnytime: m === 'open' || sweeps,
+    door, offerRow, offerKind, enterAsks: offerRow === 'ready',
     answerNow: ripe !== null && ripe === text && state.answerNow === text ? ripe : null,
     // A hint from the shape alone is about what is in the field, which no judgement has named yet.
-    text: quick === 'hint' && !stands ? text : state.text,
+    text: (quick === 'hint' || quick === 'ask') && !stands ? text : state.text,
+    notFound: stands && state.notFound,
     quick, stands };
 }

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Button, Tabs, Alert, AlertTitle, AlertDescription, Modal,
   ChatPanel, UserMessage, AssistantMessage, Composer, CitationRef, CitationList, StreamStatus, Suggestions, AnswerActions, ToolStep, ToolSteps, Reasoning,
+  ChatLauncher,
 } from '@indxsearch/systm';
 import { Api, Book, Code, Database, Refresh, Search, Search_query } from '@indxsearch/pixl';
 import styles from './page.module.css';
@@ -155,6 +156,23 @@ function ComposerDemo() {
       <Demo label="Multi-line"><Composer value={long} onChange={setLong} onSend={() => setLong('')} /></Demo>
       <Demo label="Over maxLength — the field says so, Send waits"><Composer value={over} onChange={setOver} onSend={() => setOver('')} maxLength={80} /></Demo>
       <Demo label="Streaming — Send is Stop, Enter does nothing"><Composer value="" onChange={() => {}} onSend={() => {}} onStop={() => {}} streaming placeholder="Ask a follow-up…" /></Demo>
+    </div>
+  );
+}
+
+/** ChatLauncher in a box of its own (contained), as a help page would have it in its corner. */
+function LauncherDemo() {
+  const [draft, setDraft] = useState('');
+  return (
+    <div className={styles.launcherBox}>
+      <div className={styles.launcherPage}>How can we help? The page stays usable beside the chat.</div>
+      <ChatLauncher contained defaultOpen title="Help" footer={<Button variant="secondary" size="micro">Talk to a person</Button>}>
+        <div className={styles.launcherThread}>
+          <UserMessage>Can I get a refund on a yearly plan?</UserMessage>
+          <AssistantMessage>Yes, within 30 days of the renewal date <CitationRef n={1} title="Refunds for annual plans" />.</AssistantMessage>
+        </div>
+        <Composer value={draft} onChange={setDraft} onSend={() => setDraft('')} placeholder="Ask a follow-up…" />
+      </ChatLauncher>
     </div>
   );
 }
@@ -316,6 +334,15 @@ export default function ChatPage() {
               </ToolSteps>
               <p>The records call them counter chairs, and there is no synonym for it yet.</p>
             </Assistant>
+          </Demo>
+        </div>
+      </div>
+
+      <div className={styles.section}>
+        <h2 className={styles.heading}>Launcher</h2>
+        <div className={styles.stack}>
+          <Demo label="ChatLauncher: a launcher in the page's corner and a chat window over it; the content is yours. Escape or the launcher closes it. Here contained in a box; on a page, fixed to the window's corner.">
+            <LauncherDemo />
           </Demo>
         </div>
       </div>

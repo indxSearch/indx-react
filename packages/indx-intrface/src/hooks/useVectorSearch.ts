@@ -2,10 +2,13 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchContext } from '../context/SearchContext';
 import type { FilterProxy } from '@indxsearch/indx-types';
 import { IndxApiError } from '../context/IndxApiError';
+import { recordKey } from '../utils/keys';
 
 export interface EmbeddingResult {
   document: any;
   documentKey: number;
+  /** The key as text (6.0); a text key's documentKey is past what a number holds exactly. */
+  key?: string;
   score: number;
 }
 
@@ -54,14 +57,14 @@ export function useVectorSearch(
 
       if (!response.ok) throw await IndxApiError.fromResponse('VectorSearch', response);
 
-      const entries: Array<{ documentKey: number; score: number }> = await response.json();
+      const entries: Array<{ documentKey: number; key?: string; score: number }> = await response.json();
       if (!current()) return;
       if (entries.length === 0) {
         setResults([]);
         return;
       }
 
-      const keys = entries.map(e => e.documentKey);
+      const keys = entries.map(e => recordKey(e));
       const jsonResponse = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/documents/lookup`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -74,7 +77,8 @@ export function useVectorSearch(
 
       setResults(documents.map((doc, idx) => ({
         document: doc,
-        documentKey: keys[idx],
+        documentKey: entries[idx].documentKey,
+        ...(entries[idx].key != null ? { key: entries[idx].key } : {}),
         score: entries[idx].score,
       })));
     } catch (err) {
