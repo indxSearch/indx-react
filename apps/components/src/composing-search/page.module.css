@@ -1,0 +1,29 @@
+.mockup { padding: 2rem; display: flex; flex-direction: column; gap: 2rem; max-width: 1400px; min-width: 0; }
+.intro { display: flex; flex-direction: column; gap: 0.75rem; }
+.title { font: var(--text-2xl); margin: 0; }
+.desc, .note { margin: 0; max-width: 85ch; color: var(--lv5); }
+.desc { font: var(--text-base); }
+.note { font: var(--text-sm); }
+.controls { display: flex; gap: 10px; }
+
+/* The stage: the mockup's own frame, a hairline above, so the page ground reads as the page. */
+.stage { border-top: 1px solid var(--lv2); padding-top: 24px; }
+
+/* The anatomy: filters 240px, the main column the rest; folded under 800px. */
+.shape { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (max-width: 800px) { .shape { grid-template-columns: minmax(0, 1fr); } .filters { display: none; } }
+.filters { min-width: 0; }
+.main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-left: 35px; }
+.count { font: var(--text-sm); color: var(--lv6); }
+
+.result { display: flex; flex-direction: column; gap: 6px; }
+.resultTitle { font: var(--text-base); color: var(--lv8); }
+.resultLine { font: var(--text-sm); color: var(--lv5); }
+.resultChips { display: flex; gap: 4px; }
+
+.guide { display: flex; flex-direction: column; gap: 12px; max-width: 85ch; }
+.guideTitle { font: var(--text-lg); margin: 0; color: var(--lv8); }
+.rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font: var(--text-sm); color: var(--lv6); }
+.rules strong { color: var(--lv8); font-weight: var(--med); }
+.next { margin: 0; font: var(--text-sm); color: var(--lv5); }

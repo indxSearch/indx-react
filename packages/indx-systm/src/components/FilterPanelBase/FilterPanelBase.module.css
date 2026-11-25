@@ -1,8 +1,11 @@
 .container {
-    background: var(--lv0);
-    border-radius: var(--radius);
-    padding: calc(var(--spacing) * 3);
-    margin-bottom: var(--spacing);
+    /* The ground a panel stands on decides its shape (26 Nov 2026): a card on a Base, as by default,
+       or a section between hairlines on a plain page. A layout sets these; nothing else need. */
+    background: var(--filter-panel-background, var(--lv0));
+    border-radius: var(--filter-panel-radius, var(--radius));
+    padding: var(--filter-panel-padding, calc(var(--spacing) * 3));
+    margin-bottom: var(--filter-panel-gap, var(--spacing));
+    border-bottom: var(--filter-panel-divider, none);
     display: flex;
     flex-direction: column;
     gap: 15px;

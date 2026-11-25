@@ -51,6 +51,7 @@ import SearchOrAskOffersMockup from './search-or-ask-offers/page';
 import SearchOrAskAnsweringMockup from './search-or-ask-answering/page';
 import SearchPageMockup from './search-page/page';
 import AgentSearchMockup from './agent-search/page';
+import ComposingSearchMockup from './composing-search/page';
 import RangeFilterPanelPage from './range-filter-panel/page';
 import BucketFilterPanelPage from './bucket-filter-panel/page';
 import SortByPanelPage from './sort-by-panel/page';
@@ -168,6 +169,7 @@ export default function App() {
         <Route path="/search-or-ask-answering" element={<SearchOrAskAnsweringMockup />} />
         <Route path="/search-page" element={<SearchPageMockup />} />
         <Route path="/agent-search" element={<AgentSearchMockup />} />
+        <Route path="/composing-search" element={<ComposingSearchMockup />} />
         <Route path="/range-filter-panel" element={<RangeFilterPanelPage />} />
         <Route path="/bucket-filter-panel" element={<BucketFilterPanelPage />} />
         <Route path="/sort-by-panel" element={<SortByPanelPage />} />
