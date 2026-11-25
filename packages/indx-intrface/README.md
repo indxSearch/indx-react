@@ -483,6 +483,8 @@ import { SearchAgent, AgentSearchText, AgentFacet, AgentSort, AgentResults } fro
   the browser has it. Its `allow` decides each step that agent asks for.
 - **Your rules:** `allow` on `SearchAgent` refuses or confirms any step, such as letting an agent
   search but not filter.
+- **Counted apart:** `<SearchAgent mark>` sends the searches an agent's changes cause with
+  `actor=agent`, so the statistics count agents' searches beside the totals. Off by default.
 
 **Your own components:** for a page built from components of its own (UI SDK's, Base UI's,
 Radix's), the bindings give each control the search as a `value`, an `onValueChange` and `items`:

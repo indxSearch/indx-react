@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { useSearchContext } from '../context/SearchContext';
 import { createAgent, registerTools, type AgentAction } from '@ui-sdk/core/agent';
 
 /** A step an agent asks to run, for `allow` to decide: true runs it, false refuses it. */
@@ -14,6 +15,9 @@ export interface SearchAgentProps {
    *  Its `allow` is required: that agent is not one you wrote, and it decides each step it asks
    *  for, after `allow` above. */
   browser?: { allow: AgentAllow };
+  /** Marks the searches an agent's changes cause as an agent's (`actor=agent`), so the dataset's
+   *  statistics count them apart. Off by default. */
+  mark?: boolean;
   /** The page: the agent hears the parts made inside it (AgentSearchText, AgentFacet …). */
   children: ReactNode;
 }
@@ -36,9 +40,14 @@ const AgentContext = createContext<SearchAgentBridge | null>(null);
  * </SearchProvider>
  * ```
  */
-export function SearchAgent({ allow, browser, children }: SearchAgentProps) {
+export function SearchAgent({ allow, browser, mark = false, children }: SearchAgentProps) {
   // Made in the first render, before the parts below are: the bridge hears them as they are made.
   const [bridge] = useState(() => createAgent(allow ? { allow } : {}));
+  const { setAgentMarking } = useSearchContext();
+  useEffect(() => {
+    setAgentMarking?.(mark);
+    return () => setAgentMarking?.(false);
+  }, [mark, setAgentMarking]);
   const browserAllow = browser?.allow;
   useEffect(() => {
     if (!browserAllow) return;

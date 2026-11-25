@@ -125,6 +125,11 @@ export interface SearchContextType {
   toggleBucketFilter: (field: string, range: NumericRange, exclusive?: boolean) => void; // Selects or deselects one bucket on a field. `exclusive` makes it single-select
   resetBucketFilter: (field: string, range?: NumericRange, isUserAction?: boolean) => void; // Removes one bucket, or every bucket on the field when no range is given
   setSort: (field: string | null, ascending: boolean) => void; // Sets the sort field and direction
+  /** Runs a change an AI agent made, so the search it causes goes marked as an agent's (actor=agent)
+   *  when marking is on (SearchAgent's `mark`, 25 Nov 2026). The bindings call it; a page rarely does. */
+  runAsAgent?: (change: () => void) => void;
+  /** Switches the marking of agents' searches on or off. SearchAgent's `mark` sets it. */
+  setAgentMarking?: (on: boolean) => void;
   setDebounceDelay?: (ms: number) => void; // Optional: Updates the debounce delay for faceted searches
   setSearchSettings: (settings: Partial<SearchSettings>) => void;
   fetchMoreResults: (newMax: number) => void; // Fetches more results by increasing maxNumberOfRecordsToReturn
@@ -296,6 +301,9 @@ export const SearchProvider: React.FC<{
     });
   }, [auth.token]);
 
+  // Agents' searches: whether they are marked, and when an agent's change last left its mark (below).
+  const agentMarkingRef = useRef(false);
+  const agentMarkRef = useRef(0);
   const { retrySearch } = useSearchExecution({
     state,
     setState,
@@ -314,6 +322,7 @@ export const SearchProvider: React.FC<{
     count,
     searchTextOf: textOf,
     facetTiming,
+    agentMarkRef,
   });
 
   // Reports a chosen result to the dataset's statistics: the queryId of the search it came from,
@@ -559,6 +568,15 @@ export const SearchProvider: React.FC<{
   }, [url, team, dataset, authenticatedFetch]);
 
   // Function to set the sort field and direction
+  // Agents' searches (25 Nov 2026): off unless SearchAgent's `mark` turns it on. An agent's change
+  // leaves a mark for the search it causes; the search takes it (useSearchExecution), so a person's
+  // change after it searches unmarked. A mark no search takes within a second lapses.
+  const runAsAgent = useCallback((change: () => void) => {
+    if (agentMarkingRef.current) agentMarkRef.current = Date.now();
+    change();
+  }, []);
+  const setAgentMarking = useCallback((on: boolean) => { agentMarkingRef.current = on; }, []);
+
   const setSort = useCallback((field: string | null, ascending: boolean) => {
     setState(prev => ({
       ...prev,
@@ -592,6 +610,8 @@ export const SearchProvider: React.FC<{
         toggleBucketFilter,
         resetBucketFilter,
         setSort,
+        runAsAgent,
+        setAgentMarking,
         setDebounceDelay,
         setSearchSettings,
         fetchMoreResults,

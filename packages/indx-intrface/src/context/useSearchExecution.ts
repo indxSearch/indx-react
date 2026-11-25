@@ -37,6 +37,8 @@ export interface UseSearchExecutionOptions {
   searchTextOf?: (typed: string) => string;
   /** How the facet counts follow typing (SearchProvider's `facetTiming`). Default `inFlight`. */
   facetTiming?: 'inFlight' | 'debounce';
+  /** When an AI agent's change last left its mark (SearchProvider's runAsAgent), 0 for none. */
+  agentMarkRef?: React.MutableRefObject<number>;
 }
 
 export interface UseSearchExecutionResult {
@@ -62,6 +64,7 @@ export function useSearchExecution({
   count,
   searchTextOf,
   facetTiming = 'inFlight',
+  agentMarkRef,
 }: UseSearchExecutionOptions): UseSearchExecutionResult {
   // What is searched: the typed text, or what the page makes of it. Everything below reads this
   // and keys on it, so a change of the searched text alone (the visitor asking for their exact
@@ -78,6 +81,8 @@ export function useSearchExecution({
   // that carried authoritative facets (a filter, a sort, an empty search) or a cleared field came
   // after it was sent (the epoch), or when a later facets-only answer has already been shown.
   const facetEpoch = useRef(0);
+  // Whether the last search was an agent's: its facets-only follow-ups go marked as it did.
+  const lastByAgent = useRef(false);
   const facetSent = useRef(0);
   const facetShown = useRef(0);
   const hasInitialized = useRef(false);
@@ -207,6 +212,15 @@ export function useSearchExecution({
         if (lang) searchParams.set('locale', lang);
         if (!count) searchParams.set('count', 'false');
         if (settingsRefocus) searchParams.set('refocus', 'true');
+        // An AI agent's search (25 Nov 2026, opt-in): one an agent's change caused within the last
+        // second takes its mark; a facets-only follow-up goes as its search went.
+        let byAgent = lastByAgent.current;
+        if (!facetsOnly) {
+          byAgent = !!agentMarkRef && agentMarkRef.current > 0 && Date.now() - agentMarkRef.current < 1000;
+          if (agentMarkRef) agentMarkRef.current = 0;
+          lastByAgent.current = byAgent;
+        }
+        if (byAgent) searchParams.set('actor', 'agent');
         if (typedRef.current.trim() !== query.trim()) searchParams.set('typed', typedRef.current);
         // The value this search's tick picked from its facet's search: a step of the visit's journey.
         if (pick) {

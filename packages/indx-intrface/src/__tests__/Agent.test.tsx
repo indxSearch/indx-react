@@ -9,6 +9,8 @@ import { SortByPanel } from '../components/SortByPanel';
 import { SearchResults } from '../components/SearchResults';
 import { SearchAgent, useSearchAgent, AgentSearchText, AgentFacet, AgentRange, AgentSort, AgentResults, type SearchAgentBridge, type AgentAllow } from '../agent';
 import { server } from './mocks/server';
+import { SEARCH_RESPONSE } from './mocks/fixtures';
+import { fireEvent } from '@testing-library/react';
 import { Input } from '@ui-sdk/react/input';
 import { Checkbox, CheckboxGroup } from '@ui-sdk/react/checkbox';
 import { useSearchTextBinding, useFacetBinding } from '../hooks/useBindings';
@@ -34,11 +36,11 @@ function Probe({ onBridge }: { onBridge: (b: SearchAgentBridge) => void }) {
   return <pre data-testid="state">{JSON.stringify({ q: state.query, f: state.filters, r: state.rangeFilters, s: state.sortBy ?? null })}</pre>;
 }
 
-function renderPage(allow?: AgentAllow) {
+function renderPage(allow?: AgentAllow, mark = false) {
   let bridge: SearchAgentBridge | null = null;
   render(
     <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="test-token" allowEmptySearch facetDebounceDelayMillis={0}>
-      <SearchAgent allow={allow}>
+      <SearchAgent allow={allow} mark={mark}>
         <AgentSearchText><SearchInput showFocus={false} /></AgentSearchText>
         <AgentFacet field="category" label="Category"><ValueFilterPanel field="category" label="Category" /></AgentFacet>
         <AgentRange field="price" label="Price"><span /></AgentRange>
@@ -134,5 +136,45 @@ describe('intrface for agents', () => {
     ] }));
     expect(result.ok, JSON.stringify(result.error)).toBe(true);
     await waitFor(() => expect(state()).toMatchObject({ q: 'shoe', f: { category: [value] } }));
+  });
+
+  // Marking agents' searches (25 Nov 2026), opt-in: SearchAgent's `mark`.
+  function watchSearches() {
+    const actors: (string | null)[] = [];
+    server.use(http.post(`${DS_BASE}/search`, ({ request }) => {
+      const url = new URL(request.url);
+      if (url.searchParams.get('session')) actors.push(url.searchParams.get('actor'));
+      return HttpResponse.json(SEARCH_RESPONSE);
+    }));
+    return actors;
+  }
+
+  it('with mark, an agent\'s search goes as an agent\'s, a person\'s after it does not', async () => {
+    const actors = watchSearches();
+    const bridge = renderPage(undefined, true);
+    await waitFor(() => expect(bridge().snapshot().some(c => c.label === 'Search')).toBe(true));
+    await new Promise(r => setTimeout(r, 50));
+    actors.length = 0;
+
+    await asAgent(() => bridge().act({ steps: [{ ref: 'Search', action: 'setValue', args: ['shoe'] }] }));
+    await waitFor(() => expect(actors).toContain('agent'));
+
+    actors.length = 0;
+    await new Promise(r => setTimeout(r, 1100));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'boot' } });
+    await waitFor(() => expect(actors.length).toBeGreaterThan(0));
+    await new Promise(r => setTimeout(r, 100));
+    expect(actors.every(a => a === null), JSON.stringify(actors)).toBe(true);
+  });
+
+  it('without mark, nothing is marked', async () => {
+    const actors = watchSearches();
+    const bridge = renderPage();
+    await waitFor(() => expect(bridge().snapshot().some(c => c.label === 'Search')).toBe(true));
+    await asAgent(() => bridge().act({ steps: [{ ref: 'Search', action: 'setValue', args: ['shoe'] }] }));
+    await waitFor(() => expect(state().q).toBe('shoe'));
+    await new Promise(r => setTimeout(r, 100));
+    expect(actors.length).toBeGreaterThan(0);
+    expect(actors.every(a => a === null), JSON.stringify(actors)).toBe(true);
   });
 });
