@@ -20,9 +20,12 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: 'src/index.tsx',
+      // Two entries: the package, and /agent (UI SDK's agent bridge, 25 Nov 2026), so a page that
+      // does not use the agent loads none of UI SDK. What they share is one chunk, so the search
+      // context is one instance whichever entry a component comes from.
+      entry: { index: 'src/index.tsx', agent: 'src/agent/index.tsx' },
       formats: ['es', 'cjs'],
-      fileName: (format) => `index.${format}.js`,
+      fileName: (format, name) => `${name}.${format}.js`,
     },
     rollupOptions: {
       // Externalize React (incl. sub-paths like react/jsx-runtime) and every runtime
@@ -33,6 +36,7 @@ export default defineConfig({
         /^@radix-ui\//,
         /^react-range($|\/)/,
         /^@indxsearch\//,
+        /^@ui-sdk\//,
       ],
     },
   },

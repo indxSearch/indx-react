@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Button, Chip, ToggleSwitch } from '@indxsearch/systm';
 import { SearchInput, SearchResults, SortByPanel, ValueFilterPanel } from '@indxsearch/intrface';
-import { createAgent, type AgentComponent, type AgentStep } from '@ui-sdk/core/agent';
+import { SearchAgent, useSearchAgent, AgentFacet, AgentResults, AgentSearchText, AgentSort } from '@indxsearch/intrface/agent';
+import type { AgentComponent, AgentStep } from '@ui-sdk/core/agent';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
-import { AgentFacet, AgentResults, AgentSearchText, AgentSort } from './primitives';
 import styles from './page.module.css';
 
-// A mockup (25 Nov 2026, Notes/intrface-agent-plan-2026-11-25.md): intrface's own search page, its
-// parts wrapped in UI SDK primitives, beside what an AI agent sees of it and a few steps an agent
-// takes. The steps run through UI SDK's agent bridge, as a site's assistant or the visitor's
+// intrface for agents (25 Nov 2026, Notes/intrface-agent-plan-2026-11-25.md): intrface's own search
+// page, its parts wrapped by @indxsearch/intrface/agent, beside what an AI agent sees of it and a few
+// steps an agent takes. The steps run through UI SDK's agent bridge, as a site's assistant or the visitor's
 // browser agent (WebMCP) would run them; each change reaches the page as the agent's.
 
 /** Steps an agent might take, each one call to the bridge. */
@@ -36,9 +36,46 @@ type LogEntry = { label: string; ok: boolean; said: string };
 export default function AgentSearchMockup() {
   // Whether the agent may change the filters: `allow` refuses its facet steps when off.
   const [filtersAllowed, setFiltersAllowed] = useState(true);
-  // Made before the page below renders: the bridge hears components as they are made.
-  const [agent] = useState(() => createAgent({ allow: step => step.component !== 'facet' || allowedRef.current }));
   allowedRef.current = filtersAllowed;
+  return (
+    <main className={styles.mockup}>
+      <div className={styles.intro}>
+        <h1 className={styles.title}>intrface for agents</h1>
+        <p className={styles.desc}>
+          intrface's own search page, its parts wrapped by <code>@indxsearch/intrface/agent</code>. On the right is what an AI agent
+          reads of it, as data rather than a screenshot, and steps it can take in one call each. The changes reach the page as the
+          agent's, through the same paths a person's take. Mock data.
+        </p>
+      </div>
+      <MockSearchProvider placeholderText="Search Pokémon" resultCount={6}>
+        <SearchAgent allow={step => step.component !== 'facet' || allowedRef.current}>
+          <div className={styles.grid}>
+            <div className={styles.page}>
+              <AgentSearchText><SearchInput showFocus={false} /></AgentSearchText>
+              <div className={styles.body}>
+                <aside className={styles.filters}>
+                  <AgentFacet field="type" label="Type"><ValueFilterPanel field="type" label="Type" /></AgentFacet>
+                  <AgentFacet field="rarity" label="Rarity"><ValueFilterPanel field="rarity" label="Rarity" /></AgentFacet>
+                </aside>
+                <section className={styles.list}>
+                  <AgentSort><SortByPanel control="select" /></AgentSort>
+                  <AgentResults title={(_, position) => `Result ${position}`}>
+                    <SearchResults>{(_, { result }) => <div className={styles.result}>Result {result.position}</div>}</SearchResults>
+                  </AgentResults>
+                </section>
+              </div>
+            </div>
+            <AgentPanel filtersAllowed={filtersAllowed} onFiltersAllowed={setFiltersAllowed} />
+          </div>
+        </SearchAgent>
+      </MockSearchProvider>
+    </main>
+  );
+}
+
+/** What the agent sees of the page, steps it takes, and what came of them. */
+function AgentPanel({ filtersAllowed, onFiltersAllowed }: { filtersAllowed: boolean; onFiltersAllowed: (on: boolean) => void }) {
+  const agent = useSearchAgent()!;
   const [seen, setSeen] = useState<AgentComponent[]>([]);
   const [log, setLog] = useState<LogEntry[]>([]);
   const [running, setRunning] = useState(false);
@@ -64,34 +101,6 @@ export default function AgentSearchMockup() {
   };
 
   return (
-    <main className={styles.mockup}>
-      <div className={styles.intro}>
-        <h1 className={styles.title}>intrface for agents</h1>
-        <p className={styles.desc}>
-          intrface's own search page with its parts wrapped in UI SDK primitives. On the right is what an AI agent reads of it, as
-          data rather than a screenshot, and steps it can take in one call each. The changes reach the page as the agent's, through
-          the same paths a person's take. Mock data.
-        </p>
-      </div>
-      <div className={styles.grid}>
-        <MockSearchProvider placeholderText="Search Pokémon" resultCount={6}>
-          <div className={styles.page}>
-            <AgentSearchText><SearchInput showFocus={false} /></AgentSearchText>
-            <div className={styles.body}>
-              <aside className={styles.filters}>
-                <AgentFacet field="type" label="Type"><ValueFilterPanel field="type" label="Type" /></AgentFacet>
-                <AgentFacet field="rarity" label="Rarity"><ValueFilterPanel field="rarity" label="Rarity" /></AgentFacet>
-              </aside>
-              <section className={styles.list}>
-                <AgentSort><SortByPanel control="select" /></AgentSort>
-                <AgentResults title={(_, position) => `Result ${position}`}>
-                  <SearchResults>{(_, { result }) => <div className={styles.result}>Result {result.position}</div>}</SearchResults>
-                </AgentResults>
-              </section>
-            </div>
-          </div>
-        </MockSearchProvider>
-
         <aside className={styles.agent}>
           <div className={styles.agentHead}>
             <span className={styles.agentTitle}>What the agent sees</span>
@@ -116,7 +125,7 @@ export default function AgentSearchMockup() {
           <div className={styles.agentHead}>
             <span className={styles.agentTitle}>Steps an agent takes</span>
           </div>
-          <ToggleSwitch variant="positive" checked={filtersAllowed} onChange={setFiltersAllowed} label="Let the agent change filters" />
+          <ToggleSwitch variant="positive" checked={filtersAllowed} onChange={onFiltersAllowed} label="Let the agent change filters" />
           <div className={styles.examples}>
             {EXAMPLES.map(e => (
               <Button key={e.label} variant="secondary" size="micro" disabled={running} onClick={() => run(e)}>{e.label}</Button>
@@ -131,8 +140,6 @@ export default function AgentSearchMockup() {
             ))}
           </div>
         </aside>
-      </div>
-    </main>
   );
 }
 

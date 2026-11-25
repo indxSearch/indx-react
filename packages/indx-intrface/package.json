@@ -45,12 +45,16 @@
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "@ui-sdk/core": "0.1.0-beta.17",
+    "@ui-sdk/react": "0.1.0-beta.17"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@ui-sdk/core": "0.1.0-beta.17",
+    "@ui-sdk/react": "0.1.0-beta.17",
     "@vitejs/plugin-react": "^6.0.2",
     "esbuild-css-modules-plugin": "^3.1.4",
     "jsdom": "^29.1.1",
@@ -68,6 +72,11 @@
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
     },
+    "./agent": {
+      "types": "./dist/agent/index.d.ts",
+      "import": "./dist/agent.es.js",
+      "require": "./dist/agent.cjs.js"
+    },
     "./styles.css": "./dist/intrface.css"
   },
   "dependencies": {
@@ -78,5 +87,13 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "peerDependenciesMeta": {
+    "@ui-sdk/core": {
+      "optional": true
+    },
+    "@ui-sdk/react": {
+      "optional": true
+    }
   }
 }

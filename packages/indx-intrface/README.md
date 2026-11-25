@@ -444,6 +444,49 @@ const flow = useAskFlow({ searchOrAsk: sor });
 {flow.waiting ? <p>The assistant is searching…</p> : <SearchResults searchOrAsk={sor} />}
 ```
 
+## For AI agents: `@indxsearch/intrface/agent`
+
+*Experimental.* AI agents are starting to search and shop on sites: a site's own assistant, or the
+visitor's agent in the browser. `@indxsearch/intrface/agent` makes your search page one they can
+read and operate as data rather than by clicking through screenshots. It is built on
+[UI SDK](https://ui-sdk.dev/)'s agent bridge, which is in beta, so install it beside intrface:
+
+```bash
+npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
+```
+
+Wrap the page in `SearchAgent`, and each part you want agents to see in its `Agent…` wrapper. The
+parts keep their look; an agent sees each by its label, with its value, its items and what it may
+do, and changes it the way a person does, so your statistics and Search or ask see the same page.
+
+```tsx
+import { SearchAgent, AgentSearchText, AgentFacet, AgentSort, AgentResults } from '@indxsearch/intrface/agent';
+
+<SearchProvider url={url} team={team} dataset={dataset} preAuthenticatedToken={token}>
+  <SearchAgent browser={{ allow: () => true }}>
+    <AgentSearchText><SearchInput /></AgentSearchText>
+    <AgentFacet field="genres" label="Genres"><ValueFilterPanel field="genres" /></AgentFacet>
+    <AgentSort><SortByPanel /></AgentSort>
+    <AgentResults title={doc => doc.title}>
+      <SearchResults>{item => <h3>{item.title}</h3>}</SearchResults>
+    </AgentResults>
+  </SearchAgent>
+</SearchProvider>
+```
+
+- **The parts:** `AgentSearchText` (the search text), `AgentFacet` (a value facet's values with
+  their counts, ticked one by one as a person ticks them), `AgentRange` (a numeric range),
+  `AgentSort` (the order) and `AgentResults` (the results by name; a pick is reported as a click).
+- **Your own assistant:** `useSearchAgent()` gives the bridge. `snapshot()` reads the page,
+  `act({ steps })` runs steps, and both are tools to hand a model.
+- **The visitor's browser agent:** `browser={{ allow }}` hands the tools to it over WebMCP, where
+  the browser has it. Its `allow` decides each step that agent asks for.
+- **Your rules:** `allow` on `SearchAgent` refuses or confirms any step, such as letting an agent
+  search but not filter.
+
+A page that does not import `@indxsearch/intrface/agent` loads none of this, and UI SDK stays an
+optional dependency.
+
 ## Search statistics
 
 The dataset's **Statistics** tab shows what people search for, what they find nothing for, and what they choose. The page takes part in two ways:
