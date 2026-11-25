@@ -46,6 +46,8 @@ export { SearchOrAsk } from './components/SearchOrAsk';
 export type { SearchOrAskProps, SearchOrAskLabels } from './components/SearchOrAsk';
 export { SearchPage } from './components/SearchPage';
 export type { SearchPageProps, SearchPageLabels } from './components/SearchPage';
+export { useSearchTextBinding, useFacetBinding, useRangeBinding, useSortBinding, useResultsBinding } from './hooks/useBindings';
+export type { BindingItem } from './hooks/useBindings';
 export { AskOffer, defaultOfferWords } from './components/AskOffer';
 export type { AskOfferProps, AskOfferData, AskOfferWords } from './components/AskOffer';
 export { QuickAnswer } from './components/QuickAnswer';

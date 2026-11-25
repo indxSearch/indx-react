@@ -484,6 +484,22 @@ import { SearchAgent, AgentSearchText, AgentFacet, AgentSort, AgentResults } fro
 - **Your rules:** `allow` on `SearchAgent` refuses or confirms any step, such as letting an agent
   search but not filter.
 
+**Your own components:** for a page built from components of its own (UI SDK's, Base UI's,
+Radix's), the bindings give each control the search as a `value`, an `onValueChange` and `items`:
+`useSearchTextBinding()`, `useFacetBinding(field)`, `useRangeBinding(field)`, `useSortBinding()` and
+`useResultsBinding(title)`, from the main entry. UI SDK's own components are visible to agents
+already, so with them `SearchAgent` is all the page needs:
+
+```tsx
+const text = useSearchTextBinding();
+const brand = useFacetBinding('brand');
+
+<Input aria-label="Search" value={text.value} onValueChange={text.onValueChange} />
+<CheckboxGroup aria-label="Brand" value={brand.value} onValueChange={brand.onValueChange}>
+  {brand.items.map(i => <label key={i.value}><Checkbox value={i.value} />{i.label}</label>)}
+</CheckboxGroup>
+```
+
 A page that does not import `@indxsearch/intrface/agent` loads none of this, and UI SDK stays an
 optional dependency.
 

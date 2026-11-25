@@ -9,6 +9,9 @@ import { SortByPanel } from '../components/SortByPanel';
 import { SearchResults } from '../components/SearchResults';
 import { SearchAgent, useSearchAgent, AgentSearchText, AgentFacet, AgentRange, AgentSort, AgentResults, type SearchAgentBridge, type AgentAllow } from '../agent';
 import { server } from './mocks/server';
+import { Input } from '@ui-sdk/react/input';
+import { Checkbox, CheckboxGroup } from '@ui-sdk/react/checkbox';
+import { useSearchTextBinding, useFacetBinding } from '../hooks/useBindings';
 
 // @indxsearch/intrface/agent (25 Nov 2026): intrface's parts read and operated by an agent through
 // UI SDK's bridge, the changes reaching SearchProvider as a person's do.
@@ -93,5 +96,43 @@ describe('intrface for agents', () => {
     const result = await asAgent(() => bridge().act({ steps: [{ ref: 'Results', action: 'pick', args: ['1'] }] }));
     expect(result.ok).toBe(true);
     await waitFor(() => expect(selected).toMatchObject({ position: 1 }));
+  });
+
+  // Step 4 (Gyldendal's case): a page of UI SDK's own components, wired with intrface's bindings and
+  // no Agent wrappers. UI SDK's components are an agent's already; the bindings give them the search.
+  it('UI SDK\'s own components, wired with the bindings, search and filter for an agent', async () => {
+    function OwnPage({ onBridge }: { onBridge: (b: SearchAgentBridge) => void }) {
+      const text = useSearchTextBinding();
+      const category = useFacetBinding('category');
+      return (
+        <>
+          <Input aria-label="Search" value={text.value} onValueChange={text.onValueChange} />
+          <CheckboxGroup aria-label="Category" value={category.value} onValueChange={category.onValueChange}>
+            {category.items.map(i => <label key={i.value}><Checkbox value={i.value} />{i.label}</label>)}
+          </CheckboxGroup>
+          <Probe onBridge={onBridge} />
+        </>
+      );
+    }
+    let bridge: SearchAgentBridge | null = null;
+    render(
+      <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="test-token" allowEmptySearch>
+        <SearchAgent><OwnPage onBridge={b => { bridge = b; }} /></SearchAgent>
+      </SearchProvider>,
+    );
+    await waitFor(() => expect(screen.getAllByRole('checkbox').length).toBeGreaterThan(0));
+    const seen = bridge!.snapshot();
+    const labels = seen.map(c => `${c.component}:${c.label}`);
+    expect(labels).toEqual(expect.arrayContaining(['input:Search']));
+    const group = seen.find(c => c.label === 'Category')!;
+    expect(group, labels.join(', ')).toBeTruthy();
+    const value = screen.getAllByRole('checkbox')[0].closest('label')!.textContent!.split(' (')[0];
+
+    const result = await asAgent(() => bridge!.act({ steps: [
+      { ref: 'Search', action: 'setValue', args: ['shoe'] },
+      { ref: 'Category', action: 'setValue', args: [[value]] },
+    ] }));
+    expect(result.ok, JSON.stringify(result.error)).toBe(true);
+    await waitFor(() => expect(state()).toMatchObject({ q: 'shoe', f: { category: [value] } }));
   });
 });

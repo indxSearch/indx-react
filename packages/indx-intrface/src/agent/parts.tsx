@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { createChange, definePrimitive } from '@ui-sdk/core';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
-import { useSearchContext } from '../context/SearchContext';
+import { useFacetBinding, useRangeBinding, useResultsBinding, useSearchTextBinding, useSortBinding } from '../hooks/useBindings';
 
 // intrface's parts as UI SDK primitives (25 Nov 2026, Notes/intrface-agent-plan-2026-11-25.md). Each
 // wraps a part of the page and maps the search state SearchProvider already has, so an agent reads
@@ -126,8 +126,7 @@ export interface AgentSearchTextProps {
 
 /** The search text to an agent: its value, and `setValue`, which searches as typing does. */
 export function AgentSearchText({ label = 'Search', children }: AgentSearchTextProps) {
-  const { state, setQuery } = useSearchContext();
-  const h = usePrimitive(searchText, { value: state.query, onValueChange: (v: string) => setQuery(v) });
+  const h = usePrimitive(searchText, useSearchTextBinding());
   return usePart(h, 'root', {}, { 'aria-label': label, role: 'search', children } as never, 'div');
 }
 
@@ -143,18 +142,8 @@ export interface AgentFacetProps {
 /** A value facet to an agent: its values with their counts as items, the ticked ones its value;
  *  `toggle` and `setValue` tick as a person does, one value at a time. */
 export function AgentFacet({ field, label, children }: AgentFacetProps) {
-  const { state, toggleFilter } = useSearchContext();
-  const picked = state.filters[field] ?? [];
-  const items: Item[] = (state.facets?.[field] ?? []).map((f: { key: string; value: number | null }) =>
-    ({ value: f.key, label: f.value == null ? f.key : `${f.key} (${f.value})` }));
-  const h = usePrimitive(facet, {
-    value: picked, items,
-    // A new set of ticked values, as the toggles a person would make to get there.
-    onValueChange: (next: string[]) => {
-      for (const v of picked) if (!next.includes(v)) toggleFilter(field, v);
-      for (const v of next) if (!picked.includes(v)) toggleFilter(field, v);
-    },
-  });
+  const { value, items, onValueChange } = useFacetBinding(field);
+  const h = usePrimitive(facet, { value, items: items.map(({ value, label }) => ({ value, label })), onValueChange });
   return usePart(h, 'root', {}, { 'aria-label': label, role: 'group', children } as never, 'div');
 }
 
@@ -170,13 +159,7 @@ export interface AgentRangeProps {
 /** A range to an agent: its limits as `{ min, max }`, the dataset's bounds beside them; `setValue`
  *  sets the range, `clear` takes it off. */
 export function AgentRange({ field, label, children }: AgentRangeProps) {
-  const { state, setRangeFilter, resetRangeFilter } = useSearchContext();
-  const value = state.rangeFilters[field] ?? null;
-  const bounds = state.rangeBounds[field] ?? state.facetStats?.[field] ?? null;
-  const h = usePrimitive(range, {
-    value, bounds,
-    onValueChange: (next: Range) => (next ? setRangeFilter(field, next.min, next.max) : resetRangeFilter(field, true)),
-  });
+  const h = usePrimitive(range, useRangeBinding(field));
   return usePart(h, 'root', {}, { 'aria-label': label, role: 'group', children } as never, 'div');
 }
 
@@ -189,13 +172,8 @@ export interface AgentSortProps {
 
 /** The order to an agent: a sortable field as the value (empty for relevance), and the direction. */
 export function AgentSort({ label = 'Sort by', children }: AgentSortProps) {
-  const { state, setSort } = useSearchContext();
-  const items: Item[] = [{ value: '', label: 'Relevance' }, ...state.sortableFields.map(f => ({ value: f, label: f }))];
-  const h = usePrimitive(sort, {
-    value: state.sortBy ?? '', ascending: state.sortAscending ?? true, items,
-    onValueChange: (v: string) => setSort(v || null, state.sortAscending ?? true),
-    onAscendingChange: (a: boolean) => setSort(state.sortBy ?? null, a),
-  });
+  const { value, ascending, items, onValueChange, onAscendingChange } = useSortBinding();
+  const h = usePrimitive(sort, { value, ascending, items, onValueChange, onAscendingChange });
   return usePart(h, 'root', {}, { 'aria-label': label, children } as never, 'div');
 }
 
@@ -211,15 +189,7 @@ export interface AgentResultsProps {
 /** The results to an agent: each by its place and name; `pick` chooses one as a person's click does,
  *  reported with selectResult so the statistics count it. */
 export function AgentResults({ label = 'Results', title, children }: AgentResultsProps) {
-  const { state, selectResult } = useSearchContext();
-  const list = state.results ?? [];
-  const items: Item[] = list.map(r => ({ value: String(r.position), label: title(r.document, r.position) }));
-  const h = usePrimitive(results, {
-    items,
-    onPick: (value: string) => {
-      const chosen = list.find(r => String(r.position) === value);
-      if (chosen) void selectResult?.(chosen);
-    },
-  });
+  const { items, pick } = useResultsBinding(title);
+  const h = usePrimitive(results, { items, onPick: pick });
   return usePart(h, 'root', {}, { 'aria-label': label, children } as never, 'div');
 }
