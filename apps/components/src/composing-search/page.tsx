@@ -1,11 +1,14 @@
 import { useState, type CSSProperties } from 'react';
 import { Base, Chip, SegmentedControl, Tabs } from '@indxsearch/systm';
 import { ActiveFiltersPanel, RangeFilterPanel, SearchInput, SearchResults, SortByPanel, ValueFilterPanel } from '@indxsearch/intrface';
+import { Indx } from '@indxsearch/pixl';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
 
 // A mockup (26 Nov 2026): composing a search page from intrface's parts. Two grounds, a plain page or
-// a systm Base, and one anatomy for both. "As now" is the parts as they ship; "Proposed" sets the
+// a systm Base, each in the shape the working pages already have: in a Base the website's demos,
+// the democenter and SearchOrAsk (the field in a header, the results, the filters column on the
+// right with sort as a collapsed panel in it); on a page SearchPage (the filters on the left). "As now" is the parts as they ship; "Proposed" sets the
 // ground's custom properties (FilterPanelBase's --filter-panel-*, SearchResult's --result-row-*),
 // which default to what they always were, so nothing changes until a layout sets them.
 
@@ -26,7 +29,8 @@ const GROUND: Record<Ground, CSSProperties> = {
     '--result-chip-background': 'var(--lv1)',
   } as CSSProperties,
   base: {
-    '--result-row-padding': '18px 20px 18px 35px',
+    // The shell's body is padded var(--spacing): the row makes up the rest, so its text starts 35px in, as the field's.
+    '--result-row-padding': '18px 20px 18px calc(35px - var(--spacing))',
   } as CSSProperties,
 };
 
@@ -39,7 +43,7 @@ export default function ComposingSearchMockup() {
   const [ground, setGround] = useState<Ground>('page');
   const [look, setLook] = useState<Look>('proposed');
   const vars = look === 'proposed' ? GROUND[ground] : undefined;
-  const page = <SearchPageShape />;
+  const page = <SearchPageShape ground={ground} />;
   return (
     <main className={styles.mockup}>
       <div className={styles.intro}>
@@ -73,32 +77,58 @@ export default function ComposingSearchMockup() {
   );
 }
 
-/** The anatomy, the same on both grounds: the field over the results only, the filters in their
- *  column, a toolbar (count, sort), the active filters, the results, the footer. */
-function SearchPageShape() {
+/** The filters column's panels: the facets, then sort as a collapsed panel among them, as the
+ *  website and the democenter have it. */
+function Filters() {
   return (
-    <div className={styles.shape}>
-      <aside className={styles.filters}>
-        <ValueFilterPanel field="type" label="Type" />
-        <ValueFilterPanel field="rarity" label="Rarity" />
-        <RangeFilterPanel field="hp" label="HP" control="slider" />
-      </aside>
-      <section className={styles.main}>
-        <SearchInput showFocus={false} />
-        <div className={styles.toolbar}>
-          <span className={styles.count}>5 results</span>
-          <SortByPanel control="select" />
+    <>
+      <ValueFilterPanel field="type" label="Type" />
+      <ValueFilterPanel field="rarity" label="Rarity" />
+      <RangeFilterPanel field="hp" label="HP" control="slider" />
+      <SortByPanel control="select" startCollapsed />
+    </>
+  );
+}
+
+function Results() {
+  return (
+    <SearchResults>
+      {(_, { result }) => (
+        <div className={styles.result}>
+          <span className={styles.resultTitle}>Result {result.position}</span>
+          <span className={styles.resultLine}>A short description of the record, one line of it.</span>
+          <span className={styles.resultChips}><Chip>fire</Chip><Chip>rare</Chip></span>
         </div>
+      )}
+    </SearchResults>
+  );
+}
+
+/** In a Base: the shell the working pages share. A header (the field, and the meta: a logo here, the
+ *  Filters button when narrow), the results under it, the filters column on the right.
+ *  On a page: SearchPage's shape, the filters on the left, the field over the results. */
+function SearchPageShape({ ground }: { ground: Ground }) {
+  if (ground === 'base')
+    return (
+      <div className={styles.component}>
+        <section className={styles.mainContent}>
+          <div className={styles.header}>
+            <div className={styles.searchInput}><SearchInput showFocus={false} /></div>
+            <span className={styles.meta}><Indx size={28} color="var(--lv4)" /></span>
+          </div>
+          <ActiveFiltersPanel />
+          <div className={styles.body}><Results /></div>
+        </section>
+        <aside className={styles.filtersColumn}><Filters /></aside>
+      </div>
+    );
+  return (
+    <div className={styles.pageShape}>
+      <aside className={styles.pageFilters}><Filters /></aside>
+      <section className={styles.pageMain}>
+        <SearchInput showFocus={false} />
         <ActiveFiltersPanel />
-        <SearchResults>
-          {(_, { result }) => (
-            <div className={styles.result}>
-              <span className={styles.resultTitle}>Result {result.position}</span>
-              <span className={styles.resultLine}>A short description of the record, one line of it.</span>
-              <span className={styles.resultChips}><Chip>fire</Chip><Chip>rare</Chip></span>
-            </div>
-          )}
-        </SearchResults>
+        <Results />
       </section>
     </div>
   );
@@ -109,21 +139,25 @@ function Guidelines() {
     <section className={styles.guide}>
       <h2 className={styles.guideTitle}>Proposed guidelines</h2>
       <ol className={styles.rules}>
-        <li><strong>Choose a ground.</strong> A plain page (the page's own background, no frame), or a systm <code>Base</code>
-          (a framed component in someone else's page). The parts take their shape from it; you do not style them one by one.</li>
-        <li><strong>One anatomy.</strong> Filters in a column on the left, 240px. The main column: the search field, then a
-          toolbar (the count on the left, sort on the right), the active filters, the results, and a footer (load more or pages).</li>
+        <li><strong>Choose a ground.</strong> In a systm <code>Base</code> for a search component inside someone else's page (the
+          website's demos, the democenter, <code>SearchOrAsk</code>); on the page itself for a search page (<code>SearchPage</code>).
+          The parts take their shape from the ground; you do not style them one by one.</li>
+        <li><strong>In a Base: the filters column on the right,</strong> 250px, wider (340px) when it also holds the assistant.
+          The main column: a header with the field and its meta (the Filters button when narrow, a logo if any), then the
+          results.</li>
+        <li><strong>On a page: the filters on the left,</strong> 240px, the field over the results, the page's title above.</li>
+        <li><strong>Sort is a panel in the filters column,</strong> collapsed by default, not a toolbar: the column is where
+          the visitor shapes the list.</li>
         <li><strong>The field is as wide as the results,</strong> never across the filters' column.</li>
-        <li><strong>One text line.</strong> A result's text starts where the field's text starts (35px in), so the eye runs
-          down one line from what was typed to what was found.</li>
-        <li><strong>On a page, sections, not cards.</strong> A filter panel is a section between hairlines (lv2); in a Base it
-          is an lv0 card on the ground.</li>
-        <li><strong>Narrow screens.</strong> Under 800px the filters fold behind a Filters button under the field, and the
-          main column takes the width.</li>
+        <li><strong>On a page, sections, not cards.</strong> A filter panel is a section between hairlines and the rows divide
+          with lv2; in a Base, lv0 cards on the ground, as now.</li>
+        <li><strong>Narrow screens.</strong> The column folds behind a Filters button by the field (with Search or ask, a
+          Filters / Assistant bar under it).</li>
       </ol>
       <p className={styles.next}>
-        If this reads right, the next step is a layout component, <code>SearchLayout ground="page" | "base"</code>, that sets
-        the ground and gives these areas by name, so a page is put together rather than styled.
+        Today each of these pages writes the same shell in its own CSS (wrapper, component, main content, header, body, filters
+        column). If this reads right, the next step is that shell as one component, <code>SearchLayout ground="base" | "page"</code>,
+        with the header, results and filters as named areas, so a page is put together rather than styled.
       </p>
     </section>
   );
