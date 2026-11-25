@@ -28,6 +28,19 @@
   .pageShape { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Micro: a site's header, the search box at its end, the panel under it. The panel stands apart
+   from the page by its ground and a hairline, no shadow. */
+.site { display: flex; flex-direction: column; gap: 24px; }
+.siteHeader { display: flex; align-items: center; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--lv2); }
+.siteName { display: inline-flex; align-items: center; gap: 8px; font: var(--text-base); color: var(--lv8); }
+.siteNav { display: flex; gap: 16px; font: var(--text-sm); color: var(--lv6); flex: 1; }
+.micro { position: relative; width: 280px; }
+.microPanel { position: absolute; top: calc(100% + 6px); right: 0; width: 380px; z-index: 2;
+  background: var(--lv1); border: 1px solid var(--lv2); border-radius: var(--radius); display: flex; flex-direction: column; }
+.microResult { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.microAll { padding: 6px 8px; border-top: 1px solid var(--lv2); }
+.siteBody { font: var(--text-sm); color: var(--lv5); min-height: 300px; }
+
 .result { display: flex; flex-direction: column; gap: 6px; }
 .resultTitle { font: var(--text-base); color: var(--lv8); }
 .resultLine { font: var(--text-sm); color: var(--lv5); }
