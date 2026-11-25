@@ -9,36 +9,15 @@
 /* The stage: the mockup's own frame, a hairline above, so the page ground reads as the page. */
 .stage { border-top: 1px solid var(--lv2); padding-top: 24px; }
 
-/* In a Base: the shell the website's demos and the democenter share. */
-.component { display: flex; gap: 5px; width: 100%; max-width: 1100px; }
-.mainContent { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.header { display: flex; align-items: center; gap: 10px; }
-.searchInput { flex: 1; min-width: 0; }
-.meta { display: inline-flex; align-items: center; padding-right: 10px; }
-.body { padding: var(--spacing); min-height: 400px; }
-.filtersColumn { width: 250px; flex-shrink: 0; }
+/* The component recipe at the width the website's demos give it. */
+.component { max-width: 1100px; }
 
-/* On a page: SearchPage's shape, the filters on the left. */
-.pageShape { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; max-width: 1200px; }
-.pageFilters { min-width: 0; }
-.pageMain { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-
-@media (max-width: 800px) {
-  .filtersColumn, .pageFilters { display: none; }
-  .pageShape { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* Micro: a site's header, the search box at its end, the panel under it. The panel stands apart
-   from the page by its ground and a hairline, no shadow. */
+/* Micro: a site's header, SearchLayout's micro recipe at its end. */
 .site { display: flex; flex-direction: column; gap: 24px; }
 .siteHeader { display: flex; align-items: center; gap: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--lv2); }
 .siteName { display: inline-flex; align-items: center; gap: 8px; font: var(--text-base); color: var(--lv8); }
 .siteNav { display: flex; gap: 16px; font: var(--text-sm); color: var(--lv6); flex: 1; }
 .micro { position: relative; width: 280px; }
-.microPanel { position: absolute; top: calc(100% + 6px); right: 0; width: 380px; z-index: 2;
-  background: var(--lv1); border: 1px solid var(--lv2); border-radius: var(--radius); display: flex; flex-direction: column; }
-.microResult { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-.microAll { padding: 6px 8px; border-top: 1px solid var(--lv2); }
 .siteBody { font: var(--text-sm); color: var(--lv5); min-height: 300px; }
 
 .result { display: flex; flex-direction: column; gap: 6px; }

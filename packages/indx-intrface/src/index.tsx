@@ -45,6 +45,8 @@ export { AskPanel } from './components/AskPanel';
 export { SearchOrAsk } from './components/SearchOrAsk';
 export type { SearchOrAskProps, SearchOrAskLabels } from './components/SearchOrAsk';
 export { SearchPage } from './components/SearchPage';
+export { SearchLayout } from './components/SearchLayout';
+export type { SearchLayoutProps, SearchLayoutRecipe, SearchLayoutLabels } from './components/SearchLayout';
 export type { SearchPageProps, SearchPageLabels } from './components/SearchPage';
 export { useSearchTextBinding, useFacetBinding, useRangeBinding, useSortBinding, useResultsBinding } from './hooks/useBindings';
 export type { BindingItem } from './hooks/useBindings';

@@ -1,0 +1,53 @@
+/* SearchLayout (26 Nov 2026): three recipes on one anatomy. Each sets how filter panels
+   (FilterPanelBase's --filter-panel-*) and result rows (SearchResult's --result-row-*) are drawn on
+   its ground; a page can set them over it. A result's text starts where the field's does, 35px in. */
+.layout { width: 100%; min-width: 0; }
+
+/* component: systm's Base, the filters on the right; the parts' own look (cards on the ground). */
+.component {
+  /* The results are padded var(--spacing): the row makes up the rest of the field's 35px. */
+  --result-row-padding: 18px 20px 18px calc(35px - var(--spacing));
+}
+.component .frame { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 5px; align-items: start; }
+.component .results { padding: var(--spacing); }
+
+/* page: no background, the page is the frame; the filters on the left as sections between hairlines. */
+.page {
+  display: flex; flex-direction: column; gap: 20px;
+  --filter-panel-background: transparent;
+  --filter-panel-radius: 0;
+  --filter-panel-padding: 14px 0;
+  --filter-panel-gap: 0;
+  --filter-panel-divider: 1px solid var(--lv2);
+  --result-row-padding: 18px 0 18px 35px;
+  --result-row-divider: var(--lv2);
+  --result-chip-background: var(--lv1);
+}
+.page .frame { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
+.title { font: var(--text-2xl); color: var(--lv8); }
+
+.frame.single { grid-template-columns: minmax(0, 1fr); }
+.main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.filters { min-width: 0; }
+.header { display: flex; align-items: center; gap: 10px; }
+.field { flex: 1; min-width: 0; }
+.meta { display: inline-flex; align-items: center; gap: 10px; }
+.folded { padding-bottom: 8px; border-bottom: 1px solid var(--lv2); }
+.results { min-width: 0; }
+
+/* micro: a search box for a site's header; its results in a panel under it, apart from the page by
+   its ground and a hairline (no shadow), the rows tight. */
+.micro {
+  position: relative;
+  --result-row-padding: 10px 14px;
+  --result-row-divider: var(--lv2);
+  --result-chip-background: var(--lv2);
+}
+.panel {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 10;
+  width: max(100%, 380px); max-height: min(70vh, 560px); overflow-y: auto;
+  display: flex; flex-direction: column;
+  background: var(--lv1); border: 1px solid var(--lv2); border-radius: var(--radius);
+}
+.panelResults { min-width: 0; }
+.allResults { padding: 6px 8px; border-top: 1px solid var(--lv2); }

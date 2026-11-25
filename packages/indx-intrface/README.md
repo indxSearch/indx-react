@@ -332,6 +332,45 @@ export default function AdvancedSearch() {
 }
 ```
 
+## Putting a page together: `SearchLayout`
+
+`SearchLayout` arranges the parts for where your search lives, so you put a page together rather
+than style one. Three recipes:
+
+| Recipe | For | Shape |
+|---|---|---|
+| `component` (default) | a search inside another page | on a systm Base: the field in a header, the results under it, the filters column on the right |
+| `page` | a search page of its own | no background: a title, the filters on the left, the field over the results |
+| `micro` | a search box in a site's header | a small field; typing opens a panel under it with the top results and "See all" |
+
+```tsx
+<SearchProvider url={url} team={team} dataset={dataset} preAuthenticatedToken={token}>
+  <SearchLayout
+    filters={<>
+      <ValueFilterPanel field="genres" label="Genres" />
+      <SortByPanel startCollapsed />
+    </>}
+    above={<ActiveFiltersPanel />}
+    results={<SearchResults>{film => <h3>{film.title}</h3>}</SearchResults>} />
+</SearchProvider>
+
+// In your site's header:
+<SearchLayout recipe="micro"
+  results={<SearchResults resultsPerPage={5}>{film => film.title}</SearchResults>}
+  onAllResults={query => router.push(`/search?q=${encodeURIComponent(query)}`)} />
+```
+
+Each area takes any content, so a part can be one of your own. `field` defaults to `SearchInput`,
+`meta` goes beside it (a logo), `title` over a page, `above` between the field and the results (the
+active filters, `AskOffer`). Sort is a panel among the filters, not a toolbar. Under 800px
+(`narrowBelow`) the filters fold behind a Filters button.
+
+Each recipe also draws the parts for its ground: filter panels as cards on a Base and as sections
+between hairlines on a page, result rows lined up with the field. A page can set those itself
+through CSS custom properties: `--filter-panel-background`, `--filter-panel-padding`,
+`--filter-panel-radius`, `--filter-panel-gap`, `--filter-panel-divider`, `--result-row-padding`,
+`--result-row-divider` and `--result-chip-background`.
+
 ## Search or ask
 
 When the dataset has Search or ask switched on (Indx server 6.0), the field also answers questions
