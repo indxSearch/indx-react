@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.0-beta.3
+
+### Minor Changes
+
+- 1feb6a4: `key` on search results, match reports and vector results: the record's key as text, for datasets whose keys are text.
+
 ## 4.0.0-beta.2
 
 ### Minor Changes

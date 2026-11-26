@@ -1,5 +1,27 @@
 # Changelog
 
+## 4.0.0-beta.5
+
+### Minor Changes
+
+- ef833bd: `<SearchAgent mark>` marks the searches an AI agent's changes cause as an agent's, so your dataset's statistics count them beside the totals and Observr tells them from your visitors' searches. Off by default; a person's change searches unmarked as before. Needs Indx server 6.0.
+- c711a85: New, experimental: `@indxsearch/intrface/agent` makes your search page one AI agents can read and operate, built on UI SDK's agent bridge. Wrap the page in `SearchAgent` and its parts in `AgentSearchText`, `AgentFacet`, `AgentRange`, `AgentSort` and `AgentResults`: an agent then sees the search text, each facet's values with their counts, the order and the results as data, and changes them the way a person does. Hand it to your own assistant with `useSearchAgent()`, or to the visitor's browser agent with `browser`. `allow` decides what an agent may do. A page that does not import it loads none of it; UI SDK is an optional dependency.
+- 4625d04: New bindings for a search page built from components of your own: `useSearchTextBinding()`, `useFacetBinding(field)`, `useRangeBinding(field)`, `useSortBinding()` and `useResultsBinding(title)` each give a controlled component the search as a `value`, an `onValueChange` and its choices as `items`, so UI SDK's, Base UI's or Radix's components search, filter and sort as intrface's own parts do. With UI SDK's components inside `SearchAgent`, agents can use them too.
+- 1e4c371: New `@indxsearch/intrface/core`: the search without React. `createSearch` holds what a search page holds, the text, the filters, the order and the results, and knows when to search and which answer to keep, so you can build an Indx search in Vue, Svelte or a plain page and get the same behaviour intrface's components have. Subscribe to it, render its snapshot, and call its actions. It imports no React and no styles. `SearchProvider` now runs on it, and nothing changes for a React page.
+- 1e4c371: New `HierarchicalFilterPanel`: a category menu over one field per level, like InstantSearch's hierarchical menu. Choosing a category filters the search to it and opens its children; choosing it again goes back to its parent. Every level along the way keeps its other categories with their counts, so visitors can move sideways as well as down. Each level can hold its own name, or the whole path with a `separator` such as `" > "`. Taking a level away in the active filters takes the levels below it too. The search behind it is in `@indxsearch/intrface/core` as `setHierarchy`, so it works without React as well.
+- 1e4c371: New `SearchPagination`: numbered pages for the result list. Each page fetches only its own records, so moving between pages is quick, and the count and filters stay as they are. A new search, filter or sort goes back to the first page. Pages stop at 5,000 results, and the last page says so when there are more. `SearchResults` takes `loadMore={false}` for pages that use numbered pages instead of Load more. Without React, `setPage` and `pageCount` are in `@indxsearch/intrface/core`. The number beside each result is now its place in the whole list, counted from 1, so page 3 of 20 starts at 41.
+- 754ce42: New `SearchLayout`: put a search page together from intrface's parts, in one of three recipes. `component` for a search inside another page (on a systm Base, the filters on the right), `page` for a search page of its own (no background, the filters on the left) and `micro` for a search box in a site's header (its results in a panel under the field, with "See all"). Each area takes intrface's parts or your own, and each recipe draws filter panels and result rows for its ground. The filters fold behind a Filters button on narrow screens.
+- 1feb6a4: Records whose keys are text, such as SKUs or ISBNs, are looked up and reported by their key. Each result carries `key`, the key as the data writes it, beside `documentKey`, and selects, conversions and the assistant's picks are sent by it. `convertResult` takes the key as text as well as the number. A dataset with number keys works exactly as before. Needs Indx server 6.0.
+
+### Patch Changes
+
+- 8ceb7ef: A result row takes its inset, its divider and its chips' background from CSS custom properties (`--result-row-padding`, `--result-row-divider`, `--result-chip-background`), so on a plain page the rows divide visibly and line up with the search field. Unset, they look as before.
+- Updated dependencies [8ceb7ef]
+- Updated dependencies [1e4c371]
+- Updated dependencies [1feb6a4]
+  - @indxsearch/systm@2.25.0-beta.2
+  - @indxsearch/indx-types@4.0.0-beta.3
+
 ## 4.0.0-beta.4
 
 ### Minor Changes

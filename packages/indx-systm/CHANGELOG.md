@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.25.0-beta.2
+
+### Minor Changes
+
+- 1e4c371: New `Pagination`: previous, the first and last pages, the current page with its neighbours, and next. The current page is marked as a current tab is. Controlled with `page`, `pageCount` and `onPageChange`, in micro and default sizes.
+
+### Patch Changes
+
+- 8ceb7ef: `FilterPanelBase` takes its background, padding, radius, the gap below it and an optional divider from CSS custom properties (`--filter-panel-background`, `--filter-panel-padding`, `--filter-panel-radius`, `--filter-panel-gap`, `--filter-panel-divider`), so a layout can draw filter panels as sections on a plain page rather than cards. Unset, they look as before.
+
 ## 2.25.0-beta.1
 
 ### Minor Changes
