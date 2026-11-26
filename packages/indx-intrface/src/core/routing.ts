@@ -2,10 +2,11 @@
 // which page they were on, as a query string that reads as what it is, so Back and Forward step
 // through searches, a reload keeps the place and a link opens the same search.
 //
-//   ?q=pikachu&f.type1=water&f.type1=fire&r.base_total=300..600&b.price=0..50&sort=-attack&page=3
+//   ?q=pikachu&f.type1=water&f.type1=fire&r.base_total=300..600&b.price=0..50&sort=-attack&page=3&per=50
 //
 // q the text; f.<field> a value filter, once per value; r.<field> a range, min..max; b.<field> a
-// bucket, once per bucket; sort the field, "-" in front for descending; page from 2. A field name
+// bucket, once per bucket; sort the field, "-" in front for descending; page from 2; per the page
+// size the visitor chose, when it is not the page's own. A field name
 // is written as it is (dots and all): URLSearchParams escapes what needs it.
 //
 // The pure half (routeOf, routeToParams, routeFromParams, applyRoute on the controller) is for a
@@ -22,6 +23,8 @@ export interface SearchRoute {
   sort?: { field: string; ascending: boolean };
   /** From 2; page 1 is left out. */
   page?: number;
+  /** The page size the visitor chose; left out, the page's own (maxResults). */
+  perPage?: number;
 }
 
 export interface RoutingOptions {
@@ -34,9 +37,11 @@ export interface RoutingOptions {
 }
 
 const RANGE = '..';
+/** The largest page size an address may ask for. */
+const MAX_PER_PAGE = 1000;
 
 /** The route of a search's state. */
-export function routeOf(state: Pick<SearchState, 'query' | 'filters' | 'rangeFilters' | 'bucketFilters' | 'sortBy' | 'sortAscending' | 'page'>): SearchRoute {
+export function routeOf(state: Pick<SearchState, 'query' | 'filters' | 'rangeFilters' | 'bucketFilters' | 'sortBy' | 'sortAscending' | 'page' | 'pageSize'>): SearchRoute {
   const route: SearchRoute = {};
   if (state.query) route.query = state.query;
   if (Object.keys(state.filters).length) route.filters = state.filters;
@@ -44,6 +49,7 @@ export function routeOf(state: Pick<SearchState, 'query' | 'filters' | 'rangeFil
   if (Object.keys(state.bucketFilters).length) route.buckets = state.bucketFilters;
   if (state.sortBy) route.sort = { field: state.sortBy, ascending: state.sortAscending ?? true };
   if (state.page && state.page > 1) route.page = state.page;
+  if (state.pageSize) route.perPage = state.pageSize;
   return route;
 }
 
@@ -57,6 +63,7 @@ export function routeToParams(route: SearchRoute, prefix = ''): URLSearchParams 
   for (const [field, rs] of sorted(route.buckets)) for (const r of rs) p.append(`${prefix}b.${field}`, `${r.min}${RANGE}${r.max}`);
   if (route.sort) p.append(`${prefix}sort`, `${route.sort.ascending ? '' : '-'}${route.sort.field}`);
   if (route.page && route.page > 1) p.append(`${prefix}page`, String(route.page));
+  if (route.perPage) p.append(`${prefix}per`, String(route.perPage));
   return p;
 }
 
@@ -64,7 +71,7 @@ export function routeToParams(route: SearchRoute, prefix = ''): URLSearchParams 
 export function isRouteParam(name: string, prefix = ''): boolean {
   if (!name.startsWith(prefix)) return false;
   const n = name.slice(prefix.length);
-  return n === 'q' || n === 'sort' || n === 'page' || /^[frb]\..+/.test(n);
+  return n === 'q' || n === 'sort' || n === 'page' || n === 'per' || /^[frb]\..+/.test(n);
 }
 
 function parseRange(text: string): NumericRange | null {
@@ -93,6 +100,12 @@ export function routeFromParams(params: URLSearchParams, prefix = ''): SearchRou
     if (n === 'page') {
       const page = Math.floor(Number(value));
       if (Number.isFinite(page) && page > 1) route.page = page;
+      continue;
+    }
+    if (n === 'per') {
+      // A size someone typed is held to what a page can sensibly ask for.
+      const per = Math.floor(Number(value));
+      if (Number.isFinite(per) && per >= 1 && per <= MAX_PER_PAGE) route.perPage = per;
       continue;
     }
     const field = n.slice(2);

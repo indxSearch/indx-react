@@ -1,5 +1,5 @@
 import '@indxsearch/intrface/styles.css';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { SearchContext, SearchPagination, useSearchContext } from '@indxsearch/intrface';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
@@ -8,9 +8,12 @@ import styles from './page.module.css';
  * Over the mock provider: a list of `total` counted records, of which the page shows its own, as
  * the server's offset does. The mock alone holds one fixed list.
  */
-function Paged({ total, rows, children }: { total: number; rows: number; children: ReactNode }) {
+export function Paged({ total, rows: ownRows, children }: { total: number; rows: number; children: ReactNode }) {
   const base = useSearchContext();
   const [page, setPage] = useState(1);
+  // A size the visitor chose (SearchPerPage) wins over the demo's own, and starts from page 1.
+  const rows = base.state.pageSize ?? ownRows;
+  useEffect(() => { setPage(1); }, [rows]);
   const value = useMemo(() => {
     const from = (page - 1) * rows;
     const shown = Array.from({ length: Math.max(0, Math.min(rows, Math.min(total, 5000) - from)) }, (_, i) => ({ title: `Record ${from + i + 1}` }));
@@ -22,15 +25,17 @@ function Paged({ total, rows, children }: { total: number; rows: number; childre
         countedTotal: total,
         ranked: Math.min(total, 5000),
         searchSettings: { ...base.state.searchSettings, maxNumberOfRecordsToReturn: rows },
+        pageSize: rows === ownRows ? undefined : rows,
         results: shown.map((document, i) => ({ document, documentKey: from + i, score: 1, position: from + i + 1 })),
       },
       setPage,
+      defaultPageSize: ownRows,
     };
-  }, [base, page, rows, total]);
+  }, [base, page, rows, ownRows, total]);
   return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>;
 }
 
-function Results() {
+export function Results() {
   const { state } = useSearchContext();
   return (
     <ol className={styles.results} start={state.results?.[0]?.position}>

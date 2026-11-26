@@ -100,6 +100,7 @@ export const navGroups: NavGroup[] = [
       { label: 'BucketFilterPanel', path: '/bucket-filter-panel' },
       { label: 'HierarchicalFilterPanel', path: '/hierarchical-filter-panel' },
       { label: 'SearchPagination', path: '/search-pagination' },
+      { label: 'SearchPerPage', path: '/search-per-page' },
       { label: 'SortByPanel', path: '/sort-by-panel' },
       { label: 'ActiveFiltersPanel', path: '/active-filters-panel' },
       { label: 'SearchResult', path: '/search-result' },

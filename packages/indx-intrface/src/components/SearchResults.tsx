@@ -16,6 +16,8 @@ import { keyBody, recordKey } from '../utils/keys';
 
 export interface SearchResultsProps {
   fields?: string[];
+  /** Rows shown, and added by each Load more. Default 30. With `loadMore` off, a page size the
+   *  visitor chose (SearchPerPage) takes its place. */
   resultsPerPage?: number;
   /** The Load more button under the list. Default true; false where SearchPagination pages the
    *  list instead, so the two do not both offer the next records. */
@@ -195,7 +197,7 @@ const PickedResults: React.FC<{
 export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPerPage, loadMore = true, parseArrayStrings = false, searchOrAsk, notFoundLabel = 'These results may not hold what you are asking about',
   picks: picksProp, onShowSearch, picksLabel = 'Picked by the assistant', showScore, children }) => {
   const {
-    state: { results, resultsSuppressed, searchSettings, countedTotal, query, error, errorInfo },
+    state: { results, resultsSuppressed, searchSettings, countedTotal, query, error, errorInfo, pageSize: chosenPageSize },
     isFetchingInitial,
     authError,
     authErrorInfo,
@@ -220,7 +222,8 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
   if (picks && picksFor.current?.picks !== picks) picksFor.current = { picks, query };
   const picksShown = !!picks && picksFor.current?.query === query;
 
-  const pageSize = resultsPerPage ?? 30;
+  // Numbered pages show a page whole, at the size the visitor chose; Load more steps by its own.
+  const pageSize = (!loadMore ? chosenPageSize : undefined) ?? resultsPerPage ?? 30;
   const [visibleCount, setVisibleCount] = useState(pageSize);
   const previousResultsLength = useRef<number>(0);
   const previousQuery = useRef<string>('');
@@ -297,7 +300,8 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
       )}
       {dimmed && <p className={styles.notFound} aria-live="polite">{notFoundLabel}</p>}
       <div className={dimmed ? styles.dimmed : undefined}>
-        {shown.slice(0, visibleCount).map((result, idx) => {
+        {/* Without Load more the list is one page, at the size asked for now. */}
+        {shown.slice(0, loadMore ? visibleCount : pageSize).map((result, idx) => {
           const score = result.score;
           const displayData = displayOf(result.document, fields, parseArrayStrings);
           if (!displayData) {

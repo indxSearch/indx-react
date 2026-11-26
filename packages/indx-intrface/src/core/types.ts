@@ -82,6 +82,10 @@ export interface SearchState {
    *  visitor chose (maxResults, or setSearchSettings'). A new query, filter, sort or setting goes
    *  back to the first (26 Nov 2026). */
   page?: number;
+  /** The page size the visitor chose (SearchPerPage, setSearchSettings' maxNumberOfRecordsToReturn),
+   *  when it is not the provider's maxResults; left out, maxResults. Load more does not move it
+   *  (26 Nov 2026). */
+  pageSize?: number;
   /** How the page's filter panels name their fields' filters, for ActiveFiltersPanel's chips:
    *  each panel describes its own field while it is shown (describeFilter). Read by nothing that
    *  searches (26 Nov 2026). */

@@ -304,6 +304,16 @@ import { SearchPagination, SearchResults } from '@indxsearch/intrface';
 
 Each page is a search for its own records, starting where the pages before it end; the count and the facets stay as they are. The page size is the provider's `maxResults`; keep `resultsPerPage` the same and turn off Load more. A new query, filter or sort goes back to the first page. A search ranks at most 5,000 records, so the pages stop there and the last one says so when the count is larger. Without React, the same is `setPage(n)` and `pageCount(state)` in `@indxsearch/intrface/core`.
 
+Let the visitor choose how many results a page holds:
+
+```typescript
+import { SearchPerPage } from '@indxsearch/intrface';
+
+<SearchPerPage options={[10, 20, 50]} />
+```
+
+A choice searches again from the first page. `SearchResults` with `loadMore={false}` shows a page at the chosen size, and with `routing` the address keeps it as `per=20`, unless it is the provider's own `maxResults`, which is always offered. Without React, it is `setSearchSettings({ maxNumberOfRecordsToReturn: 20 })`, and `state.pageSize` holds the choice.
+
 ### The Search in the Address
 
 ```typescript
@@ -313,10 +323,10 @@ Each page is a search for its own records, starting where the pages before it en
 With `routing`, the search lives in the page's address: the text, the filters, the order and the page. Back and Forward step through what the visitor searched, a reload keeps their place, and a link opens the same search. The address reads as what it is:
 
 ```
-/shop?q=running+shoes&f.brand=Nike&f.brand=Asics&r.price=50..150&sort=-rating&page=2
+/shop?q=running+shoes&f.brand=Nike&f.brand=Asics&r.price=50..150&sort=-rating&page=2&per=48
 ```
 
-`f.` is a value filter, once per value; `r.` a range and `b.` a bucket, written `min..max`; `sort` is the field, with `-` in front for descending. Your page's own parameters stay as they are. Choosing a filter, an order or a page is a step Back returns to; typing is one step, not one per letter.
+`f.` is a value filter, once per value; `r.` a range and `b.` a bucket, written `min..max`; `sort` is the field, with `-` in front for descending. `per` is a page size the visitor chose. Your page's own parameters stay as they are. Choosing a filter, an order or a page is a step Back returns to; typing is one step, not one per letter.
 
 `routing={{ prefix: 's1.' }}` keeps two searches on one page apart, and `routing={{ history: 'replace' }}` updates the address without adding steps, so Back leaves the page.
 

@@ -176,6 +176,8 @@ export function MockSearchProvider({
       rangeFilters,
       bucketFilters,
       filterDescriptions,
+      // A size set through setSearchSettings (SearchPerPage) is the visitor's choice.
+      pageSize: settings.maxNumberOfRecordsToReturn,
       filterRevision: 0,
       fieldsSeeded: true,
       rangeBounds,
@@ -217,6 +219,7 @@ export function MockSearchProvider({
     toggleFilter,
     setValueMatch: () => {},
     describeFilter,
+    defaultPageSize: 30,
     setRangeFilter,
     resetRangeFilter,
     toggleBucketFilter,

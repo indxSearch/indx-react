@@ -124,6 +124,9 @@ export interface SearchController {
    *  for the records alone: the count and the facets are the same on every page. A new query,
    *  filter, sort or setting goes back to the first page. */
   setPage(page: number): void;
+  /** The page size the search was created with (maxResults): what SearchPerPage shows until the
+   *  visitor chooses another, and what the address leaves out. */
+  readonly defaultPageSize: number;
   /** Sets the query, filters, order and page at once, as an address holds them (routing.ts): what
    *  the route leaves out is cleared. One search, on the route's page. The same route again does
    *  nothing. */
@@ -944,6 +947,7 @@ export function createSearch(options: SearchOptions): SearchController {
     dataset,
     sessionId,
     facetsEnabled,
+    defaultPageSize: maxResults,
     get allowEmptySearch() { return live.allowEmptySearch; },
     get source() { return live.source; },
     get count() { return live.count; },
@@ -1113,6 +1117,8 @@ export function createSearch(options: SearchOptions): SearchController {
     },
     applyRoute(route) {
       if (routeKey(route) === routeKey(routeOf(state))) return;
+      // The page size is the route's, else the search's own.
+      userMaxResults = route.perPage ?? maxResults;
       setState(prev => {
         const filters = route.filters ?? {};
         const rangeFilters = route.ranges ?? {};
@@ -1131,6 +1137,7 @@ export function createSearch(options: SearchOptions): SearchController {
           sortBy: route.sort?.field,
           sortAscending: route.sort ? route.sort.ascending : undefined,
           page: route.page && route.page > 1 ? route.page : undefined,
+          pageSize: userMaxResults === maxResults ? undefined : userMaxResults,
           searchSettings: { ...prev.searchSettings, maxNumberOfRecordsToReturn: userMaxResults },
         };
       });
@@ -1139,10 +1146,10 @@ export function createSearch(options: SearchOptions): SearchController {
       setState(prev => ({ ...prev, facetDebounceDelayMillis: ms }));
     },
     setSearchSettings(settings) {
-      if (typeof settings.maxNumberOfRecordsToReturn === 'number') {
-        userMaxResults = settings.maxNumberOfRecordsToReturn;
-      }
+      const sized = typeof settings.maxNumberOfRecordsToReturn === 'number';
+      if (sized) userMaxResults = settings.maxNumberOfRecordsToReturn!;
       setState(prev => {
+        const pageSize = sized ? (userMaxResults === maxResults ? undefined : userMaxResults) : prev.pageSize;
         const newSettings = { ...prev.searchSettings, ...settings };
         // A part given is merged into the one there, member by member; one not mentioned keeps its
         // reference, so nothing searches for nothing; one given as undefined is cleared, so the
@@ -1154,7 +1161,7 @@ export function createSearch(options: SearchOptions): SearchController {
         newSettings.match = part('match');
         newSettings.candidates = part('candidates');
         newSettings.ranking = part('ranking');
-        return { ...prev, searchSettings: newSettings };
+        return { ...prev, searchSettings: newSettings, pageSize };
       });
     },
     fetchMoreResults(newMax) {

@@ -2,13 +2,14 @@
 // pages a list as Indx does (offset, then rows), and systm's choice of the pages to list.
 import React from 'react';
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from './mocks/server';
 import { createSearch } from '../core';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
 import { SearchPagination } from '../components/SearchPagination';
 import { SearchResults } from '../components/SearchResults';
+import { SearchPerPage } from '../components/SearchPerPage';
 import { paginationItems } from '@indxsearch/systm';
 
 const DS = 'http://localhost/api/teams/team/datasets/test';
@@ -171,6 +172,48 @@ describe('SearchPagination', () => {
     renderPages();
     await waitFor(() => expect(results()).toHaveLength(10));
     expect(screen.queryByRole('navigation', { name: 'Result pages' })).toBeNull();
+  });
+});
+
+describe('the page size', () => {
+  it('a size chosen searches again from the first page, and the pages follow it', async () => {
+    const sent = pagingServer();
+    const search = await open();
+    search.setPage(2);
+    await waitFor(() => expect(titles(search)[0]).toBe('Item 11'));
+    sent.length = 0;
+    search.setSearchSettings({ maxNumberOfRecordsToReturn: 20 });
+    await waitFor(() => expect(titles(search)).toHaveLength(20));
+    expect(sent.every(s => s.offset === undefined && s.rows === 20)).toBe(true);
+    const { state } = search.getSnapshot();
+    expect(state.page).toBeUndefined();
+    expect(state.pageSize).toBe(20);
+    expect(search.defaultPageSize).toBe(10);
+    // Back to the search's own size: nothing chosen.
+    search.setSearchSettings({ maxNumberOfRecordsToReturn: 10 });
+    await waitFor(() => expect(titles(search)).toHaveLength(10));
+    expect(search.getSnapshot().state.pageSize).toBeUndefined();
+  });
+
+  it('SearchPerPage shows the size, and numbered pages show a page whole at it', async () => {
+    pagingServer();
+    let ctx: ReturnType<typeof useSearchContext>;
+    const Grab = () => { ctx = useSearchContext(); return null; };
+    render(
+      <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="t" allowEmptySearch maxResults={10}>
+        <Grab />
+        <SearchPerPage />
+        <SearchResults fields={['title']} resultsPerPage={10} loadMore={false}>{d => <span>{d.title}</span>}</SearchResults>
+        <SearchPagination />
+      </SearchProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('Item 10')).toBeTruthy());
+    const field = screen.getByRole('combobox', { name: 'Results per page' });
+    expect(field.textContent).toContain('10 per page');
+    act(() => ctx!.setSearchSettings({ maxNumberOfRecordsToReturn: 20 }));
+    await waitFor(() => expect(screen.getByText('Item 20')).toBeTruthy());
+    expect(field.textContent).toContain('20 per page');
+    expect(within(screen.getByRole('navigation', { name: 'Result pages' })).queryByRole('button', { name: 'Page 3' })).toBeNull();
   });
 });
 

@@ -58,17 +58,19 @@ describe('the query string', () => {
       buckets: { price: [{ min: 0, max: 50 }, { min: 100, max: 200 }] },
       sort: { field: 'attack', ascending: false },
       page: 3,
+      perPage: 50,
     };
     const text = routeToParams(route).toString();
     expect(routeFromParams(new URLSearchParams(text))).toEqual(route);
     expect(decodeURIComponent(text.replace(/\+/g, ' '))).toContain('f.Lev.kat1=Frukt & grønt');
     expect(text).toContain('sort=-attack');
     expect(text).toContain('r.temp=-5..-1.5');
+    expect(text).toContain('per=50');
   });
 
   it('leaves out what it cannot read, and parameters that are not its own', () => {
-    expect(routeFromParams(new URLSearchParams('q=&page=x&r.a=5&r.b=9..1&b.c=..&sort=&utm_source=mail&fq=1'))).toEqual({});
-    expect(routeFromParams(new URLSearchParams('page=1'))).toEqual({});
+    expect(routeFromParams(new URLSearchParams('q=&page=x&per=0&r.a=5&r.b=9..1&b.c=..&sort=&utm_source=mail&fq=1'))).toEqual({});
+    expect(routeFromParams(new URLSearchParams('page=1&per=100000'))).toEqual({});
   });
 
   it('a prefix keeps two searches apart', () => {
@@ -177,6 +179,28 @@ describe('connectRouting', () => {
     await waitFor(() => expect(titles(search)[0]).toBe('Item 1'));
     expect(search.getSnapshot().state.filters).toEqual({});
     stop();
+  });
+});
+
+describe('the page size in the address', () => {
+  it('is written when the visitor chooses one, and read back on Back', async () => {
+    const sent = routeServer();
+    go('?per=5');
+    const search = make();
+    connect(search);
+    search.start();
+    await waitFor(() => expect(titles(search)).toHaveLength(5));
+    expect(sent[0]).toMatchObject({ offset: undefined });
+    expect(search.getSnapshot().state.pageSize).toBe(5);
+
+    search.setSearchSettings({ maxNumberOfRecordsToReturn: 10 });
+    expect(address()).toBe('');
+    await waitFor(() => expect(titles(search)).toHaveLength(10));
+
+    go('?per=5&page=2');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    await waitFor(() => expect(titles(search)[0]).toBe('Item 6'));
+    expect(titles(search)).toHaveLength(5);
   });
 });
 

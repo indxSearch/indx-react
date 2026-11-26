@@ -35,7 +35,9 @@ export interface SearchContextType {
   setQuery: (query: string) => void; // Updates the search query text
   toggleFilter: (field: string, value: string, exclusive?: boolean, pickedFrom?: { text: string; fallback: boolean }) => void; // Toggles a value on a field. `exclusive` makes it single-select: the value replaces the selection, and clicking the selected value clears it. `pickedFrom`: the value was found by typing into the facet's own search field (ValueFilterPanel), reported with the search the tick makes
   describeFilter: (field: string, description: FilterDescription | undefined) => void; // How a panel names its field's filters, for ActiveFiltersPanel's chips
-  setValueMatch: (field: string, match: ValueMatch) => void; // How several selected values on one field combine: 'all' (AND) or 'any' (OR)
+  setValueMatch: (field: string, match: ValueMatch) => void;
+  /** The page size the provider was given (maxResults): SearchPerPage shows it until the visitor chooses another. */
+  defaultPageSize?: number; // How several selected values on one field combine: 'all' (AND) or 'any' (OR)
   setRangeFilter: (field: string, min: number, max: number) => void; // Sets min/max values for a range filter
   resetFilters: () => void; // Clears all active filters and range filters
   resetSingleFilter: (field: string, value: string, isUserAction?: boolean) => void; // Removes a specific value from a value filter
@@ -208,6 +210,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     toggleFilter: controller.toggleFilter,
     setValueMatch: controller.setValueMatch,
     describeFilter: controller.describeFilter,
+    defaultPageSize: controller.defaultPageSize,
     setRangeFilter: controller.setRangeFilter,
     resetFilters: controller.resetFilters,
     resetSingleFilter: controller.resetSingleFilter,

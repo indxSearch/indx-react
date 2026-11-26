@@ -29,6 +29,8 @@ export { connectRouting, routeOf, routeToParams, routeFromParams, isRouteParam }
 export type { SearchRoute, RoutingOptions } from './core/routing';
 export { SearchPagination } from './components/SearchPagination';
 export type { SearchPaginationProps } from './components/SearchPagination';
+export { SearchPerPage } from './components/SearchPerPage';
+export type { SearchPerPageProps } from './components/SearchPerPage';
 export type { BucketFilterPanelProps, BucketSpec } from './components/BucketFilterPanel';
 export { ActiveFiltersPanel } from './components/ActiveFiltersPanel';
 export { SortByPanel } from './components/SortByPanel';
