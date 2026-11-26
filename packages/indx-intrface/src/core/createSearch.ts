@@ -15,6 +15,7 @@ import { IndxApiError } from '../context/IndxApiError';
 import { describeSearchError, type SearchErrorInfo } from '../context/searchError';
 import { keyBody, recordKey } from '../utils/keys';
 import { initializeDataset, type DatasetInfo } from './initializeDataset';
+import { routeKey, routeOf, type SearchRoute } from './routing';
 import {
   DEFAULT_PLACEHOLDER,
   hierarchyKey,
@@ -119,6 +120,10 @@ export interface SearchController {
    *  for the records alone: the count and the facets are the same on every page. A new query,
    *  filter, sort or setting goes back to the first page. */
   setPage(page: number): void;
+  /** Sets the query, filters, order and page at once, as an address holds them (routing.ts): what
+   *  the route leaves out is cleared. One search, on the route's page. The same route again does
+   *  nothing. */
+  applyRoute(route: SearchRoute): void;
   setDebounceDelay(ms: number): void;
   setSearchSettings(settings: Partial<SearchSettings>): void;
   fetchMoreResults(newMax: number): void;
@@ -239,6 +244,8 @@ export function createSearch(options: SearchOptions): SearchController {
   // resets the "load more" expansion back to this value rather than to the option.
   let userMaxResults = maxResults;
   let shouldFetchMore = false;
+  // A route sets the page with the rest: the flush keeps it instead of going back to the first.
+  let keepPage = false;
 
   // Agents' searches: whether they are marked, and when an agent's change last left its mark.
   let agentMarking = false;
@@ -760,6 +767,8 @@ export function createSearch(options: SearchOptions): SearchController {
 
   function flush() {
     flushScheduled = false;
+    const keep = keepPage;
+    keepPage = false;
     const now = read();
     const was = seen;
     seen = now;
@@ -792,11 +801,11 @@ export function createSearch(options: SearchOptions): SearchController {
     const reshaped = now.query !== was.query || now.allowEmptySearch !== was.allowEmptySearch ||
       now.filterRevision !== was.filterRevision || now.sortBy !== was.sortBy ||
       now.sortAscending !== was.sortAscending || (settingsChanged && !shouldFetchMore);
-    if (reshaped && now.page !== 1) {
+    if (reshaped && now.page !== 1 && !keep) {
       state = { ...state, page: undefined };
       now.page = 1;
       notify();
-    } else if (now.page !== was.page && !blocked()) {
+    } else if (now.page !== was.page && !reshaped && !blocked()) {
       void performSearch({ enableFacets: false });
     }
 
@@ -1007,6 +1016,9 @@ export function createSearch(options: SearchOptions): SearchController {
       setState(prev => (prev.valueMatch[field] === match ? prev : { ...prev, valueMatch: { ...prev.valueMatch, [field]: match } }));
     },
     setRangeFilter(field, min, max) {
+      // The same range again is no change (RangeFilterPanel sends back a range set from outside).
+      const at = state.rangeFilters[field];
+      if (at && at.min === min && at.max === max) return;
       setState(prev => ({
         ...prev,
         rangeFilters: { ...prev.rangeFilters, [field]: { min, max } },
@@ -1084,6 +1096,30 @@ export function createSearch(options: SearchOptions): SearchController {
     setPage(page) {
       const to = Math.max(1, Math.floor(page));
       setState(prev => ((prev.page ?? 1) === to ? prev : { ...prev, page: to === 1 ? undefined : to }));
+    },
+    applyRoute(route) {
+      if (routeKey(route) === routeKey(routeOf(state))) return;
+      setState(prev => {
+        const filters = route.filters ?? {};
+        const rangeFilters = route.ranges ?? {};
+        const bucketFilters = route.buckets ?? {};
+        const filtersMoved = JSON.stringify([prev.filters, prev.rangeFilters, prev.bucketFilters]) !== JSON.stringify([filters, rangeFilters, bucketFilters]);
+        keepPage = true;
+        return {
+          ...prev,
+          query: route.query ?? '',
+          filters,
+          rangeFilters,
+          bucketFilters,
+          // A filter moved searches as the visitor's own change does; the text alone searches as typing.
+          filterRevision: prev.filterRevision + (filtersMoved ? 1 : 0),
+          pick: undefined,
+          sortBy: route.sort?.field,
+          sortAscending: route.sort ? route.sort.ascending : undefined,
+          page: route.page && route.page > 1 ? route.page : undefined,
+          searchSettings: { ...prev.searchSettings, maxNumberOfRecordsToReturn: userMaxResults },
+        };
+      });
     },
     setDebounceDelay(ms) {
       setState(prev => ({ ...prev, facetDebounceDelayMillis: ms }));

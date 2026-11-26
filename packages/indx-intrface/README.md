@@ -301,6 +301,24 @@ import { SearchPagination, SearchResults } from '@indxsearch/intrface';
 
 Each page is a search for its own records, starting where the pages before it end; the count and the facets stay as they are. The page size is the provider's `maxResults`; keep `resultsPerPage` the same and turn off Load more. A new query, filter or sort goes back to the first page. A search ranks at most 5,000 records, so the pages stop there and the last one says so when the count is larger. Without React, the same is `setPage(n)` and `pageCount(state)` in `@indxsearch/intrface/core`.
 
+### The Search in the Address
+
+```typescript
+<SearchProvider routing /* ... */>
+```
+
+With `routing`, the search lives in the page's address: the text, the filters, the order and the page. Back and Forward step through what the visitor searched, a reload keeps their place, and a link opens the same search. The address reads as what it is:
+
+```
+/shop?q=running+shoes&f.brand=Nike&f.brand=Asics&r.price=50..150&sort=-rating&page=2
+```
+
+`f.` is a value filter, once per value; `r.` a range and `b.` a bucket, written `min..max`; `sort` is the field, with `-` in front for descending. Your page's own parameters stay as they are. Choosing a filter, an order or a page is a step Back returns to; typing is one step, not one per letter.
+
+`routing={{ prefix: 's1.' }}` keeps two searches on one page apart, and `routing={{ history: 'replace' }}` updates the address without adding steps, so Back leaves the page.
+
+With a router of your own (Next.js, Vue Router), use the parts instead: `routeOf(state)` and `routeToParams(route)` to write the address, `routeFromParams(params)` and the search's `applyRoute(route)` to read it.
+
 ## Full Example with Filters
 
 ```typescript
@@ -539,6 +557,8 @@ search.toggleFilter('category', 'shoes');
 search.setSort('price', true);
 ```
 
+`connectRouting(search)` keeps the search in the page's address (see [The Search in the Address](#the-search-in-the-address)); call it before `start()`, so the first search is the address's.
+
 The snapshot is the same object until something changes, so it works with any store that compares
 by reference (`useSyncExternalStore`, Svelte's `readable`, Vue's `shallowRef`). A search goes once
 the current tick is over, so changes made together are all in it.
@@ -652,6 +672,7 @@ Two optional `SearchProvider` props shape what the statistics see:
 | `enableDebugLogs` | `boolean` | ❌ | `false` | Enable detailed console logging |
 | `source` | `string` | ❌ | - | Names this search surface in the statistics (`"header"`, `"app"`); counted as usual. See [Search statistics](#search-statistics) |
 | `count` | `boolean` | ❌ | `true` | `false` keeps this page's searches and clicks out of the statistics (stored, not counted) |
+| `routing` | `boolean \| { prefix?: string; history?: 'push' \| 'replace' }` | ❌ | - | Keeps the query, filters, order and page in the page's address. See [The Search in the Address](#the-search-in-the-address) |
 
 ### SearchInput Props
 

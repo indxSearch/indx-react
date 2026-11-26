@@ -24,6 +24,8 @@ export { BucketFilterPanel } from './components/BucketFilterPanel';
 export { HierarchicalFilterPanel } from './components/HierarchicalFilterPanel';
 export type { HierarchicalFilterPanelProps } from './components/HierarchicalFilterPanel';
 export { hierarchyKey, hierarchyPath, pageCount, MAX_PAGEABLE } from './core/types';
+export { connectRouting, routeOf, routeToParams, routeFromParams, isRouteParam } from './core/routing';
+export type { SearchRoute, RoutingOptions } from './core/routing';
 export { SearchPagination } from './components/SearchPagination';
 export type { SearchPaginationProps } from './components/SearchPagination';
 export type { BucketFilterPanelProps, BucketSpec } from './components/BucketFilterPanel';

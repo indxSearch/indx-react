@@ -38,7 +38,8 @@ const server = setupServer(
 );
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
-afterEach(() => { server.resetHandlers(); sent.length = 0; mounted?.destroy(); });
+// The page keeps its search in the address (connectRouting): each test starts from a clean one.
+afterEach(() => { server.resetHandlers(); sent.length = 0; mounted?.destroy(); window.history.replaceState(null, '', '/'); });
 afterAll(() => server.close());
 
 let mounted: MountedSearch | undefined;

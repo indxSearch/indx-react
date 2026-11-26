@@ -3,6 +3,7 @@ import type { SearchMode } from '@indxsearch/indx-types';
 import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/indx-types';
 import type { SearchErrorInfo } from './searchError';
 import { createSearch, type SearchController } from '../core/createSearch';
+import { connectRouting, type RoutingOptions, type SearchRoute } from '../core/routing';
 import type {
   AskPicks,
   FacetValueHit,
@@ -47,6 +48,8 @@ export interface SearchContextType {
   /** Shows a numbered page, from 1 (SearchPagination). Optional, as setHierarchy, for providers of
    *  their own (a mock); SearchProvider always has it. */
   setPage?: (page: number) => void;
+  /** Sets the query, filters, order and page at once, from an address (routing). */
+  applyRoute?: (route: SearchRoute) => void;
   /** Runs a change an AI agent made, so the search it causes goes marked as an agent's (actor=agent)
    *  when marking is on (SearchAgent's `mark`, 25 Nov 2026). The bindings call it; a page rarely does. */
   runAsAgent?: (change: () => void) => void;
@@ -116,7 +119,12 @@ export interface SearchProviderProps {
    *  green ogre" searching "green ogre"). Called on every
    *  render with the typed text; return it unchanged to search it as typed. */
   searchTextOf?: (typed: string) => string;
-
+  /** Keeps the search in the page's address: the query, filters, order and page, so Back and
+   *  Forward step through searches, a reload keeps the place and a link opens the same search.
+   *  `true`, or the options (a prefix for two searches on one page, 'replace' to keep Back for
+   *  leaving the page). Read once when the provider mounts; a page with its own router uses
+   *  routeOf and applyRoute from the core instead. */
+  routing?: boolean | RoutingOptions;
 }
 
 /**
@@ -144,6 +152,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
   locale,
   count = true,
   searchTextOf,
+  routing,
 }) => {
   const live = { allowEmptySearch, facetDebounceDelayMillis, facetTiming, enableDebugLogs, preAuthenticatedToken, source, locale, count, searchTextOf };
   const make = () => createSearch({ url, team, dataset, maxResults, enableFacets, mode, match, candidates, ranking, ...live });
@@ -156,6 +165,15 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
   // The live options go in as they are rendered, so what is searched and what the context says
   // agree in this render; a change that searches does so in a microtask, never inside the render.
   controller.setOptions(live);
+
+  // Before start: the first search is the address's.
+  const routingOn = !!routing;
+  const prefix = typeof routing === 'object' ? routing.prefix : undefined;
+  const historyMode = typeof routing === 'object' ? routing.history : undefined;
+  useEffect(() => {
+    if (!routingOn) return;
+    return connectRouting(controller, { prefix, history: historyMode });
+  }, [controller, routingOn, prefix, historyMode]);
 
   useEffect(() => {
     if (enableDebugLogs) console.log('SearchContext mounted on client');
@@ -196,6 +214,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     setSort: controller.setSort,
     setHierarchy: controller.setHierarchy,
     setPage: controller.setPage,
+    applyRoute: controller.applyRoute,
     runAsAgent: controller.runAsAgent,
     setAgentMarking: controller.setAgentMarking,
     setDebounceDelay: controller.setDebounceDelay,

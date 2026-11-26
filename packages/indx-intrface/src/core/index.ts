@@ -5,6 +5,8 @@
 export { createSearch } from './createSearch';
 export type { SearchController, SearchOptions, LiveSearchOptions, SearchSnapshot } from './createSearch';
 export { initializeDataset } from './initializeDataset';
+export { connectRouting, routeOf, routeToParams, routeFromParams, isRouteParam } from './routing';
+export type { SearchRoute, RoutingOptions } from './routing';
 export type { DatasetInfo, InitializeOptions } from './initializeDataset';
 export { DEFAULT_PLACEHOLDER, hierarchyKey, hierarchyPath, pageCount, MAX_PAGEABLE } from './types';
 export type {

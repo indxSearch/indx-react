@@ -4,7 +4,7 @@
 //
 // Raw elements here, not systm components: systm's components are React's, and this page is the
 // case without it. page.css copies systm's values for them, on systm's tokens.
-import { createSearch, type SearchController, type SearchOptions, type SearchSnapshot } from '@indxsearch/intrface/core';
+import { connectRouting, createSearch, type SearchController, type SearchOptions, type SearchSnapshot } from '@indxsearch/intrface/core';
 
 export interface MountedSearch {
   search: SearchController;
@@ -86,6 +86,8 @@ export function mountSearch(root: HTMLElement, options: SearchOptions): MountedS
     const was = drawn?.state;
     drawn = snap;
     placeholder(snap);
+    // The text from elsewhere (the address, on Back) shows in the field; what is typed is already there.
+    if (input.value !== state.query) input.value = state.query;
 
     if (state.sortableFields !== was?.sortableFields || state.sortBy !== was?.sortBy || state.sortAscending !== was?.sortAscending) {
       sort.replaceChildren(
@@ -126,6 +128,8 @@ export function mountSearch(root: HTMLElement, options: SearchOptions): MountedS
   }
 
   const unsubscribe = search.subscribe(render);
+  // The search in the address, read before the start so the first search is the address's.
+  const unroute = connectRouting(search);
   render();
   search.start();
 
@@ -133,6 +137,7 @@ export function mountSearch(root: HTMLElement, options: SearchOptions): MountedS
     search,
     destroy() {
       unsubscribe();
+      unroute();
       search.stop();
       root.replaceChildren();
     },
