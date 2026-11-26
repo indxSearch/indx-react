@@ -32,7 +32,6 @@ import EmptyStatePage from './empty-state/page';
 import KbdPage from './kbd/page';
 import SheetPage from './sheet/page';
 import ResizablePage from './resizable/page';
-import ConsoleSidebarPage from './console-sidebar/page';
 import BasePage from './base/page';
 import FilterPanelBasePage from './filter-panel-base/page';
 import ChipPage from './chip/page';
@@ -45,13 +44,6 @@ import SearchInputPage from './search-input/page';
 import SearchResultsStatesPage from './search-results-states/page';
 import FilterPanelStatesPage from './filter-panel-states/page';
 import ValueFilterPanelPage from './value-filter-panel/page';
-import BrowsingJourneysMockup from './browsing-journeys/page';
-import StatisticsBrowsingMockup from './statistics-browsing/page';
-import SearchOrAskOffersMockup from './search-or-ask-offers/page';
-import SearchOrAskAnsweringMockup from './search-or-ask-answering/page';
-import SearchPageMockup from './search-page/page';
-import AgentSearchMockup from './agent-search/page';
-import ComposingSearchMockup from './composing-search/page';
 import RangeFilterPanelPage from './range-filter-panel/page';
 import BucketFilterPanelPage from './bucket-filter-panel/page';
 import SortByPanelPage from './sort-by-panel/page';
@@ -71,8 +63,6 @@ import PatternsPage from './patterns/page';
 import ColorsPage from './colors/page';
 import ChartPage from './chart/page';
 import SparklinePage from './sparkline/page';
-import DatasetCardPage from './dataset-card/page';
-import QuestionSuggestionsPage from './question-suggestions/page';
 import TextareaPage from './textarea/page';
 import ModalPage from './modal/page';
 import PortalContainerPage from './portal-container/page';
@@ -83,30 +73,14 @@ import SearchSettingsPanelPage from './search-settings-panel/page';
 import SearchErrorBoundaryPage from './search-error-boundary/page';
 import CodeCopyPage from './code-copy/page';
 import SearchOrAskPage from './search-or-ask/page';
-import PreviewRangesPage from './preview-ranges/page';
 import SkeletonPage from './skeleton/page';
 import ShimmerTextPage from './shimmer-text/page';
 import ScoreMeterPage from './score-meter/page';
 import StepProgressPage from './step-progress/page';
 import IciclePage from './icicle/page';
 import StatPage from './stat/page';
-import DatasetPageMockup from './dataset-page/page';
-import RecordsBrowserMockup from './records-browser/page';
 import AiPicksMockup from './ai-picks/page';
-import AdminTeamsMockup from './admin-teams/page';
-import PortalOnboardingMockup from './portal-onboarding/page';
-import PortalSupportMockup from './portal-support/page';
-import AdminLicenseMockup from './admin-license/page';
-import SecurityUpdateMockup from './security-update/page';
-import SupportMockup from './support/page';
-import ObservrAgentMockup from './observr-agent/page';
-import RecommendationsMockup from './recommendations/page';
-import FieldProfilesMockup from './field-profiles/page';
-import TextRulesMockup from './text-rules/page';
-import ConsoleShellMockup from './console-shell/page';
 import AskPanelPage from './ask-panel/page';
-import AnalyticsDashboardPage from './analytics-dashboard/page';
-import GetStartedMockup from './get-started/page';
 
 export default function App() {
   return (
@@ -142,7 +116,6 @@ export default function App() {
         <Route path="/kbd" element={<KbdPage />} />
         <Route path="/sheet" element={<SheetPage />} />
         <Route path="/resizable" element={<ResizablePage />} />
-        <Route path="/console-sidebar" element={<ConsoleSidebarPage />} />
         <Route path="/base" element={<BasePage />} />
         <Route path="/filter-panel-base" element={<FilterPanelBasePage />} />
         <Route path="/chip" element={<ChipPage />} />
@@ -163,13 +136,6 @@ export default function App() {
         <Route path="/search-results-states" element={<SearchResultsStatesPage />} />
         <Route path="/filter-panel-states" element={<FilterPanelStatesPage />} />
         <Route path="/value-filter-panel" element={<ValueFilterPanelPage />} />
-        <Route path="/browsing-journeys" element={<BrowsingJourneysMockup />} />
-        <Route path="/statistics-browsing" element={<StatisticsBrowsingMockup />} />
-        <Route path="/search-or-ask-offers" element={<SearchOrAskOffersMockup />} />
-        <Route path="/search-or-ask-answering" element={<SearchOrAskAnsweringMockup />} />
-        <Route path="/search-page" element={<SearchPageMockup />} />
-        <Route path="/agent-search" element={<AgentSearchMockup />} />
-        <Route path="/composing-search" element={<ComposingSearchMockup />} />
         <Route path="/range-filter-panel" element={<RangeFilterPanelPage />} />
         <Route path="/bucket-filter-panel" element={<BucketFilterPanelPage />} />
         <Route path="/sort-by-panel" element={<SortByPanelPage />} />
@@ -181,8 +147,6 @@ export default function App() {
         <Route path="/colors" element={<ColorsPage />} />
         <Route path="/chart" element={<ChartPage />} />
         <Route path="/sparkline" element={<SparklinePage />} />
-        <Route path="/dataset-card" element={<DatasetCardPage />} />
-        <Route path="/question-suggestions" element={<QuestionSuggestionsPage />} />
         <Route path="/textarea" element={<TextareaPage />} />
         <Route path="/modal" element={<ModalPage />} />
         <Route path="/portal-container" element={<PortalContainerPage />} />
@@ -193,30 +157,14 @@ export default function App() {
         <Route path="/search-error-boundary" element={<SearchErrorBoundaryPage />} />
         <Route path="/code-copy" element={<CodeCopyPage />} />
         <Route path="/search-or-ask" element={<SearchOrAskPage />} />
-        <Route path="/preview-ranges" element={<PreviewRangesPage />} />
         <Route path="/skeleton" element={<SkeletonPage />} />
         <Route path="/shimmer-text" element={<ShimmerTextPage />} />
         <Route path="/score-meter" element={<ScoreMeterPage />} />
         <Route path="/step-progress" element={<StepProgressPage />} />
         <Route path="/icicle" element={<IciclePage />} />
         <Route path="/stat" element={<StatPage />} />
-        <Route path="/dataset-page" element={<DatasetPageMockup />} />
-        <Route path="/records-browser" element={<RecordsBrowserMockup />} />
         <Route path="/ai-picks" element={<AiPicksMockup />} />
-        <Route path="/admin-teams" element={<AdminTeamsMockup />} />
-        <Route path="/portal-onboarding" element={<PortalOnboardingMockup />} />
-        <Route path="/portal-support" element={<PortalSupportMockup />} />
-        <Route path="/admin-license" element={<AdminLicenseMockup />} />
-        <Route path="/security-update" element={<SecurityUpdateMockup />} />
-        <Route path="/support" element={<SupportMockup />} />
-        <Route path="/observr-agent" element={<ObservrAgentMockup />} />
-        <Route path="/recommendations" element={<RecommendationsMockup />} />
-        <Route path="/field-profiles" element={<FieldProfilesMockup />} />
-        <Route path="/text-rules" element={<TextRulesMockup />} />
-        <Route path="/console-shell" element={<ConsoleShellMockup />} />
         <Route path="/ask-panel" element={<AskPanelPage />} />
-        <Route path="/analytics-dashboard" element={<AnalyticsDashboardPage />} />
-        <Route path="/get-started" element={<GetStartedMockup />} />
       </Routes>
     </Layout>
   );
