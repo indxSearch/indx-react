@@ -8,9 +8,10 @@
 // with it. Each panel then shows what the search gives it, and the dataset's values without counts
 // when it gives nothing.
 
-/** How a field is filtered: a list of values, a range, an on/off switch, or a category menu over
- *  level fields. */
-export type FilterKind = 'values' | 'range' | 'toggle' | 'hierarchy';
+/** How a field is filtered: a list of values (as checkboxes, or as buttons), a range or buckets of a
+ *  number, an on/off switch, or a category menu over level fields. The rules here choose values,
+ *  range, toggle and hierarchy; buttons and buckets are an owner's choice in the console's Filters. */
+export type FilterKind = 'values' | 'buttons' | 'range' | 'buckets' | 'toggle' | 'hierarchy';
 
 export interface PlannedFilter {
   /** The field, or for a hierarchy its top level. */
@@ -22,6 +23,8 @@ export interface PlannedFilter {
   label: string;
   /** Distinct values over the dataset (values, toggle); undefined when the start's search gave none. */
   valueCount?: number;
+  /** Buckets: the lower edge of each, the last closing the final one. */
+  edges?: number[];
 }
 
 export interface FilterPlanOptions {

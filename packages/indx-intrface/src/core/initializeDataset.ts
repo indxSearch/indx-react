@@ -10,6 +10,9 @@ export interface DatasetInfo {
   /** Every facetable field's values over the whole dataset, with their counts, from the blank
    *  search at the start: what AutoFilters plans its panels from (26 Nov 2026). */
   initialFacets: Record<string, { key: string; value: number | null }[]>;
+  /** The dataset's filters as its owner set them in the console (GET filter-setup, 26 Nov 2026): what
+   *  AutoFilters shows. Null when the server has no such route (an older one) or refused it. */
+  filterPlan: import('./filterPlan').PlannedFilter[] | null;
   filterableFields: string[];
   facetableFields: string[];
   sortableFields: string[];
@@ -165,6 +168,12 @@ export async function initializeDataset({
         '- every selected value will be sent as a value filter');
     }
 
+    // The owner's filters, read beside the blank search; a server without the route answers 404.
+    const filterPlanRes: Promise<DatasetInfo['filterPlan']> = authFetch(`${url}/api/teams/${team}/datasets/${dataset}/filter-setup`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(plan => (Array.isArray(plan) ? plan : null))
+      .catch(() => null);
+
     // Initial blank search to get global facet bounds
     let blankSearchData: any = { facets: {} };
     try {
@@ -220,6 +229,7 @@ export async function initializeDataset({
     return {
       initialFacetStats: newFacetStats,
       initialFacetKeys: extractedFacetKeys,
+      filterPlan: await filterPlanRes,
       initialFacets: Object.fromEntries(Object.entries(blankSearchData.facets ?? {}).filter(([, v]) => Array.isArray(v))) as DatasetInfo['initialFacets'],
       filterableFields: filterable || [],
       facetableFields: facetable || [],

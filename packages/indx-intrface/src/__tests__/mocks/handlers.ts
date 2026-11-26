@@ -13,6 +13,8 @@ export const handlers = [
   http.put(DS_BASE, () =>
     HttpResponse.json({}, { status: 201 })),
 
+  // The owner's filters (GET filter-setup, 26 Nov 2026): none by default, as on a server without the route.
+  http.get(`*/api/teams/:team/datasets/:dataset/filter-setup`, () => new HttpResponse(null, { status: 404 })),
   http.get(`${DS_BASE}/status`, () =>
     HttpResponse.json({ systemState: 'Ready', documentCount: 100 })),
 

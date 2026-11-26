@@ -86,8 +86,9 @@ describe('AutoFilters', () => {
     sku: many(300, 'SKU-'),
   };
 
-  function serve(searchFacets: () => object) {
+  function serve(searchFacets: () => object, plan?: object[]) {
     let searches = 0;
+    if (plan) server.use(http.get(`${DS}/filter-setup`, () => HttpResponse.json(plan)));
     server.use(
       http.get(`${DS}/fields/filterable`, () => HttpResponse.json(['colour', 'in_stock', 'sku'])),
       http.get(`${DS}/fields/facetable`, () => HttpResponse.json(['colour', 'in_stock', 'sku'])),
@@ -120,6 +121,27 @@ describe('AutoFilters', () => {
     // The SKUs are too many to be a filter.
     expect(screen.queryByText('Sku')).toBeNull();
     await waitFor(() => expect(ctx.state.filterDescriptions?.colour?.label).toBe('Colour'));
+  });
+
+  it('shows the owner\'s filters from the console, in their order, names and panels', async () => {
+    serve(() => FACETS, [
+      { field: 'in_stock', kind: 'toggle', label: 'Available now' },
+      { field: 'colour', kind: 'buttons', label: 'Colour of it', valueCount: 2 },
+    ]);
+    render(
+      <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="t" allowEmptySearch>
+        <Grab />
+        <AutoFilters labels={{ in_stock: 'In stock' }} />
+      </SearchProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('Colour of it')).toBeTruthy());
+    // The page's own name wins over the owner's.
+    expect(screen.getByText('In stock')).toBeTruthy();
+    expect(screen.queryByText('Available now')).toBeNull();
+    // Buttons, in the owner's order: the switch first.
+    expect(screen.getByRole('button', { name: /red/ })).toBeTruthy();
+    const text = document.body.textContent ?? '';
+    expect(text.indexOf('In stock')).toBeLessThan(text.indexOf('Colour of it'));
   });
 
   it('keeps its panels when a search comes back without facets, with the dataset\'s values', async () => {
