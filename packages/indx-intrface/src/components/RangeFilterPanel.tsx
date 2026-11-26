@@ -1,5 +1,6 @@
 import React from 'react';
 import { useSearchContext } from '../context/SearchContext';
+import { useDescribeFilter } from '../hooks/useDescribeFilter';
 import { Slider, InputField, FilterPanelBase } from '@indxsearch/systm';
 import type { StepMarks } from '@indxsearch/systm';
 import styles from './RangeFilterPanel.module.css';
@@ -66,6 +67,7 @@ export const RangeFilterPanel: React.FC<RangeFilterPanelProps> = ({
   } = useSearchContext();
 
   const control = controlProp ?? displayType ?? 'input';
+  useDescribeFilter(field, { label });
 
   // 1) Query-specific bounds (updates only when query text changes)
   const hasRealBounds = rangeBounds?.[field] !== undefined;

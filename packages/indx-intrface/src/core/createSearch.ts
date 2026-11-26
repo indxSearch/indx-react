@@ -23,6 +23,7 @@ import {
   type AskPicks,
   type FacetPick,
   type FacetValueHit,
+  type FilterDescription,
   type NumericRange,
   type SearchResult,
   type SearchSettings,
@@ -106,6 +107,9 @@ export interface SearchController {
   setQuery(query: string): void;
   toggleFilter(field: string, value: string, exclusive?: boolean, pickedFrom?: { text: string; fallback: boolean }): void;
   setValueMatch(field: string, match: ValueMatch): void;
+  /** How a panel names its field's filters (the chips of ActiveFiltersPanel); undefined takes the
+   *  description away. Never searches. */
+  describeFilter(field: string, description: FilterDescription | undefined): void;
   setRangeFilter(field: string, min: number, max: number): void;
   resetFilters(): void;
   resetSingleFilter(field: string, value: string, isUserAction?: boolean): void;
@@ -1014,6 +1018,16 @@ export function createSearch(options: SearchOptions): SearchController {
     },
     setValueMatch(field, match) {
       setState(prev => (prev.valueMatch[field] === match ? prev : { ...prev, valueMatch: { ...prev.valueMatch, [field]: match } }));
+    },
+    describeFilter(field, description) {
+      setState(prev => {
+        const held = prev.filterDescriptions?.[field];
+        if (JSON.stringify(held) === JSON.stringify(description)) return prev;
+        const filterDescriptions = { ...prev.filterDescriptions };
+        if (description) filterDescriptions[field] = description;
+        else delete filterDescriptions[field];
+        return { ...prev, filterDescriptions };
+      });
     },
     setRangeFilter(field, min, max) {
       // The same range again is no change (RangeFilterPanel sends back a range set from outside).

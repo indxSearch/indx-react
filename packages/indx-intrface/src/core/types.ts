@@ -82,6 +82,18 @@ export interface SearchState {
    *  visitor chose (maxResults, or setSearchSettings'). A new query, filter, sort or setting goes
    *  back to the first (26 Nov 2026). */
   page?: number;
+  /** How the page's filter panels name their fields' filters, for ActiveFiltersPanel's chips:
+   *  each panel describes its own field while it is shown (describeFilter). Read by nothing that
+   *  searches (26 Nov 2026). */
+  filterDescriptions?: Record<string, FilterDescription>;
+}
+
+/** What a filter panel says about its field: the name it shows, whether it is a toggle (a chip
+ *  is then the name alone), and the names of its buckets with the ranges they filter on. */
+export interface FilterDescription {
+  label?: string;
+  toggle?: boolean;
+  buckets?: { min: number; max: number; label: string }[];
 }
 
 /** A value ticked from its facet's own search field: the statistics' Journeys show it as a step,

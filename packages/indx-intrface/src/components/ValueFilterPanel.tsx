@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import styles from './ValueFilterPanel.module.css';
 import { useSearchContext } from '../context/SearchContext';
+import { useDescribeFilter } from '../hooks/useDescribeFilter';
 import { Checkbox, Button, ToggleSwitch, RadioButton, FilterPanelBase, SearchField } from '@indxsearch/systm';
 import { FilterPanelSkeleton } from './FilterPanelSkeleton';
 import { FilterPanelNotice } from './FilterPanelNotice';
@@ -94,6 +95,7 @@ export const ValueFilterPanel: React.FC<ValueFilterPanelProps> = ({
   useEffect(() => {
     setValueMatch(field, effectiveMatch);
   }, [field, effectiveMatch, setValueMatch]);
+  useDescribeFilter(field, { label, toggle: control === 'toggle' || undefined });
 
   const preservedFacetValuesRef = useRef<Record<string, number | null> | null>(null);
   const [visibleCount, setVisibleCount] = useState(limit);

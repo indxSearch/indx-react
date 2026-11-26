@@ -7,6 +7,7 @@ import { connectRouting, type RoutingOptions, type SearchRoute } from '../core/r
 import type {
   AskPicks,
   FacetValueHit,
+  FilterDescription,
   NumericRange,
   SearchResult,
   SearchSettings,
@@ -33,6 +34,7 @@ export interface SearchContextType {
   authenticatedFetch: (url: string, options?: RequestInit) => Promise<Response>;
   setQuery: (query: string) => void; // Updates the search query text
   toggleFilter: (field: string, value: string, exclusive?: boolean, pickedFrom?: { text: string; fallback: boolean }) => void; // Toggles a value on a field. `exclusive` makes it single-select: the value replaces the selection, and clicking the selected value clears it. `pickedFrom`: the value was found by typing into the facet's own search field (ValueFilterPanel), reported with the search the tick makes
+  describeFilter: (field: string, description: FilterDescription | undefined) => void; // How a panel names its field's filters, for ActiveFiltersPanel's chips
   setValueMatch: (field: string, match: ValueMatch) => void; // How several selected values on one field combine: 'all' (AND) or 'any' (OR)
   setRangeFilter: (field: string, min: number, max: number) => void; // Sets min/max values for a range filter
   resetFilters: () => void; // Clears all active filters and range filters
@@ -205,6 +207,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     setQuery: controller.setQuery,
     toggleFilter: controller.toggleFilter,
     setValueMatch: controller.setValueMatch,
+    describeFilter: controller.describeFilter,
     setRangeFilter: controller.setRangeFilter,
     resetFilters: controller.resetFilters,
     resetSingleFilter: controller.resetSingleFilter,

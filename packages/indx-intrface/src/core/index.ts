@@ -11,7 +11,7 @@ export type { DatasetInfo, InitializeOptions } from './initializeDataset';
 export { DEFAULT_PLACEHOLDER, hierarchyKey, hierarchyPath, pageCount, MAX_PAGEABLE } from './types';
 export type {
   SearchState, SearchSettings, SearchResult, FacetPick, FacetValueHit, NumericRange, ValueMatch,
-  AskPick, AskPicks, AskFilters,
+  AskPick, AskPicks, AskFilters, FilterDescription,
 } from './types';
 export { IndxApiError } from '../context/IndxApiError';
 export { describeSearchError, SearchSetupError } from '../context/searchError';

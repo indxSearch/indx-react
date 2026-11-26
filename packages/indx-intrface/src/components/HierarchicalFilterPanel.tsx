@@ -3,6 +3,7 @@ import { Button, FilterPanelBase } from '@indxsearch/systm';
 import { Chevron_down, Chevron_right } from '@indxsearch/pixl';
 import styles from './HierarchicalFilterPanel.module.css';
 import { useSearchContext } from '../context/SearchContext';
+import { useDescribeFilter } from '../hooks/useDescribeFilter';
 import { hierarchyPath } from '../core/types';
 import { FilterPanelSkeleton } from './FilterPanelSkeleton';
 import { FilterPanelNotice } from './FilterPanelNotice';
@@ -45,6 +46,7 @@ export const HierarchicalFilterPanel: React.FC<HierarchicalFilterPanelProps> = (
 }) => {
   const { state, isFetchingInitial, authError, allowEmptySearch, setHierarchy } = useSearchContext();
   const { facets, filters, filterableFields, facetableFields, query } = state;
+  useDescribeFilter(fields, { label });
   // How many values each list shows, by its place in the tree; new counts start them all again.
   const [shown, setShown] = useState<Record<string, number>>({});
   useEffect(() => { setShown({}); }, [facets]);

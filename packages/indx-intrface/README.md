@@ -286,7 +286,10 @@ from `@indxsearch/intrface/core`.
 import { ActiveFiltersPanel } from '@indxsearch/intrface';
 
 <ActiveFiltersPanel />
+<ActiveFiltersPanel layout="row" labels={{ type1: 'Type' }} />
 ```
+
+A chip for every filter in use, each one taking itself away, and Clear all. A chip names the field as its filter panel does (the panel's `label`), a bucket by its name ("Under 50") and a toggle by the field alone ("In stock"); `labels` names a field no panel shows, and wins over the panel's. `layout="row"` gives the chips alone, for a row above the results, without the panel and its title. Without React, the names are in `state.filterDescriptions`, which each panel fills through `describeFilter`.
 
 ### Numbered Pages
 
@@ -396,7 +399,7 @@ than style one. Three recipes:
       <ValueFilterPanel field="genres" label="Genres" />
       <SortByPanel startCollapsed />
     </>}
-    above={<ActiveFiltersPanel />}
+    above={<ActiveFiltersPanel layout="row" />}
     results={<SearchResults>{film => <h3>{film.title}</h3>}</SearchResults>} />
 </SearchProvider>
 

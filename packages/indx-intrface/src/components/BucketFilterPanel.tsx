@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import styles from './BucketFilterPanel.module.css';
 import { useSearchContext } from '../context/SearchContext';
+import { useDescribeFilter } from '../hooks/useDescribeFilter';
 import type { NumericRange } from '../context/SearchContext';
 import { Checkbox, Button, RadioButton, FilterPanelBase } from '@indxsearch/systm';
 import { FilterPanelSkeleton } from './FilterPanelSkeleton';
@@ -144,6 +145,7 @@ export const BucketFilterPanel: React.FC<BucketFilterPanelProps> = ({
     }
     return [];
   }, [bucketSpecs, width, bounds, step]);
+  useDescribeFilter(field, { label, buckets: buckets.map(b => ({ min: b.range.min, max: b.range.max, label: b.label })) });
 
   // Every bucket on this field is its own range; two can never both hold a
   // value, so the panel's own counts must come from a search that leaves its

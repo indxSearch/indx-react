@@ -105,6 +105,16 @@ export function MockSearchProvider({
   const [filters, setFilters] = useState<Record<string, string[]>>(initialFilters);
   const [rangeFilters, setRangeFiltersState] = useState<Record<string, { min: number; max: number }>>(initialRangeFilters);
   const [bucketFilters, setBucketFilters] = useState<Record<string, NumericRange[]>>({});
+  // What the panels say about their fields, as the core keeps it: ActiveFiltersPanel names its chips by it.
+  const [filterDescriptions, setFilterDescriptions] = useState<NonNullable<SearchContextType['state']['filterDescriptions']>>({});
+  const describeFilter: SearchContextType['describeFilter'] = (field, description) => {
+    setFilterDescriptions(prev => {
+      if (JSON.stringify(prev[field]) === JSON.stringify(description)) return prev;
+      const next = { ...prev };
+      if (description) next[field] = description; else delete next[field];
+      return next;
+    });
+  };
   const [sortBy, setSortBy] = useState<string | null>(null);
   const [sortAscending, setSortAscending] = useState(true);
   // Kept, so a panel that changes them (SearchSettingsPanel) shows its own changes.
@@ -165,6 +175,7 @@ export function MockSearchProvider({
       fieldTypes: {},
       rangeFilters,
       bucketFilters,
+      filterDescriptions,
       filterRevision: 0,
       fieldsSeeded: true,
       rangeBounds,
@@ -205,6 +216,7 @@ export function MockSearchProvider({
     setQuery,
     toggleFilter,
     setValueMatch: () => {},
+    describeFilter,
     setRangeFilter,
     resetRangeFilter,
     toggleBucketFilter,
