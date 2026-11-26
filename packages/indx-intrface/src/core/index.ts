@@ -1,0 +1,16 @@
+// @indxsearch/intrface/core: the search with no framework (25 Nov 2026). createSearch holds the
+// state and decides when to search; an adapter subscribes and renders. React's adapter is
+// SearchProvider in the main entry; this entry imports no React and no CSS, so a Vue, Svelte or
+// plain-page integration can use it alone.
+export { createSearch } from './createSearch';
+export type { SearchController, SearchOptions, LiveSearchOptions, SearchSnapshot } from './createSearch';
+export { initializeDataset } from './initializeDataset';
+export type { DatasetInfo, InitializeOptions } from './initializeDataset';
+export { DEFAULT_PLACEHOLDER, hierarchyKey, hierarchyPath, pageCount, MAX_PAGEABLE } from './types';
+export type {
+  SearchState, SearchSettings, SearchResult, FacetPick, FacetValueHit, NumericRange, ValueMatch,
+  AskPick, AskPicks, AskFilters,
+} from './types';
+export { IndxApiError } from '../context/IndxApiError';
+export { describeSearchError, SearchSetupError } from '../context/searchError';
+export type { SearchErrorInfo, SearchErrorKind } from '../context/searchError';

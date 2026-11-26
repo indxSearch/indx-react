@@ -147,7 +147,7 @@ export const BucketFilterPanel: React.FC<BucketFilterPanelProps> = ({
 
   // Every bucket on this field is its own range; two can never both hold a
   // value, so the panel's own counts must come from a search that leaves its
-  // selection out. useSearchExecution does that for any field with selected
+  // selection out. the search (createSearch) does that for any field with selected
   // buckets, so there is nothing to register here.
 
   // Startup failed: no search will run, so the facets never arrive and the field lists are empty.

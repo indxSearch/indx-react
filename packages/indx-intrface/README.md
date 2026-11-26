@@ -265,6 +265,21 @@ import { BucketFilterPanel } from '@indxsearch/intrface';
 
 Each bucket is a range filter. Selected buckets on one field are ORed, so ticking two widens the result; across fields they AND as usual. Counts are summed from the field's facet values, so the field must be facetable for counts to show (filterable is enough for the filter itself).
 
+### Hierarchical Filters (Categories)
+
+A category tree over one Filterable and Facetable field per level, from the top. Choosing a category
+filters to it and opens its children; choosing it again goes back to its parent, and the other
+categories at each level stay with their counts.
+
+```tsx
+<HierarchicalFilterPanel label="Category" fields={['category.lvl0', 'category.lvl1', 'category.lvl2']} />
+```
+
+A level may hold its own name ("Shoes") or the whole path ("Clothing > Shoes"); for the second, set
+`separator=" > "` and the menu shows the last part. `limit` (10), `sortBy` (`'count'` or `'name'`)
+and `showCount` work as on `ValueFilterPanel`. Without React: `search.setHierarchy(fields, path)`
+from `@indxsearch/intrface/core`.
+
 ### Active Filters Display
 
 ```typescript
@@ -272,6 +287,19 @@ import { ActiveFiltersPanel } from '@indxsearch/intrface';
 
 <ActiveFiltersPanel />
 ```
+
+### Numbered Pages
+
+```typescript
+import { SearchPagination, SearchResults } from '@indxsearch/intrface';
+
+<SearchProvider maxResults={20} /* ... */>
+  <SearchResults resultsPerPage={20} loadMore={false}>{/* ... */}</SearchResults>
+  <SearchPagination onPageChange={() => window.scrollTo({ top: 0 })} />
+</SearchProvider>
+```
+
+Each page is a search for its own records, starting where the pages before it end; the count and the facets stay as they are. The page size is the provider's `maxResults`; keep `resultsPerPage` the same and turn off Load more. A new query, filter or sort goes back to the first page. A search ranks at most 5,000 records, so the pages stop there and the last one says so when the count is larger. Without React, the same is `setPage(n)` and `pageCount(state)` in `@indxsearch/intrface/core`.
 
 ## Full Example with Filters
 
@@ -483,6 +511,38 @@ const flow = useAskFlow({ searchOrAsk: sor });
 {flow.waiting ? <p>The assistant is searching…</p> : <SearchResults searchOrAsk={sor} />}
 ```
 
+## Without React: `@indxsearch/intrface/core`
+
+The search itself is not tied to React. `createSearch` holds the text, the filters, the order and
+the results, sends the searches and drops the answers that came too late. `SearchProvider` is a thin
+layer over it, and a Vue, Svelte or plain-page integration is the same: subscribe, render the
+snapshot, call the actions. This entry imports no React and no styles.
+
+```ts
+import { createSearch } from '@indxsearch/intrface/core';
+
+const search = createSearch({
+  url: 'https://your-indx-server',
+  team: 'your-team',
+  dataset: 'products',
+  preAuthenticatedToken: token,
+});
+
+search.subscribe(() => {
+  const { state, isFetchingInitial } = search.getSnapshot();
+  render(state.results, state.facets, isFetchingInitial);
+});
+search.start();
+
+input.addEventListener('input', e => search.setQuery((e.target as HTMLInputElement).value));
+search.toggleFilter('category', 'shoes');
+search.setSort('price', true);
+```
+
+The snapshot is the same object until something changes, so it works with any store that compares
+by reference (`useSyncExternalStore`, Svelte's `readable`, Vue's `shallowRef`). A search goes once
+the current tick is over, so changes made together are all in it.
+
 ## For AI agents: `@indxsearch/intrface/agent`
 
 *Experimental.* AI agents are starting to search and shop on sites: a site's own assistant, or the
@@ -611,6 +671,7 @@ Two optional `SearchProvider` props shape what the statistics see:
 |------|------|----------|-------------|
 | `fields` | `string[]` | ✅ | Document fields to fetch |
 | `resultsPerPage` | `number` | ✅ | Results per page |
+| `loadMore` | `boolean` | ❌ | The Load more button under the list. Default `true`; `false` where `SearchPagination` pages the list |
 | `parseArrayStrings` | `boolean` | ❌ | Convert string fields holding a JSON (`["a","b"]`) or Python-style (`['a', 'b']`) list literal into a `string[]` before `children` sees them. Default `false`; other strings are never altered. |
 | `children` | `(item: any, meta: SearchResultMeta) => ReactNode` | ✅ | Render function for each result. `meta.result` is the result (key, score, `position`) and `meta.select()` reports that the visitor chose it; see [Search statistics](#search-statistics) |
 

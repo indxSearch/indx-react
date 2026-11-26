@@ -77,6 +77,11 @@
       "import": "./dist/agent.es.js",
       "require": "./dist/agent.cjs.js"
     },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core.es.js",
+      "require": "./dist/core.cjs.js"
+    },
     "./styles.css": "./dist/intrface.css"
   },
   "dependencies": {

@@ -21,6 +21,11 @@ export type { FilterPanelSkeletonProps } from './components/FilterPanelSkeleton'
 export { ValueFilterPanel } from './components/ValueFilterPanel';
 export { RangeFilterPanel } from './components/RangeFilterPanel';
 export { BucketFilterPanel } from './components/BucketFilterPanel';
+export { HierarchicalFilterPanel } from './components/HierarchicalFilterPanel';
+export type { HierarchicalFilterPanelProps } from './components/HierarchicalFilterPanel';
+export { hierarchyKey, hierarchyPath, pageCount, MAX_PAGEABLE } from './core/types';
+export { SearchPagination } from './components/SearchPagination';
+export type { SearchPaginationProps } from './components/SearchPagination';
 export type { BucketFilterPanelProps, BucketSpec } from './components/BucketFilterPanel';
 export { ActiveFiltersPanel } from './components/ActiveFiltersPanel';
 export { SortByPanel } from './components/SortByPanel';

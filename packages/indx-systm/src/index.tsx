@@ -22,6 +22,7 @@ export { Table, TableHeader, TableRow, TableCell, TableValue, TableIcon } from '
 export { Tabs, type TabItem, type TabsProps } from './components/Tabs/Tabs';
 export { SegmentedControl, type SegmentedControlProps, type SegmentedItem, type SegmentedSize } from './components/SegmentedControl/SegmentedControl';
 export { Breadcrumbs, type BreadcrumbItem, type BreadcrumbsProps } from './components/Breadcrumbs/Breadcrumbs';
+export { Pagination, paginationItems, type PaginationProps } from './components/Pagination/Pagination';
 export { ProgressBar, type ProgressBarProps } from './components/ProgressBar/ProgressBar';
 export { BarMeter, type BarMeterProps, type BarMeterShape, type BarMeterSegment, type BarMeterZone } from './components/BarMeter/BarMeter';
 export { Waffle, allocateCells, type WaffleProps, type WaffleSegment } from './components/Waffle/Waffle';

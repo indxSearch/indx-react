@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchContext } from '../context/SearchContext';
 import { readSse, statisticsParams } from '../utils/searchOrAsk';
 import { keyBody, recordKey } from '../utils/keys';
+import type { AskPick, AskPicks, AskFilters } from '../core/types';
+
+export type { AskPick, AskPicks, AskFilters };
 
 /** A record the answer may use, numbered as the answer cites it ([n]). */
 export interface AskSource {
@@ -19,27 +22,6 @@ export interface AskTurn {
   /** On a catalogue, the list that turn put on the page, a search or the assistant's picks: a
    *  follow-up is about it. */
   shown?: { filters?: AskFilters['filters']; text?: string; sort?: AskFilters['sort']; picks?: { documentKey: number; key?: string; title: string }[] };
-}
-
-/** A record the assistant picked for the page's list, numbered as the answer cites it ([n]), with
- *  why it was picked. */
-export interface AskPick {
-  n: number;
-  documentKey: number;
-  /** The key as text (6.0); look a text key up by it. */
-  key?: string;
-  title: string;
-  why: string;
-}
-
-/** On a catalogue, the records the assistant picked by reading them: the page's list while the
- *  conversation is open. `search` is the search behind them when the visitor asked for all of
- *  something (every private school in a town), so the page can offer all it found. `askId` names
- *  the answer, for reporting a pick that is opened. */
-export interface AskPicks {
-  picks: AskPick[];
-  search?: AskFilters | null;
-  askId?: string;
 }
 
 export type AskStatus = 'idle' | 'searching' | 'writing' | 'answered' | 'error' | 'limited';
@@ -82,17 +64,6 @@ export interface AskStep {
   search?: AskFilters & { filter?: string | null };
   /** For `pick`: how many records it picked. */
   count?: number;
-}
-
-/** What a catalogue's description was searched with: filters, words no filter covers, and the count. */
-export interface AskFilters {
-  filters: { field: string; value?: string | null; min?: number | null; max?: number | null }[];
-  text: string;
-  /** An order the description asked for ("the largest"): a Sortable field. */
-  sort?: { field: string; descending: boolean } | null;
-  found: number;
-  /** True when the count is a cap: there are more. */
-  more: boolean;
 }
 
 const IDLE: AskState = { question: '', status: 'idle', answer: '', sources: [], steps: [], stepDetails: [] };

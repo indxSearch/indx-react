@@ -664,3 +664,49 @@ describe('facets in flight', () => {
     expect(s.facetBodies.length).toBe(atStart);
   });
 });
+
+// ─── The adapter (25 Nov 2026) ──────────────────────────────────────────────
+
+describe('SearchProvider over createSearch', () => {
+  it('survives StrictMode: opens the dataset once and searches what is typed', async () => {
+    let statusCalls = 0;
+    server.use(http.get('http://localhost/api/teams/team/datasets/test/status', () => {
+      statusCalls++;
+      return HttpResponse.json({ systemState: 'Ready', documentCount: 100 });
+    }));
+    const { result } = renderHook(() => useSearchContext(), {
+      wrapper: ({ children }) => (
+        <React.StrictMode>
+          <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="test-token" enableFacets={false}>
+            {children}
+          </SearchProvider>
+        </React.StrictMode>
+      ),
+    });
+    await waitForAuth(result);
+    expect(statusCalls).toBe(1);
+    act(() => result.current.setQuery('shoe'));
+    await waitFor(() => expect(result.current.state.results?.length).toBeGreaterThan(0));
+  });
+
+  it('a new dataset is a new search', async () => {
+    const seen: string[] = [];
+    server.use(http.get('http://localhost/api/teams/team/datasets/:ds/status', ({ params }) => {
+      seen.push(params.ds as string);
+      return HttpResponse.json({ systemState: 'Ready', documentCount: 100 });
+    }));
+    let ds = 'test';
+    const { result, rerender } = renderHook(() => useSearchContext(), {
+      wrapper: ({ children }) => (
+        <SearchProvider url="http://localhost" team="team" dataset={ds} preAuthenticatedToken="test-token" enableFacets={false}>
+          {children}
+        </SearchProvider>
+      ),
+    });
+    await waitForAuth(result);
+    ds = 'other';
+    rerender();
+    await waitFor(() => expect(seen).toEqual(['test', 'other']));
+    expect(result.current.dataset).toBe('other');
+  });
+});

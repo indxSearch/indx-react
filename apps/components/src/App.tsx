@@ -46,6 +46,9 @@ import FilterPanelStatesPage from './filter-panel-states/page';
 import ValueFilterPanelPage from './value-filter-panel/page';
 import RangeFilterPanelPage from './range-filter-panel/page';
 import BucketFilterPanelPage from './bucket-filter-panel/page';
+import HierarchicalFilterPanelPage from './hierarchical-filter-panel/page';
+import PaginationPage from './pagination/page';
+import SearchPaginationPage from './search-pagination/page';
 import SortByPanelPage from './sort-by-panel/page';
 import ActiveFiltersPanelPage from './active-filters-panel/page';
 import FilterPanelSkeletonPage from './filter-panel-skeleton/page';
@@ -138,6 +141,9 @@ export default function App() {
         <Route path="/value-filter-panel" element={<ValueFilterPanelPage />} />
         <Route path="/range-filter-panel" element={<RangeFilterPanelPage />} />
         <Route path="/bucket-filter-panel" element={<BucketFilterPanelPage />} />
+        <Route path="/hierarchical-filter-panel" element={<HierarchicalFilterPanelPage />} />
+        <Route path="/pagination" element={<PaginationPage />} />
+        <Route path="/search-pagination" element={<SearchPaginationPage />} />
         <Route path="/sort-by-panel" element={<SortByPanelPage />} />
         <Route path="/active-filters-panel" element={<ActiveFiltersPanelPage />} />
         <Route path="/filter-panel-skeleton" element={<FilterPanelSkeletonPage />} />

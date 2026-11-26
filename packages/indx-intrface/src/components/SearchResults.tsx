@@ -17,6 +17,9 @@ import { keyBody, recordKey } from '../utils/keys';
 export interface SearchResultsProps {
   fields?: string[];
   resultsPerPage?: number;
+  /** The Load more button under the list. Default true; false where SearchPagination pages the
+   *  list instead, so the two do not both offer the next records. */
+  loadMore?: boolean;
   /**
    * Convert string fields that hold a serialised list — JSON (`["a","b"]`) or
    * Python-style (`['a', 'b']`) — into a real string[] before they reach the
@@ -189,7 +192,7 @@ const PickedResults: React.FC<{
   );
 };
 
-export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPerPage, parseArrayStrings = false, searchOrAsk, notFoundLabel = 'These results may not hold what you are asking about',
+export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPerPage, loadMore = true, parseArrayStrings = false, searchOrAsk, notFoundLabel = 'These results may not hold what you are asking about',
   picks: picksProp, onShowSearch, picksLabel = 'Picked by the assistant', showScore, children }) => {
   const {
     state: { results, resultsSuppressed, searchSettings, countedTotal, query, error, errorInfo },
@@ -244,7 +247,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
   const serverMayHaveMore = !!results
     && results.length >= searchSettings.maxNumberOfRecordsToReturn
     && (countedTotal === undefined || countedTotal > results.length);
-  const canLoadMore = !!results && (shown.length > visibleCount || serverMayHaveMore);
+  const canLoadMore = loadMore && !!results && (shown.length > visibleCount || serverMayHaveMore);
 
   const handleLoadMore = () => {
     const newVisibleCount = visibleCount + pageSize;
@@ -308,7 +311,9 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
           return (
             <SearchResult
               key={idx}
-              index={idx}
+              // Its place in the whole list, from 1: on page 3 of 20 the first is 41 (26 Nov 2026;
+              // until then the row's place on the screen, from 0).
+              index={result.position}
               score={score}
               showScore={showScore ?? searchSettings.showScore}
             >

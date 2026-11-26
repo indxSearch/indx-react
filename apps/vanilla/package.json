@@ -1,0 +1,25 @@
+{
+  "name": "vanilla",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "An Indx search page with no framework, on @indxsearch/intrface/core alone: the check that the search is not tied to React.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "check:no-react": "vite build && node scripts/no-react.mjs"
+  },
+  "dependencies": {
+    "@indxsearch/intrface": "^4.0.0-beta.4",
+    "@indxsearch/systm": "^2.25.0-beta.1"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1",
+    "msw": "^2.14.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16",
+    "vitest": "^4.1.8"
+  }
+}

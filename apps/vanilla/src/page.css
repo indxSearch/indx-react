@@ -1,0 +1,53 @@
+/* systm's look without its React components: the values here are those of systm's SearchField
+   (default size), Select (micro), Checkbox, FilterPanelBase and Button (ghost, micro), on systm's
+   tokens, and pixl's icons as inline paths. Keep them in step
+   with those modules; a framework-free systm (CSS classes or web components) would replace this. */
+body { margin: 0; background: var(--lv1); color: var(--lv8); font-family: var(--font-family); }
+.page { max-width: 960px; margin: 0 auto; padding: 40px 16px; display: grid; gap: 20px; grid-template-columns: 240px 1fr; align-items: start; }
+.page > header { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; }
+
+/* SearchField, default size */
+.search { position: relative; flex: 1; display: flex; align-items: center; }
+.search svg { position: absolute; left: 7px; pointer-events: none; }
+.search svg path { fill: var(--lv4); }
+.search:has(input:focus) svg path { fill: var(--lv7); }
+.search input { -webkit-appearance: none; appearance: none; width: 100%; box-sizing: border-box; height: 40px; padding-left: 35px; font: var(--text-base); color: var(--lv8); caret-color: var(--lv7); background: none; border: none; border-radius: 1px; }
+.search input:focus { outline: none; }
+.search input::placeholder { color: var(--lv4); transition: opacity 0.2s; }
+.search input:focus::placeholder { opacity: 0; }
+.search input::selection { background: var(--lv3); }
+
+/* Select, micro, with pixl's Chevron_down as systm's Select draws it */
+.select { position: relative; display: inline-flex; align-items: center; }
+.select svg { position: absolute; right: 10px; pointer-events: none; }
+.select svg path { fill: var(--lv5); }
+.page select { -webkit-appearance: none; appearance: none; height: 30px; padding: 0 34px 0 10px; font: var(--text-xs); color: var(--lv7); background: var(--lv0); border: 1px solid var(--lv3); border-radius: var(--radius); cursor: pointer; }
+.page select:hover { border-color: var(--lv4); }
+.page select:focus-visible { outline: 2px solid var(--lv5); outline-offset: 2px; }
+
+/* FilterPanelBase: a header with pixl's Plus or Minus, then Checkbox rows */
+.panel { background: var(--lv0); border-radius: var(--radius); padding: calc(var(--spacing) * 3); margin-bottom: var(--spacing); display: flex; flex-direction: column; gap: 15px; }
+.panel-header { all: unset; display: flex; align-items: center; justify-content: space-between; width: 100%; cursor: pointer; }
+.panel-header:focus-visible { outline: 2px solid var(--lv5); outline-offset: 2px; border-radius: var(--radius); }
+.panel-title { font: var(--text-sm); color: var(--lv7); }
+.panel-header svg path { fill: var(--lv4); }
+.panel-body { display: flex; flex-direction: column; gap: 10px; }
+.facets label { display: flex; align-items: center; gap: 7px; cursor: pointer; user-select: none; font: var(--text-sm); color: var(--lv7); }
+.facets input[type='checkbox'] { appearance: none; margin: 0; width: 17px; height: 17px; flex-shrink: 0; border-radius: var(--radius); background: var(--lv2); position: relative; cursor: pointer; }
+.facets label:hover input[type='checkbox'], .facets input[type='checkbox']:checked { background: var(--lv3); }
+.facets input[type='checkbox']:checked::after { content: ''; position: absolute; top: 3px; left: 3px; width: 11px; height: 11px; border-radius: var(--radius); background: var(--lv8); }
+.facets input[type='checkbox']:focus-visible { outline: 2px solid var(--lv5); outline-offset: 2px; }
+.facets .count { font: var(--text-xs); color: var(--lv5); margin-left: auto; }
+
+/* Button, ghost and micro */
+.ghost { all: unset; align-self: flex-start; display: inline-flex; align-items: center; height: 30px; padding: 0 10px; border-radius: var(--radius); font: var(--text-xs); font-weight: var(--med); color: var(--lv5); cursor: pointer; }
+.ghost:hover { background: var(--lv2); }
+.ghost:focus-visible { outline: 2px solid var(--lv5); outline-offset: 2px; }
+
+/* Results: SearchResultsMessage's line, SearchResultRow's titles */
+.status { font: var(--text-xs); color: var(--lv5); margin-bottom: 15px; }
+.status.error { color: var(--CSignal); }
+.results ol { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.results li { font: var(--text-base); color: var(--lv8); padding: 12px 0; border-bottom: 1px solid var(--lv2); cursor: pointer; }
+
+@media (max-width: 640px) { .page { grid-template-columns: 1fr; } }

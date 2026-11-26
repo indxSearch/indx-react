@@ -23,7 +23,9 @@ export default defineConfig({
       // Two entries: the package, and /agent (UI SDK's agent bridge, 25 Nov 2026), so a page that
       // does not use the agent loads none of UI SDK. What they share is one chunk, so the search
       // context is one instance whichever entry a component comes from.
-      entry: { index: 'src/index.tsx', agent: 'src/agent/index.tsx' },
+      // And /core (25 Nov 2026): the search with no framework, createSearch, which imports no React
+      // and no CSS; SearchProvider is React's adapter over it.
+      entry: { index: 'src/index.tsx', agent: 'src/agent/index.tsx', core: 'src/core/index.ts' },
       formats: ['es', 'cjs'],
       fileName: (format, name) => `${name}.${format}.js`,
     },
