@@ -40,8 +40,8 @@ export default function AutoFiltersPage() {
             <AutoFilters />
           </div>
           <div className={styles.demo}>
-            <h2 className={styles.heading}>Chosen fields, order and names</h2>
-            <AutoFilters fields={['is_legendary', 'type', 'hp']} labels={{ is_legendary: 'Legendary', hp: 'HP' }} />
+            <h2 className={styles.heading}>Chosen fields, order, names and a panel: <code>kinds</code></h2>
+            <AutoFilters fields={['is_legendary', 'type', 'hp']} labels={{ is_legendary: 'Legendary', hp: 'HP' }} kinds={{ hp: 'range' }} />
           </div>
           <div className={styles.demo}>
             <h2 className={styles.heading}>The plan, for your own panels</h2>

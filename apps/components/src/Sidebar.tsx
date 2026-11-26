@@ -67,6 +67,7 @@ export const navGroups: NavGroup[] = [
       { label: 'Sidebar', path: '/sidebar' },
       { label: 'Skeleton', path: '/skeleton' },
       { label: 'Slider', path: '/slider' },
+      { label: 'SortableList', path: '/sortable-list' },
       { label: 'Sparkline', path: '/sparkline' },
       { label: 'Stat', path: '/stat' },
       { label: 'Table', path: '/table' },

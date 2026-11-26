@@ -1,0 +1,21 @@
+.list { display: flex; flex-direction: column; list-style: none; padding: 0; margin: 0; }
+.item { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; }
+.content { flex: 1; min-width: 0; }
+.moves { display: inline-flex; flex-shrink: 0; }
+.moves > * { padding-inline: 4px; }
+
+/* The grip is held: systm's move cursor (.cursor-move) over it and over the whole page while an
+   item is held. */
+.grip { flex-shrink: 0; padding-inline: 4px; touch-action: none; }
+
+/* The item being dragged fades; a line shows where it lands. Nothing animates. */
+.item[data-dragging] { opacity: 0.4; }
+.item[data-drop]::before { content: ''; position: absolute; left: 0; right: 0; height: 2px; background: var(--lv7); pointer-events: none; }
+.item[data-drop='before']::before { top: -1px; }
+.item[data-drop='after']::before { bottom: -1px; }
+
+/* Read aloud, not shown. */
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* While an item is held: no text is selected as the pointer passes over the page. */
+:global(html).dragging { user-select: none; -webkit-user-select: none; }
