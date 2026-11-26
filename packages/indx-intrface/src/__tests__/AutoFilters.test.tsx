@@ -67,6 +67,15 @@ describe('planFilters', () => {
     ]);
   });
 
+  it('a number with up to 20 values is a list (decades), with more a range (years)', () => {
+    const numbers = (n: number) => Array.from({ length: n }, (_, i) => ({ key: String(1900 + i * 10), value: 1 }));
+    const plan = planFilters({
+      filterableFields: ['decade', 'year'], facetableFields: ['decade', 'year'],
+      fieldTypes: { decade: 'Number', year: 'Number' }, facets: { decade: numbers(13), year: numbers(21) },
+    });
+    expect(plan.map(f => [f.field, f.kind])).toEqual([['decade', 'values'], ['year', 'range']]);
+  });
+
   it('makes names from field names', () => {
     expect(fieldLabel('base_total')).toBe('Base total');
     expect(fieldLabel('isLegendary')).toBe('Is legendary');

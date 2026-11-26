@@ -42,7 +42,7 @@ export interface FilterPlanOptions {
   /** A text field with more values than this is left out (an id, a title, a director). Default 200: a country list stays, its panel has a search field. */
   maxValues?: number;
   /** A number field with at most this many values is a list (a generation, a rating), not a
-   *  range. Default 12. */
+   *  range. Default 20: a decade, a month or a rating is a list, a year or a price a range. */
   listNumbersUpTo?: number;
 }
 
@@ -77,7 +77,7 @@ export function fieldLabel(field: string): string {
 
 /** The filters a dataset offers, in the order they are shown. */
 export function planFilters(dataset: FilterPlanDataset, options: FilterPlanOptions = {}): PlannedFilter[] {
-  const { fields, exclude = [], labels, kinds = {}, hierarchy, maxValues = 200, listNumbersUpTo = 12 } = options;
+  const { fields, exclude = [], labels, kinds = {}, hierarchy, maxValues = 200, listNumbersUpTo = 20 } = options;
   const usable = new Set(dataset.facetableFields.filter(f => dataset.filterableFields.includes(f)));
   const skip = new Set([...exclude, ...(hierarchy ?? [])]);
   // The start's search may have failed: then nothing is known of the values, and nothing is left

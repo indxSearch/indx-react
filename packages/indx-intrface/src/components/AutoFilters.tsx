@@ -14,6 +14,8 @@ export interface AutoFiltersProps extends FilterPlanOptions {
   openFirst?: number;
   /** Values listed in a value panel before "Show more". Default 10. */
   limit?: number;
+  /** How a range is chosen: a slider over the values' histogram (default), or two number fields. */
+  rangeControl?: 'slider' | 'input';
 }
 
 /**
@@ -27,7 +29,7 @@ export interface AutoFiltersProps extends FilterPlanOptions {
  * what is shown), those are the plan, unless the page lists its own `fields`; the page's `labels`,
  * `kinds` and `exclude` still apply on top.
  */
-export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, limit = 10, ...options }) => {
+export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, limit = 10, rangeControl = 'slider', ...options }) => {
   const { state, datasetFacets, datasetFilterPlan, isFetchingInitial, authError } = useSearchContext();
   const { filterableFields, facetableFields, fieldTypes } = state;
   // The options by value: a page passes new objects on every render.
@@ -61,12 +63,14 @@ export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, lim
           case 'hierarchy':
             return <HierarchicalFilterPanel key={filter.field} fields={filter.levels!} label={filter.label} limit={limit} startCollapsed={startCollapsed} />;
           case 'range':
-            return <RangeFilterPanel key={filter.field} field={filter.field} label={filter.label} startCollapsed={startCollapsed} />;
+            return <RangeFilterPanel key={filter.field} field={filter.field} label={filter.label} startCollapsed={startCollapsed}
+                control={rangeControl} showHistogram={rangeControl === 'slider'} />;
           case 'buckets':
             // Without edges there are no buckets to draw: the range instead.
             return filter.edges && filter.edges.length > 1
               ? <BucketFilterPanel key={filter.field} field={filter.field} label={filter.label} width={filter.edges} startCollapsed={startCollapsed} />
-              : <RangeFilterPanel key={filter.field} field={filter.field} label={filter.label} startCollapsed={startCollapsed} />;
+              : <RangeFilterPanel key={filter.field} field={filter.field} label={filter.label} startCollapsed={startCollapsed}
+                control={rangeControl} showHistogram={rangeControl === 'slider'} />;
           case 'buttons':
             return <ValueFilterPanel key={filter.field} field={filter.field} label={filter.label} control="button" layout="grid" limit={limit} startCollapsed={startCollapsed} />;
           case 'toggle':
