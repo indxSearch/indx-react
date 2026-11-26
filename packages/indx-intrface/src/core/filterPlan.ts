@@ -1,0 +1,123 @@
+// Which filters a dataset offers, and how: the plan AutoFilters draws, with no framework in it, so
+// a page that does not use intrface's panels (its own React, Vue, server-rendered HTML) reads the
+// same decisions (26 Nov 2026).
+//
+// The plan is made from the dataset as a whole (its field roles and types and the values of the
+// blank search at the start), never from the last search's facets: a search may come back with
+// none (the typo fallback, a field searched by pattern alone), and the panels must not come and go
+// with it. Each panel then shows what the search gives it, and the dataset's values without counts
+// when it gives nothing.
+
+/** How a field is filtered: a list of values, a range, an on/off switch, or a category menu over
+ *  level fields. */
+export type FilterKind = 'values' | 'range' | 'toggle' | 'hierarchy';
+
+export interface PlannedFilter {
+  /** The field, or for a hierarchy its top level. */
+  field: string;
+  /** A hierarchy's level fields from the top. */
+  levels?: string[];
+  kind: FilterKind;
+  /** What the visitor reads: the page's label, else one made from the field's name. */
+  label: string;
+  /** Distinct values over the dataset (values, toggle); undefined when the start's search gave none. */
+  valueCount?: number;
+}
+
+export interface FilterPlanOptions {
+  /** These fields, in this order; the rules that leave a field out do not apply to them. Left out,
+   *  every field that can be filtered and counted, in the dataset's order. */
+  fields?: string[];
+  /** Fields never shown. */
+  exclude?: string[];
+  /** The name a panel shows. Left out, one made from the field's name (`fieldLabel`). */
+  labels?: Record<string, string> | ((field: string) => string | undefined);
+  /** A field's kind, where the rules guess wrong. */
+  kinds?: Record<string, Exclude<FilterKind, 'hierarchy'>>;
+  /** Level fields of a category menu, from the top: one panel, first, in place of its levels. */
+  hierarchy?: string[];
+  /** A text field with more values than this is left out (an id, a title, a director). Default 200: a country list stays, its panel has a search field. */
+  maxValues?: number;
+  /** A number field with at most this many values is a list (a generation, a rating), not a
+   *  range. Default 12. */
+  listNumbersUpTo?: number;
+}
+
+/** What the plan is made from: SearchState's field lists and types, and the dataset's facets. */
+export interface FilterPlanDataset {
+  filterableFields: string[];
+  facetableFields: string[];
+  fieldTypes: Record<string, string>;
+  /** Every field's values over the whole dataset (the blank search at the start). */
+  facets: Record<string, { key: string; value: number | null }[] | undefined>;
+}
+
+const BOOLEAN_KEYS = new Set(['true', 'false', 'null']);
+const BOOLEAN_TYPES = new Set(['True', 'False', 'Boolean', 'Bool']);
+
+/**
+ * A readable name from a field's name, while the server gives raw ones: `base_total` "Base total",
+ * `isLegendary` "Is legendary", `type1` "Type 1", `productID` "Product ID". A dotted name keeps
+ * every part ("Lev kat 1"), so two fields never read the same.
+ */
+export function fieldLabel(field: string): string {
+  const words = field
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/([A-Za-z])(\d)/g, '$1 $2')
+    .split(/[\s_.\-]+/)
+    .filter(Boolean)
+    // An abbreviation (ID, ISBN) stays as written; every other word in lower case.
+    .map(w => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()));
+  const text = words.join(' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** The filters a dataset offers, in the order they are shown. */
+export function planFilters(dataset: FilterPlanDataset, options: FilterPlanOptions = {}): PlannedFilter[] {
+  const { fields, exclude = [], labels, kinds = {}, hierarchy, maxValues = 200, listNumbersUpTo = 12 } = options;
+  const usable = new Set(dataset.facetableFields.filter(f => dataset.filterableFields.includes(f)));
+  const skip = new Set([...exclude, ...(hierarchy ?? [])]);
+  // The start's search may have failed: then nothing is known of the values, and nothing is left
+  // out for them.
+  const valuesKnown = Object.keys(dataset.facets).length > 0;
+  const nameOf = (field: string) =>
+    (typeof labels === 'function' ? labels(field) : labels?.[field]) ?? fieldLabel(field);
+
+  const plan = (field: string, chosen: boolean): PlannedFilter | null => {
+    const values = dataset.facets[field];
+    const keys = (values ?? []).map(v => v.key).filter(k => k !== 'null' && k !== '');
+    const type = dataset.fieldTypes[field];
+    const numeric = type === 'Number' || (type === undefined && keys.length > 0 && keys.every(k => k.trim() !== '' && Number.isFinite(Number(k))));
+    const boolean = BOOLEAN_TYPES.has(type ?? '') || (keys.length > 0 && keys.every(k => BOOLEAN_KEYS.has(k)));
+    const kind: Exclude<FilterKind, 'hierarchy'> = kinds[field]
+      ?? (boolean ? 'toggle' : numeric && !(valuesKnown && keys.length <= listNumbersUpTo) ? 'range' : 'values');
+    const entry: PlannedFilter = { field, kind, label: nameOf(field), valueCount: valuesKnown ? keys.length : undefined };
+    if (chosen || !valuesKnown) return entry;
+    // Left out unless asked for: a field the dataset never holds, one that holds one value only
+    // (nothing to choose), and text with too many values to list (an id, a title).
+    if (keys.length === 0) return null;
+    if (kind === 'toggle') return keys.includes('true') && keys.includes('false') ? entry : null;
+    if (keys.length < 2) return null;
+    if (kind === 'values' && !numeric && keys.length > maxValues) return null;
+    return entry;
+  };
+
+  const out: PlannedFilter[] = [];
+  if (hierarchy && hierarchy.length > 0 && hierarchy.every(f => usable.has(f))) {
+    out.push({ field: hierarchy[0], levels: [...hierarchy], kind: 'hierarchy', label: (typeof labels === 'function' ? labels(hierarchy[0]) : labels?.[hierarchy[0]]) ?? 'Categories' });
+  }
+  if (fields) {
+    for (const field of fields) {
+      if (!usable.has(field) || skip.has(field)) continue;
+      const entry = plan(field, true);
+      if (entry) out.push(entry);
+    }
+  } else {
+    for (const field of dataset.facetableFields) {
+      if (!usable.has(field) || skip.has(field)) continue;
+      const entry = plan(field, false);
+      if (entry) out.push(entry);
+    }
+  }
+  return out;
+}

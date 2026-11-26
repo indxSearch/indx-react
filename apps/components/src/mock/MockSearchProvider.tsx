@@ -239,6 +239,8 @@ export function MockSearchProvider({
     // No facet search and no dataset bounds in a mock; intrface asks for both since its Search or ask filters (8fc98e04).
     facetsEnabled: false,
     datasetBounds: {},
+    // The dataset's values, as the start's blank search gives them: what AutoFilters plans from.
+    datasetFacets: { ...categoryFacets, ...numericFacets },
     fetchMoreResults: noop,
     picks: picked && picked.query === query ? picked.picks : null,
     showPicks: p => setPicked(p ? { picks: p, query } : null),

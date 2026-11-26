@@ -28,6 +28,7 @@ export interface SearchContextType {
   allowEmptySearch: boolean; // Whether empty searches are allowed
   facetsEnabled: boolean; // Whether this page fetches facets (the debounced facet search)
   datasetBounds: Record<string, { min: number; max: number }>; // Min and max per numeric field over the whole dataset; rangeBounds follows the query
+  datasetFacets?: Record<string, { key: string; value: number | null }[]>; // Every facetable field's values over the whole dataset, with counts (AutoFilters plans from them)
   url: string;
   team: string;
   dataset: string;
@@ -202,6 +203,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     allowEmptySearch,
     facetsEnabled: controller.facetsEnabled,
     datasetBounds: snapshot.datasetBounds,
+    datasetFacets: snapshot.datasetFacets,
     url,
     team,
     dataset,

@@ -95,6 +95,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: 'SearchInput', path: '/search-input' },
       { label: 'AskPanel', path: '/ask-panel' },
+      { label: 'AutoFilters', path: '/auto-filters' },
       { label: 'ValueFilterPanel', path: '/value-filter-panel' },
       { label: 'RangeFilterPanel', path: '/range-filter-panel' },
       { label: 'BucketFilterPanel', path: '/bucket-filter-panel' },

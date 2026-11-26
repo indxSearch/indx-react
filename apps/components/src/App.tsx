@@ -50,6 +50,7 @@ import HierarchicalFilterPanelPage from './hierarchical-filter-panel/page';
 import PaginationPage from './pagination/page';
 import SearchPaginationPage from './search-pagination/page';
 import SearchPerPagePage from './search-per-page/page';
+import AutoFiltersPage from './auto-filters/page';
 import SortByPanelPage from './sort-by-panel/page';
 import ActiveFiltersPanelPage from './active-filters-panel/page';
 import FilterPanelSkeletonPage from './filter-panel-skeleton/page';
@@ -146,6 +147,7 @@ export default function App() {
         <Route path="/pagination" element={<PaginationPage />} />
         <Route path="/search-pagination" element={<SearchPaginationPage />} />
         <Route path="/search-per-page" element={<SearchPerPagePage />} />
+        <Route path="/auto-filters" element={<AutoFiltersPage />} />
         <Route path="/sort-by-panel" element={<SortByPanelPage />} />
         <Route path="/active-filters-panel" element={<ActiveFiltersPanelPage />} />
         <Route path="/filter-panel-skeleton" element={<FilterPanelSkeletonPage />} />

@@ -75,6 +75,9 @@ export interface SearchSnapshot {
   authErrorInfo?: SearchErrorInfo;
   /** Min and max per numeric field over the whole dataset; `state.rangeBounds` follows the query. */
   datasetBounds: Record<string, { min: number; max: number }>;
+  /** Every facetable field's values over the whole dataset, with counts: the start's blank search.
+   *  Empty until it has answered, or when it failed. */
+  datasetFacets: Record<string, { key: string; value: number | null }[]>;
   /** The assistant's picks, while they are the list (for the text they were shown for). */
   picks: AskPicks | null;
   /** Moves each time the bearer token is set. React's hooks key their requests on authenticatedFetch,
@@ -168,6 +171,7 @@ const sameRange = (a: NumericRange, b: NumericRange) => a.min === b.min && a.max
 const EMPTY_INFO: DatasetInfo = {
   initialFacetStats: {},
   initialFacetKeys: {},
+  initialFacets: {},
   filterableFields: [],
   facetableFields: [],
   sortableFields: [],
@@ -281,6 +285,7 @@ export function createSearch(options: SearchOptions): SearchController {
       authError: authError ?? undefined,
       authErrorInfo: authErrorInfo ?? undefined,
       datasetBounds: info.initialFacetStats,
+      datasetFacets: info.initialFacets,
       picks: picked && picked.query === state.query ? picked.picks : null,
       tokenVersion,
     };

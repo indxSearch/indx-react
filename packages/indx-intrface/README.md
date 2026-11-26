@@ -280,6 +280,19 @@ A level may hold its own name ("Shoes") or the whole path ("Clothing > Shoes"); 
 and `showCount` work as on `ValueFilterPanel`. Without React: `search.setHierarchy(fields, path)`
 from `@indxsearch/intrface/core`.
 
+### Filters from the Dataset
+
+```typescript
+import { AutoFilters } from '@indxsearch/intrface';
+
+<AutoFilters />
+<AutoFilters fields={['category', 'brand', 'price']} labels={{ price: 'Price (NOK)' }} hierarchy={['lvl0', 'lvl1']} />
+```
+
+A filter panel for every field the dataset can filter and count, chosen from the dataset itself: a list of values for text, a range for numbers, a list for a number with a few values (a rating, a year group), a switch for true and false, and the category menu for the level fields in `hierarchy`. A field with one value, or text with more than 200 values (an id, a title), is left out. The panels follow the dataset's field order and take their names from the field names (`base_total` reads "Base total"), unless `fields` and `labels` say otherwise; `exclude` leaves fields out, `kinds` overrides a panel, and `render` puts a panel of your own in place of one.
+
+The panels are planned from the whole dataset at the start, never from the last search, so a search that comes back without facets (a heavy typo, a field searched by pattern alone) keeps them, showing the dataset's values without counts. Not using intrface's panels? `planFilters` in `@indxsearch/intrface/core` gives the same plan as plain data, and `fieldLabel` the names.
+
 ### Active Filters Display
 
 ```typescript

@@ -7,6 +7,9 @@ import { SearchSetupError } from '../context/searchError';
 export interface DatasetInfo {
   initialFacetStats: Record<string, { min: number; max: number }>;
   initialFacetKeys: Record<string, string[]>;
+  /** Every facetable field's values over the whole dataset, with their counts, from the blank
+   *  search at the start: what AutoFilters plans its panels from (26 Nov 2026). */
+  initialFacets: Record<string, { key: string; value: number | null }[]>;
   filterableFields: string[];
   facetableFields: string[];
   sortableFields: string[];
@@ -217,6 +220,7 @@ export async function initializeDataset({
     return {
       initialFacetStats: newFacetStats,
       initialFacetKeys: extractedFacetKeys,
+      initialFacets: Object.fromEntries(Object.entries(blankSearchData.facets ?? {}).filter(([, v]) => Array.isArray(v))) as DatasetInfo['initialFacets'],
       filterableFields: filterable || [],
       facetableFields: facetable || [],
       sortableFields: sortable || [],
