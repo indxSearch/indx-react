@@ -4,11 +4,14 @@
 .launcherRoot { display: flex; flex-direction: column; gap: 10px; z-index: 1000; pointer-events: none; }
 .launcherRoot > * { pointer-events: auto; }
 .fixed { position: fixed; bottom: 20px; }
-.contained { position: absolute; bottom: 0; }
 .right { right: 20px; align-items: flex-end; }
-.contained.right { right: 0; }
 .left { left: 20px; align-items: flex-start; }
-.contained.left { left: 0; }
+/* Contained (in a positioned box of the page's): the whole box, 12px in, the launcher in its corner
+   and the window above it filling the height left, at most 560px. It was the window's own 560px at
+   the box's very corner, which a box less tall cut off at the top, the head and the conversation's
+   start with it (27 Nov 2026). The box's clicks pass through, as the corner's do. */
+.contained { position: absolute; inset: 12px; justify-content: flex-end; }
+.contained .window { height: auto; flex: 0 1 560px; min-height: 0; width: min(380px, 100%); }
 
 .window { display: flex; flex-direction: column; gap: 12px; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100vh - 100px));
   padding: 14px; box-sizing: border-box; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--radius); }

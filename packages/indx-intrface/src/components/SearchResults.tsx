@@ -62,6 +62,8 @@ export interface SearchResultsProps {
    * toggle in SearchSettingsPanel); left out, that setting decides, and it is on by default.
    */
   showScore?: boolean;
+  /** Each result's place in the list (1, 2, 3...) left of it. Default true. */
+  showIndex?: boolean;
 }
 
 export interface SearchResultMeta {
@@ -195,7 +197,7 @@ const PickedResults: React.FC<{
 };
 
 export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPerPage, loadMore = true, parseArrayStrings = false, searchOrAsk, notFoundLabel = 'These results may not hold what you are asking about',
-  picks: picksProp, onShowSearch, picksLabel = 'Picked by the assistant', showScore, children }) => {
+  picks: picksProp, onShowSearch, picksLabel = 'Picked by the assistant', showScore, showIndex = true, children }) => {
   const {
     state: { results, resultsSuppressed, searchSettings, countedTotal, query, error, errorInfo, pageSize: chosenPageSize },
     isFetchingInitial,
@@ -317,7 +319,7 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ fields, resultsPer
               key={idx}
               // Its place in the whole list, from 1: on page 3 of 20 the first is 41 (26 Nov 2026;
               // until then the row's place on the screen, from 0).
-              index={result.position}
+              index={showIndex ? result.position : undefined}
               score={score}
               showScore={showScore ?? searchSettings.showScore}
             >

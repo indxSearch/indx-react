@@ -5,7 +5,9 @@
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .header { display: flex; align-items: center; gap: 10px; }
 .searchInput { flex: 1; }
-.body { padding: var(--spacing); min-height: 600px; }
+/* Tall enough for the assistant beside it; a page that shows it smaller (in a tile, a dialog) sets
+   --search-or-ask-min-height. */
+.body { padding: var(--spacing); min-height: var(--search-or-ask-min-height, 600px); }
 .body[hidden] { display: none; }
 
 /* The offer above the results, a step in from the body's edge. */
@@ -28,9 +30,12 @@
 .sideHead { padding: 5px 0 4px; }
 .buttons { display: flex; gap: 6px; }
 .sidePanels { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-/* The assistant on the filter panels' surface (FilterPanelBase: lv0, its radius and padding). */
+/* The assistant on the filter panels' surface (FilterPanelBase: lv0, its radius and padding), and
+   with them when a page restyles the panels (--filter-panel-*): a page that made its filters
+   transparent got an assistant on lv0 beside them, a dark block (27 Nov 2026). */
 .sideBody.assistant { flex: 1; display: flex; flex-direction: column; gap: 10px;
-  background: var(--lv0); border-radius: var(--radius); padding: calc(var(--spacing) * 3); }
+  background: var(--filter-panel-background, var(--lv0)); border-radius: var(--filter-panel-radius, var(--radius));
+  padding: var(--filter-panel-padding, calc(var(--spacing) * 3)); }
 .assistantHead { display: flex; justify-content: flex-start; }
 .askFill { flex: 1; min-height: 0; }
 /* Empty: what it does and questions to start from at the top, its own field at the bottom. */

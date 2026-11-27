@@ -25,10 +25,12 @@ export const SearchResult: React.FC<SearchResultProps> = ({
 }) => {
   return (
     <div className={styles.row}>
-      {index !== undefined && (
-        <div className={styles.indexNumber}>{index}</div>
-      )}
       <div className={styles.content}>
+        {/* The number hangs just left of the text, so it stays beside it whatever padding a page
+            gives the row (--result-row-padding: 10px 0 put it under the text, 27 Nov 2026). */}
+        {index !== undefined && (
+          <div className={styles.indexNumber} aria-hidden="true">{index}</div>
+        )}
         {skeleton ? (
           <div className={styles.skeletonBars}>
             <Skeleton level={3} height={12} width={`${skeletonWidths[0]}%`} delay={skeletonDelay} appear={false} />

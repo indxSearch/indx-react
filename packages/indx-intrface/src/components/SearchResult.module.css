@@ -22,6 +22,7 @@
 }
 
 .content {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -36,9 +37,12 @@
 }
 
 .indexNumber {
+    /* Left of the text and level with its first line, in the row's left padding: placed from the
+       text, not from the row's edge, so a page's own padding cannot put it under the text. */
     position: absolute;
-    top: 25px;
-    left: 5px;
+    top: 5px;
+    right: calc(100% + var(--result-row-index-gap, 10px));
+    white-space: nowrap;
     font: var(--text-2xs);
     color: var(--lv4);
 }
