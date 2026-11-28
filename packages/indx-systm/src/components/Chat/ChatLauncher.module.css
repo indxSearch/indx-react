@@ -14,10 +14,10 @@
 .contained .window { height: auto; flex: 0 1 560px; min-height: 0; width: min(380px, 100%); }
 
 .window { display: flex; flex-direction: column; gap: 12px; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100vh - 100px));
-  padding: 14px; box-sizing: border-box; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--radius); }
+  padding: 14px; box-sizing: border-box; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--indx-radius); }
 .window[hidden] { display: none; }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.title { display: inline-flex; align-items: center; gap: 6px; font: var(--text-sm); color: var(--lv8); }
+.title { display: inline-flex; align-items: center; gap: 6px; font: var(--indx-text-sm); color: var(--lv8); }
 .headActions { display: inline-flex; gap: 4px; }
 .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .footer { display: flex; flex-wrap: wrap; gap: 6px; }

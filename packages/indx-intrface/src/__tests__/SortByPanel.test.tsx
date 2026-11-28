@@ -2,7 +2,8 @@ import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
-import { SortByPanel } from '../components/SortByPanel';
+import { SortByPanel as IndxPanel } from '../components/SortByPanel';
+import { SortByPanel as NeutralPanel } from '../neutral/SortByPanel';
 
 // systm pulls in pixl, whose "Object" icon shadows the global in this environment (see
 // RangeFilterPanel.test.tsx). Stubs that show the options as text and let a test choose one.
@@ -24,7 +25,30 @@ function SortProbe() {
   return null;
 }
 
-function renderPanel(props: React.ComponentProps<typeof SortByPanel> = {}) {
+/** How a test reads and picks the options in each look: systm's Select is stubbed above as a list of
+ *  buttons; the neutral look's is the platform's select (its panel header is a button too). */
+interface Driver { count: () => number; labels: () => (string | null)[]; choose: (label: string) => void }
+const INDX: Driver = {
+  count: () => screen.queryAllByRole('button').length,
+  labels: () => screen.getAllByRole('button').map(b => b.textContent),
+  choose: label => fireEvent.click(screen.getByText(label)),
+};
+const NEUTRAL: Driver = {
+  count: () => screen.queryAllByRole('option').length,
+  labels: () => screen.getAllByRole('option').map(o => o.textContent),
+  choose: label => {
+    const option = screen.getAllByRole('option').find(o => o.textContent === label) as HTMLOptionElement;
+    fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: option.value } });
+  },
+};
+// Both looks pass every test here: one behaviour, two looks (27 Nov 2026).
+const RECIPES = [['indx', IndxPanel, INDX], ['neutral', NeutralPanel, NEUTRAL]] as const;
+(globalThis as { __UI_SDK_STRICT__?: boolean }).__UI_SDK_STRICT__ = true;
+
+describe.each(RECIPES)('%s recipe', (_recipe, SortByPanel, driver) => {
+const labels = () => driver.labels();
+
+function renderPanel(props: React.ComponentProps<typeof IndxPanel> = {}) {
   return render(
     <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="test-token"
       allowEmptySearch enableFacets facetDebounceDelayMillis={0}>
@@ -34,13 +58,11 @@ function renderPanel(props: React.ComponentProps<typeof SortByPanel> = {}) {
   );
 }
 
-// The loading skeleton shares the stubbed panel, so wait for the options, not the panel.
-const labels = () => screen.getAllByRole('button').map(b => b.textContent);
 
 describe('SortByPanel options', () => {
   it('lists every sortable field by name, both ways, when no options are given', async () => {
     renderPanel();
-    await waitFor(() => expect(screen.queryAllByRole('button').length).toBeGreaterThan(0), { timeout: 3000 });
+    await waitFor(() => expect(driver.count()).toBeGreaterThan(0), { timeout: 3000 });
     expect(labels()).toEqual(['None', 'price (asc)', 'price (desc)', 'title (asc)', 'title (desc)']);
   });
 
@@ -49,7 +71,7 @@ describe('SortByPanel options', () => {
       { field: 'price', ascending: true, label: 'Cheapest first' },
       { field: 'title', ascending: true, label: 'A to Z' },
     ] });
-    await waitFor(() => expect(screen.queryAllByRole('button').length).toBeGreaterThan(0), { timeout: 3000 });
+    await waitFor(() => expect(driver.count()).toBeGreaterThan(0), { timeout: 3000 });
     expect(labels()).toEqual(['None', 'Cheapest first', 'A to Z']);
   });
 
@@ -59,7 +81,7 @@ describe('SortByPanel options', () => {
       { field: 'category', ascending: true, label: 'By category' },
       { field: 'price', ascending: false, label: 'Most expensive' },
     ] });
-    await waitFor(() => expect(screen.queryAllByRole('button').length).toBeGreaterThan(0), { timeout: 3000 });
+    await waitFor(() => expect(driver.count()).toBeGreaterThan(0), { timeout: 3000 });
     expect(labels()).toEqual(['None', 'Most expensive']);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("'category' is not sortable"));
     warn.mockRestore();
@@ -67,18 +89,19 @@ describe('SortByPanel options', () => {
 
   it('renames or drops the choice that turns sorting off', async () => {
     const { unmount } = renderPanel({ noneLabel: 'Relevance', options: [{ field: 'price', ascending: true, label: 'Cheapest first' }] });
-    await waitFor(() => expect(screen.queryAllByRole('button').length).toBeGreaterThan(0), { timeout: 3000 });
+    await waitFor(() => expect(driver.count()).toBeGreaterThan(0), { timeout: 3000 });
     expect(labels()).toEqual(['Relevance', 'Cheapest first']);
     unmount();
     renderPanel({ noneLabel: null, options: [{ field: 'price', ascending: true, label: 'Cheapest first' }] });
-    await waitFor(() => expect(screen.queryAllByRole('button').length).toBeGreaterThan(0), { timeout: 3000 });
+    await waitFor(() => expect(driver.count()).toBeGreaterThan(0), { timeout: 3000 });
     expect(labels()).toEqual(['Cheapest first']);
   });
 
   it('sorts by the chosen option', async () => {
     renderPanel({ options: [{ field: 'price', ascending: false, label: 'Most expensive' }] });
-    await waitFor(() => expect(screen.queryAllByRole('button').length).toBeGreaterThan(0), { timeout: 3000 });
-    fireEvent.click(screen.getByText('Most expensive'));
+    await waitFor(() => expect(driver.count()).toBeGreaterThan(0), { timeout: 3000 });
+    driver.choose('Most expensive');
     await waitFor(() => expect(sortState).toEqual({ sortBy: 'price', sortAscending: false }));
   });
+});
 });

@@ -1,0 +1,16 @@
+:root { --columns: 3; --column: 420px; }
+/* shadcn/ui's default theme (new-york, neutral base colour, Tailwind v4 variables), with a blue primary
+   and a larger radius so a picture shows the facet list taking the page's theme. A page's own. */
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --primary: oklch(0.546 0.245 262.881);
+  --primary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+}
+body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--foreground); }

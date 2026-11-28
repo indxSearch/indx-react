@@ -2,7 +2,8 @@ import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
-import { SearchInput } from '../components/SearchInput';
+import { SearchInput as IndxInput } from '../components/SearchInput';
+import { SearchInput as NeutralInput } from '../neutral/SearchInput';
 
 // The field's filter count opens the active filters, to see them and remove them one by one.
 
@@ -19,6 +20,10 @@ function wrapper({ children }: { children: React.ReactNode }) {
   );
 }
 
+// Both looks pass every test below: one behaviour, two looks (27 Nov 2026).
+const RECIPES = [['indx', IndxInput], ['neutral', NeutralInput]] as const;
+
+describe.each(RECIPES)('%s recipe', (_recipe, SearchInput) => {
 describe('SearchInput filter count', () => {
   it('opens the active filters, and closes once the last one is removed', async () => {
     render(<SearchInput />, { wrapper });
@@ -35,4 +40,5 @@ describe('SearchInput filter count', () => {
     await waitFor(() => expect(screen.queryByText('Active filters')).toBeNull());
     expect(screen.queryByRole('button', { name: /filters? active/ })).toBeNull();
   });
+});
 });

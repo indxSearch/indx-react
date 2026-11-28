@@ -9,17 +9,17 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   margin-bottom: 1rem;
 }
 
@@ -45,9 +45,9 @@
 }
 
 .card {
-  padding: calc(var(--spacing) * 2);
+  padding: calc(var(--indx-spacing) * 2);
   background: var(--lv2);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -63,7 +63,7 @@
 }
 
 .cardLabel {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
   margin: 0 0 10px;
 }

@@ -1,15 +1,15 @@
-.root { box-sizing: border-box; width: fit-content; max-width: 100%; padding-inline: 8px; color: var(--lv7); background: var(--lv1); border-radius: var(--radius); }
-.micro { --step-height: 30px; --icon-gap: 7px; font: var(--text-xs); }
-.default { --step-height: 40px; --icon-gap: 10px; font: var(--text-sm); }
+.root { box-sizing: border-box; width: fit-content; max-width: 100%; padding-inline: 8px; color: var(--lv7); background: var(--lv1); border-radius: var(--indx-radius); }
+.micro { --step-height: 30px; --icon-gap: 7px; font: var(--indx-text-xs); }
+.default { --step-height: 40px; --icon-gap: 10px; font: var(--indx-text-sm); }
 .list { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
 .item { display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; }
 .separator { display: inline-flex; align-items: center; flex-shrink: 0; color: var(--lv4); padding: 0 4px; }
-.step { position: relative; display: inline-flex; align-items: stretch; min-width: 0; max-width: 100%; border-radius: var(--radius); }
+.step { position: relative; display: inline-flex; align-items: stretch; min-width: 0; max-width: 100%; border-radius: var(--indx-radius); }
 .switchable .label { padding-inline-end: 36px; }
-.label { display: inline-flex; align-items: center; gap: var(--icon-gap); min-width: 0; min-height: var(--step-height); padding: 0 10px; color: var(--lv6); text-decoration: none; border-radius: var(--radius); }
+.label { display: inline-flex; align-items: center; gap: var(--icon-gap); min-width: 0; min-height: var(--step-height); padding: 0 10px; color: var(--lv6); text-decoration: none; border-radius: var(--indx-radius); }
 .label[aria-current='page'] { color: var(--lv7); }
 .text { overflow-wrap: anywhere; }
-.trigger { all: unset; box-sizing: border-box; position: absolute; inset-block: 4px; inset-inline-end: 4px; display: inline-flex; align-items: center; justify-content: center; width: 26px; border-radius: var(--radius); color: var(--lv5); cursor: pointer; }
+.trigger { all: unset; box-sizing: border-box; position: absolute; inset-block: 4px; inset-inline-end: 4px; display: inline-flex; align-items: center; justify-content: center; width: 26px; border-radius: var(--indx-radius); color: var(--lv5); cursor: pointer; }
 .trigger:hover:not([data-disabled]), .trigger[data-state='open'] { background: var(--lv2); color: var(--lv5); }
 .trigger[data-disabled] { opacity: 0.5; cursor: not-allowed; }
 .trigger:focus-visible, a.label:focus-visible { outline: 2px solid var(--lv5); outline-offset: 2px; }

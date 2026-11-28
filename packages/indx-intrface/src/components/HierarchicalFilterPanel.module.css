@@ -1,3 +1,6 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 /* A category tree in a FilterPanelBase: ghost micro rows, the chosen path in the plain ink. */
 .list {
   list-style: none;
@@ -14,7 +17,7 @@
   gap: 4px;
   padding-left: 2px;
   color: var(--lv6);
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
 }
 
 .current {
@@ -38,7 +41,7 @@
 .count {
   margin-left: auto;
   padding-left: 8px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
   flex-shrink: 0;
 }
@@ -47,4 +50,4 @@
 .children {
   margin: 2px 0 4px 18px;
 }
-
+}

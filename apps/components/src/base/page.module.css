@@ -9,30 +9,30 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   margin-bottom: 1rem;
 }
 
 .content {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
 }
 
 .richContent {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
 }
 
 .richContent h3 {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   margin-bottom: 0.5rem;
 }
 
@@ -56,10 +56,10 @@
 }
 
 .card h4 {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   margin-bottom: 0.5rem;
 }
 
 .card p {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
 }

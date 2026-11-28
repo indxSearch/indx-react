@@ -56,7 +56,7 @@
 }
 
 .tooltipLabel {
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   color: var(--lv4);
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -77,14 +77,14 @@
 }
 
 .tooltipName {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
   flex: 1;
   white-space: nowrap;
 }
 
 .tooltipValue {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   font-weight: var(--med);
   color: var(--lv6);
 }
@@ -95,7 +95,7 @@
 }
 
 .tooltipRangeValue {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
 }
 
@@ -133,7 +133,7 @@
 }
 
 .legendLabel {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
 }
 

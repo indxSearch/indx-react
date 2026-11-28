@@ -180,7 +180,7 @@ export function Chart({
   const ticks: number[] = [];
   if (hasAxis) for (let t = minVal; t <= maxVal + step / 2; t += step) ticks.push(Number(t.toFixed(10)));
 
-  // Roughly the width of one --text-2xs character, and the gap kept between two labels.
+  // Roughly the width of one --indx-text-2xs character, and the gap kept between two labels.
   const LABEL_CHAR_WIDTH = 6, LABEL_GAP = 12, MIN_MARKER_SPACING = 12;
   // A marker row in the tooltip is a series row with 4px above it (.tooltipMarker).
   const MARKER_ROW_HEIGHT = 22;
@@ -316,7 +316,7 @@ export function Chart({
               y={y + 3}
               textAnchor={yAxis === 'left' ? 'end' : 'start'}
               fill="var(--lv4)"
-              style={{ font: 'var(--text-2xs)' }}
+              style={{ font: 'var(--indx-text-2xs)' }}
             >
               {yFormat(t)}
             </text>}
@@ -339,7 +339,7 @@ export function Chart({
       <g key={ri}>
         <line x1={padLeft} y1={y} x2={padLeft + cw} y2={y} stroke={color} strokeWidth="1" strokeDasharray="3 3" />
         <rect x={padLeft + cw + 4} y={y - 7} width={w} height={14} fill={color} />
-        <text x={padLeft + cw + 8} y={y + 3} fill="var(--lv0)" style={{ font: 'var(--text-2xs)' }}>
+        <text x={padLeft + cw + 8} y={y + 3} fill="var(--lv0)" style={{ font: 'var(--indx-text-2xs)' }}>
           {label}
         </text>
       </g>
@@ -477,7 +477,7 @@ export function Chart({
       // does not clip them.
       const anchor = type !== 'line' || last === 0 ? 'middle' : i === 0 ? 'start' : i === last ? 'end' : 'middle';
       return (
-        <text key={i} x={x} y={y} textAnchor={anchor} fill="var(--lv4)" style={{ font: 'var(--text-2xs)' }}>
+        <text key={i} x={x} y={y} textAnchor={anchor} fill="var(--lv4)" style={{ font: 'var(--indx-text-2xs)' }}>
           {lbl}
         </text>
       );

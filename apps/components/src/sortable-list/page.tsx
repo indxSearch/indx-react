@@ -9,7 +9,7 @@ function Plain() {
   return (
     <div className={styles.stack}>
       <SortableList aria-label="Filters" items={items} getKey={x => x} getLabel={x => x} onReorder={setItems}
-        renderItem={x => <span style={{ font: 'var(--text-sm)' }}>{x}</span>} />
+        renderItem={x => <span style={{ font: 'var(--indx-text-sm)' }}>{x}</span>} />
       <p className={styles.active} role="status">{items.join(', ')}</p>
     </div>
   );
@@ -21,7 +21,7 @@ function Rows() {
     <SortableList aria-label="Filters with switches" moveButtons items={items} getKey={x => x.name} getLabel={x => x.name} onReorder={setItems}
       renderItem={x => (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '0.5px solid var(--lv2)' }}>
-          <span style={{ font: 'var(--text-sm)', color: x.shown ? 'var(--lv7)' : 'var(--lv4)' }}>{x.name}</span>
+          <span style={{ font: 'var(--indx-text-sm)', color: x.shown ? 'var(--lv7)' : 'var(--lv4)' }}>{x.name}</span>
           <ToggleSwitch variant="positive" aria-label={`Show ${x.name}`} checked={x.shown}
             onChange={on => setItems(all => all.map(y => (y.name === x.name ? { ...y, shown: on } : y)))} />
         </div>

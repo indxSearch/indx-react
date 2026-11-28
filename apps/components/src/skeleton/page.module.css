@@ -9,12 +9,12 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
 }
 
@@ -27,12 +27,12 @@
 .demo {
   padding: 1.5rem;
   border: 1px solid var(--lv3);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: var(--lv0);
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   margin-bottom: 1rem;
   color: var(--lv4);
 }
@@ -44,7 +44,7 @@
 }
 
 .textRow {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
   margin-bottom: 8px;
 }
@@ -57,6 +57,6 @@
 }
 
 /* Skeleton page */
-.onBase { padding: 1.5rem; border-radius: var(--radius); background: var(--lv2); }
+.onBase { padding: 1.5rem; border-radius: var(--indx-radius); background: var(--lv2); }
 .rows { display: flex; flex-direction: column; gap: 10px; }
 .tableRow { display: grid; grid-template-columns: 120px 1fr 80px; gap: 16px; align-items: center; }

@@ -113,8 +113,8 @@ import '@indxsearch/systm/patterns.css'; // Or import patterns standalone
 
 Composable site navigation with direct links and dropdown panels, powered by
 Radix and styled with Systm colors, sharp corners, and Pixl dropdown icons.
-Use `micro` (30px, `--text-xs`), `default` (40px, `--text-sm`) or `large` (50px,
-`--text-base`, matching Button `large`). Leading icons on triggers and navigation
+Use `micro` (30px, `--indx-text-xs`), `default` (40px, `--indx-text-sm`) or `large` (50px,
+`--indx-text-base`, matching Button `large`). Leading icons on triggers and navigation
 links are 14px, or 21px at `large`, with Button-matched gaps.
 
 ```tsx

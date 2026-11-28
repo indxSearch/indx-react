@@ -1,15 +1,23 @@
 import '@indxsearch/intrface/styles.css';
-import { RangeFilterPanel } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
 
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const RangeFilterPanel = pick(neutralLook.RangeFilterPanel, indxLook.RangeFilterPanel);
+
 export default function RangeFilterPanelPage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <MockSearchProvider>
       <main className={styles.main}>
         <div className={styles.section}>
           <h1 className={styles.title}>RangeFilterPanel</h1>
           <p className={styles.desc}>Numeric range filter with slider, inputs, and optional histogram</p>
+        {switcher}
         </div>
 
         <div className={styles.grid}>
@@ -130,5 +138,6 @@ export default function RangeFilterPanelPage() {
       </div>
       </main>
     </MockSearchProvider>
+    </LookContext.Provider>
   );
 }

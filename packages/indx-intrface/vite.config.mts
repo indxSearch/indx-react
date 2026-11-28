@@ -25,7 +25,12 @@ export default defineConfig({
       // context is one instance whichever entry a component comes from.
       // And /core (25 Nov 2026): the search with no framework, createSearch, which imports no React
       // and no CSS; SearchProvider is React's adapter over it.
-      entry: { index: 'src/index.tsx', agent: 'src/agent/index.tsx', core: 'src/core/index.ts' },
+      // And /react (27 Nov 2026): the provider and the hooks with no components, no CSS and no systm,
+      // for a page that draws its own UI. The main entry re-exports it, so one context instance.
+      entry: { index: 'src/index.tsx', agent: 'src/agent/index.tsx', core: 'src/core/index.ts', react: 'src/react/index.ts',
+        // /parts and /indx (27 Nov 2026, the facet list pilot): the unstyled parts over UI SDK primitives,
+        // and the components in Indx's own look; the main entry's are the neutral ones.
+        parts: 'src/parts/index.ts', indx: 'src/indx/index.ts' },
       formats: ['es', 'cjs'],
       fileName: (format, name) => `${name}.${format}.js`,
     },

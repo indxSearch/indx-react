@@ -1,9 +1,14 @@
 import type { ReactNode } from 'react';
-import { AskPanel } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import { mockFetch, type AskBehaviour } from '../mock/searchOrAsk';
 import { PropsTable } from '../PropsTable';
 import styles from '../search-input/page.module.css';
+
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const AskPanel = pick(neutralLook.AskPanel, indxLook.AskPanel);
 
 /**
  * AskPanel: an answer to one question, written from the dataset's records by Search or ask. Each
@@ -30,7 +35,9 @@ function State({ title, when, ask, slow, children }: { title: string; when: Reac
 }
 
 export default function AskPanelPage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <main className={styles.main}>
       <div className={styles.section}>
         <h1 className={styles.title}>AskPanel</h1>
@@ -40,6 +47,7 @@ export default function AskPanelPage() {
           question; the page decides where it goes (above the results, a side panel, a dialog). It answers from the
           records only, and says so when they do not hold the answer.
         </p>
+        {switcher}
         <PropsTable rows={[
           { name: 'question', type: 'string | null', description: 'The question to answer. A new value asks it; null or empty shows nothing. To ask the same text again, give the panel a new key.' },
           { name: 'followUps', type: 'boolean', default: 'false', description: 'A follow-up field under the answer. Each follow-up is asked with the conversation so far; earlier turns stay above it.' },
@@ -69,5 +77,6 @@ export default function AskPanelPage() {
         </State>
       </div>
     </main>
+    </LookContext.Provider>
   );
 }

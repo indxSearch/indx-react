@@ -9,7 +9,7 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   color: var(--lv8);
   margin-bottom: 10px;
 }
@@ -21,7 +21,7 @@
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   color: var(--lv7);
   margin-bottom: 20px;
 }
@@ -57,13 +57,13 @@
 }
 
 .content p {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv6);
   margin: 0 0 10px 0;
 }
 
 .content p:last-of-type {
-  margin-bottom: calc(var(--spacing) * 3);
+  margin-bottom: calc(var(--indx-spacing) * 3);
 }
 
 .widePopover {

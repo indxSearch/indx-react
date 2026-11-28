@@ -1,23 +1,15 @@
-import React, { useEffect } from 'react';
+import React from 'react';
+import { searchErrorCopy } from '../core/errorCopy';
+import { useSearchErrorRetry } from '../hooks/useSearchErrorRetry';
 import { Button } from '@indxsearch/systm';
 import { Cloud, Key, Lock, Search, Hour_glass, Speedometer, Warning } from '@indxsearch/pixl';
 import type { SearchErrorInfo, SearchErrorKind } from '../context/searchError';
 import styles from './SearchResultsMessage.module.css';
 
-type Copy = { icon: typeof Cloud; title: string; detail: string };
-
-// For the visitor. The technical line under it is for whoever built the page.
-const copy: Record<SearchErrorKind, Copy> = {
-  unreachable: { icon: Cloud, title: 'Search is unavailable', detail: 'The search server can’t be reached right now.' },
-  unauthorized: { icon: Key, title: 'Search is unavailable', detail: 'The search key was not accepted.' },
-  forbidden: { icon: Lock, title: 'Search is unavailable', detail: 'This search key doesn’t have access to these results.' },
-  notFound: { icon: Search, title: 'Nothing to search here', detail: 'The collection this page searches doesn’t exist.' },
-  notReady: { icon: Hour_glass, title: 'Search is getting ready', detail: 'Results will appear in a moment.' },
-  unavailable: { icon: Warning, title: 'Search is unavailable', detail: 'The collection can’t be searched right now.' },
-  rateLimited: { icon: Speedometer, title: 'Too many searches', detail: 'Wait a moment, then try again.' },
-  server: { icon: Warning, title: 'Something went wrong', detail: 'The search server ran into a problem.' },
-  setup: { icon: Warning, title: 'Search isn’t set up', detail: 'This page is missing part of its search setup.' },
-  unknown: { icon: Warning, title: 'Something went wrong', detail: 'The search couldn’t be completed.' },
+// The words are every look's (core/errorCopy); the icon is Indx's.
+const icons: Record<SearchErrorKind, typeof Cloud> = {
+  unreachable: Cloud, unauthorized: Key, forbidden: Lock, notFound: Search, notReady: Hour_glass,
+  unavailable: Warning, rateLimited: Speedometer, server: Warning, setup: Warning, unknown: Warning,
 };
 
 export interface SearchResultsMessageProps {
@@ -31,17 +23,9 @@ export interface SearchResultsMessageProps {
 /** What SearchResults shows in place of the list when a search fails: an icon, a line for the
  *  visitor, the technical reason, and Try again where that can help. */
 export const SearchResultsMessage: React.FC<SearchResultsMessageProps> = ({ error, onRetry, hideTechnical = false }) => {
-  const { icon: Icon, title, detail } = copy[error.kind];
-
-  // Loading or indexing: the same request succeeds once the build is done, and the server says when
-  // to ask again. Each failed retry is a new error object, so this keeps going until one succeeds.
-  useEffect(() => {
-    if (error.kind !== 'notReady' || !onRetry) return;
-    const timer = setTimeout(onRetry, (error.retryAfterSeconds ?? 2) * 1000);
-    return () => clearTimeout(timer);
-  }, [error, onRetry]);
-
-  const showButton = error.retryable && error.kind !== 'notReady' && onRetry;
+  const Icon = icons[error.kind];
+  const { title, detail } = searchErrorCopy[error.kind];
+  const showButton = useSearchErrorRetry(error, onRetry);
 
   return (
     <div className={styles.message} role="alert">

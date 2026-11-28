@@ -1,3 +1,6 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 @keyframes skeletonAppear {
   from { opacity: 0; }
   to   { opacity: 1; }
@@ -9,4 +12,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wrapper { animation: none; }
+}
 }

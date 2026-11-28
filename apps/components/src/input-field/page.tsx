@@ -3,7 +3,7 @@ import { InputField, Slider } from '@indxsearch/systm';
 import styles from './page.module.css';
 
 const rowStyle: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 8 };
-const labelStyle: React.CSSProperties = { font: 'var(--text-xs)', color: 'var(--lv6)', flexShrink: 0, width: 56 };
+const labelStyle: React.CSSProperties = { font: 'var(--indx-text-xs)', color: 'var(--lv6)', flexShrink: 0, width: 56 };
 
 export default function InputFieldPage() {
   return (

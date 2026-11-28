@@ -55,7 +55,7 @@
 }
 
 .labelText {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv7);
 }
 

@@ -9,23 +9,23 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   margin-bottom: 0.5rem;
 }
 
 .variableCode {
-  font: var(--text-sm);
-  font-family: var(--font-mono);
+  font: var(--indx-text-sm);
+  font-family: var(--indx-font-mono);
   color: var(--lv4);
   margin-bottom: 1rem;
 }
@@ -127,14 +127,14 @@
 }
 
 .patternLabel {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv4);
   text-align: center;
 }
 
 .codeBlock {
-  font: var(--text-sm);
-  font-family: var(--font-mono);
+  font: var(--indx-text-sm);
+  font-family: var(--indx-font-mono);
   background-color: var(--lv2);
   border: 1px solid var(--lv3);
   border-radius: 4px;

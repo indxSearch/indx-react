@@ -1,13 +1,17 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 .notice {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    font: var(--text-xs);
+    font: var(--indx-text-xs);
     color: var(--lv5);
 }
 
 .technical {
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--indx-font-mono, ui-monospace, monospace);
     font-size: 11px;
     color: var(--lv4);
+}
 }

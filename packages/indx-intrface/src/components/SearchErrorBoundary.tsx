@@ -1,5 +1,4 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { Button } from '@indxsearch/systm';
 
 interface Props {
   children: ReactNode;
@@ -99,9 +98,11 @@ export class SearchErrorBoundary extends Component<Props, State> {
               <li>Check dataset name spelling</li>
             </ul>
           </div>
-          <Button variant="primary" size="micro" onClick={this.reset}>
+          {/* A plain button, so the boundary brings no look of its own and serves both entries (27 Nov 2026). */}
+          <button type="button" onClick={this.reset}
+                  style={{ padding: '6px 12px', border: '1px solid currentColor', borderRadius: '6px', background: 'transparent', color: 'inherit', font: 'inherit', cursor: 'pointer' }}>
             Try Again
-          </Button>
+          </button>
         </div>
       );
     }

@@ -7,7 +7,7 @@
 }
 
 .label {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv6);
   white-space: nowrap;
   flex: none;
@@ -22,7 +22,7 @@
   min-width: 0;
   height: 30px;
   box-sizing: border-box;
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: transparent;
   overflow: hidden;
   outline: none;
@@ -85,7 +85,7 @@
   width: 2px;
   height: 60%;
   background-color: var(--CPositive);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   transform: translateX(-50%);
   pointer-events: none;
 }

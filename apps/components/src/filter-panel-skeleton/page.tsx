@@ -1,4 +1,5 @@
-import { FilterPanelSkeleton } from '@indxsearch/intrface';
+// Indx's look and the compositions come from /indx (27 Nov 2026).
+import { FilterPanelSkeleton } from '@indxsearch/intrface/indx';
 import styles from './page.module.css';
 
 export default function FilterPanelSkeletonPage() {

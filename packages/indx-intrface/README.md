@@ -283,7 +283,7 @@ from `@indxsearch/intrface/core`.
 ### Filters from the Dataset
 
 ```typescript
-import { AutoFilters } from '@indxsearch/intrface';
+import { AutoFilters } from '@indxsearch/intrface/indx';   // a composition, in Indx's look
 
 <AutoFilters />
 <AutoFilters fields={['category', 'brand', 'price']} labels={{ price: 'Price (NOK)' }} hierarchy={['lvl0', 'lvl1']} />
@@ -407,7 +407,9 @@ export default function AdvancedSearch() {
 ## Putting a page together: `SearchLayout`
 
 `SearchLayout` arranges the parts for where your search lives, so you put a page together rather
-than style one. Three recipes:
+than style one. Like every composition (`SearchLayout`, `SearchPage`, `SearchOrAsk`, `AskChat`,
+`AutoFilters`) it is Indx's look and comes from `@indxsearch/intrface/indx`, which brings systm's
+styles; on a page of your own, compose the neutral parts instead. Three recipes:
 
 | Recipe | For | Shape |
 |---|---|---|
@@ -483,7 +485,7 @@ page that draws its own offer. `QuickAnswer` is the old name of `AskOffer`, depr
 
 ### The whole component: `SearchOrAsk`
 
-`SearchOrAsk` puts it all together as a search component: the field with its quiet Ask, `AskOffer`
+`SearchOrAsk` (from `@indxsearch/intrface/indx`) puts it all together as a search component: the field with its quiet Ask, `AskOffer`
 above the results, and beside them a column that two buttons switch between your filters and the
 assistant. The list becomes what the assistant found, the wait after asking is handled, an empty
 assistant offers questions to start from, and a narrow screen gets two buttons under the field.
@@ -504,7 +506,7 @@ assistant put an order on.
 
 ### The whole page: `SearchPage`
 
-`SearchPage` is Search or ask as a search page rather than a component: a title, your filters on the
+`SearchPage` (from `@indxsearch/intrface/indx`) is Search or ask as a search page rather than a component: a title, your filters on the
 left, and the field and the results on the right, with no background of its own. Asking switches the
 page to ask mode: the field and the filters step aside, and the conversation takes the page's width
 with the assistant's picks under it. Back to search returns the page with the question in the field.
@@ -521,7 +523,8 @@ with the assistant's picks under it. Back to search returns the page with the qu
 
 ### A support chat: `AskChat`
 
-For a help or docs site, where visitors ask for help rather than for a list: a launcher in the page's
+For a help or docs site, where visitors ask for help rather than for a list (`AskChat`, from
+`@indxsearch/intrface/indx`): a launcher in the page's
 corner opens a chat window over it, and the page stays usable beside it. The answer cites the
 articles it read (`onSourceClick` opens one in your page), and `actions` are your own ways on.
 
@@ -554,6 +557,145 @@ const flow = useAskFlow({ searchOrAsk: sor });
 {flow.question && <AskPanel key={flow.run} {...flow.panelProps} followUps />}
 {flow.waiting ? <p>The assistant is searching…</p> : <SearchResults searchOrAsk={sor} />}
 ```
+
+## Looks: neutral by default, Indx's own, or your own parts
+
+The search field (`SearchInput`), the filter panels (`ValueFilterPanel`, `RangeFilterPanel`,
+`BucketFilterPanel`, `HierarchicalFilterPanel`, `SortByPanel`, `ActiveFiltersPanel`) and the result list
+(`SearchResults`, `SearchResult`, `SearchResultRow`, `SearchResultsSkeleton`, `SearchResultsMessage`,
+`SearchPagination`, `SearchPerPage`) and Search or ask's answer and offer (`AskPanel`, `AskOffer`,
+`QuickAnswer`) come in two looks with the same props and the same behaviour. The compositions
+(`SearchLayout`, `SearchPage`, `AutoFilters`, `SearchOrAsk`, `AskChat`) are Indx's look by design: they
+put the parts together on systm's surfaces, and a page of your own composes the parts instead. They,
+and `FilterPanelSkeleton` and `SearchSettingsPanel`, come from `/indx` only: the main entry loads nothing
+of systm, whose stylesheet sets `--radius`, `--spacing` and a font on `:root`, the very names a shadcn
+or Tailwind page uses.
+
+The neutral look follows shadcn's rules, so it matches a shadcn page and holds together without one:
+the colour roles (`--background`, `--foreground`, `--primary`, `--secondary`, `--muted`, `--accent`,
+`--popover`, `--destructive`, `--border`, `--input`, `--ring`, each with a `-foreground` where it
+has one), a radius scale from `--radius`, controls 32px high, one focus ring, and dark mode by tone
+under `.dark` or `[data-theme="dark"]`. The
+answer's markdown is `markdownRenderer(classes)`, so a look of your own gives it its own class names.
+
+- **Neutral, the default** (`@indxsearch/intrface`): takes your page's font and text colour, and its
+  colours and radius from the CSS variables a shadcn theme sets (`--primary`, `--primary-foreground`,
+  `--muted`, `--muted-foreground`, `--border`, `--input`, `--ring`, `--radius`). On a shadcn page it
+  is in your theme with nothing to set up; elsewhere it is plain. Its styles sit in a cascade layer,
+  `intrface`, so any style of yours wins over them. The variables are read as whole colours, as shadcn
+  writes them since Tailwind v4; a project whose variables hold bare HSL numbers sets them as colours
+  for intrface's sake, e.g. `--primary: hsl(var(--primary))` on the panel.
+- **Indx's own look** (`@indxsearch/intrface/indx`): drawn with `@indxsearch/systm`, as on indx.co.
+
+```tsx
+import { SearchInput, SearchResults, ValueFilterPanel, SearchPagination } from '@indxsearch/intrface';        // neutral
+import { SearchInput, SearchResults, ValueFilterPanel, SearchPagination } from '@indxsearch/intrface/indx';   // Indx's look
+```
+
+**Your own parts** (`@indxsearch/intrface/parts`): the facet list unstyled, over a UI SDK primitive.
+`useFacetList` says what to list; the parts draw it, each one element with a `data-slot`
+(`facet-list`, `facet-list-item`, `facet-list-control`, `facet-list-count`, `facet-list-more`, ...)
+and its state as data attributes (`data-selected`, `data-disabled`, `data-empty`), so you style them
+with your own classes or Tailwind, or render them through your own components with `render`. A
+click ticks a value as intrface's own panel does, and an agent sees the list through UI SDK's bridge.
+
+```tsx
+import { useFacetList, FacetList, FacetListItems, FacetListItem, FacetListControl, FacetListCount, FacetListMore } from '@indxsearch/intrface/parts';
+
+function Genres() {
+  const model = useFacetList({ field: 'genre' });
+  if (model.status !== 'list') return null;
+  return (
+    <FacetList model={model}>
+      <FacetListItems className="flex flex-col gap-1">{item => (
+        <FacetListItem value={item.value} className="flex justify-between data-disabled:opacity-50">
+          <label className="flex gap-2"><FacetListControl className="size-4 rounded border aria-checked:bg-primary" /> {item.value}</label>
+          <FacetListCount className="text-muted-foreground" />
+        </FacetListItem>
+      )}</FacetListItems>
+      <FacetListMore className="text-sm underline" />
+    </FacetList>
+  );
+}
+```
+
+### With shadcn/ui
+
+intrface ships no shadcn components; your project has its own, and they draw the facet list. Inside
+`FacetList`, each value from `FacetListItems` (or `useFacetListItem()`) carries `selected`,
+`disabled`, `count` and `toggle`, and `useFacetListModel()` gives the list's `more`, `showMore` and
+search field. intrface keeps the search behaviour, the counts and what an agent can do; your
+components only draw. The same code works whether your shadcn `Checkbox` is Base UI's (the default for
+new projects) or Radix's, and intrface's tests run it against both.
+
+```tsx
+import { useFacetList, FacetList, FacetListItems, FacetListItem, useFacetListModel } from '@indxsearch/intrface/parts';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Button } from '@/components/ui/button';
+
+function ShowMore() {
+  const list = useFacetListModel();
+  return list.more > 0 ? <Button variant="link" size="sm" onClick={list.showMore}>Show {list.more} more</Button> : null;
+}
+
+export function GenreFacet() {
+  const model = useFacetList({ field: 'genre', limit: 8 });
+  if (model.status !== 'list') return null;
+  return (
+    <FacetList model={model} aria-label="Genre" className="flex flex-col gap-2">
+      <FacetListItems className="flex flex-col gap-2">{v => (
+        <FacetListItem value={v.value} className="flex items-center gap-2">
+          <Checkbox id={`genre-${v.value}`} checked={v.selected} disabled={v.disabled} onCheckedChange={v.toggle} />
+          <Label htmlFor={`genre-${v.value}`} className="flex-1">{v.value}</Label>
+          <span className="text-xs text-muted-foreground tabular-nums">{v.count}</span>
+        </FacetListItem>
+      )}</FacetListItems>
+      <ShowMore />
+    </FacetList>
+  );
+}
+```
+
+`useFacetList` returns other states too (`loading`, `misconfigured`, `toggle` for a boolean field):
+draw shadcn's `Skeleton` for `loading`, and its `Switch` with `checked={model.on}` and
+`onCheckedChange={model.flip}` for `toggle`. For a field with many values, `model.search.shown`
+says to show a search field: shadcn's `Input` with `value={model.search.text}` and
+`onChange={e => model.search.setText(e.target.value)}`.
+
+**The sort menu and the active filters as parts**, the same way: `useSortChoice` with `SortChoice`,
+`SortChoiceSelect` (the platform's select) or `SortChoiceRadios` and `SortChoiceRadio` (a radio group,
+one tab stop, the arrows choosing); `useActiveFilters` with `ActiveFilters`, `ActiveFiltersChips`,
+`ActiveFiltersChip` and `ActiveFiltersClear`. With shadcn, draw the sort as its `Select` from
+`useSortChoiceModel()` (`value`, `choices`, `choose`) and the chips as its `Badge` or `Button` from
+each chip's `text` and `remove`. Every one of these parts is visible to an agent by itself, with no
+`Agent*` wrapper.
+
+**The field, the list and the pages** are hooks over plain elements, each with a `data-slot`
+(`search-input`, `search-result`, `search-result-index`, `search-results-idle`, ...): `useSearchInput`
+(the text, Search or ask's chip, the status, Clear), `useSearchResults` (the rows with their documents
+and `select`, Load more, the assistant's picks), `useSearchPages` and `useSearchPageSize`. The neutral
+pages are UI SDK's `Pagination`, the field's filters open in UI SDK's `Popover`.
+
+**The range and the buckets** have no parts of their own. `useRangeFilter` gives the slider's values on
+its step grid, `onChange` and `onCommit`, the Min and Max boxes and the histogram's bars; the neutral
+look draws it with UI SDK's `Slider` (two named thumbs, one step apart), and shadcn's `Slider` takes the
+same values. `useBucketFilter` gives each bucket's label, count, tick and `toggle`, which the facet
+list's parts draw as they draw values.
+
+## Your own UI in React: `@indxsearch/intrface/react`
+
+A page that draws its own field, filters and results needs the search but none of intrface's
+components. `@indxsearch/intrface/react` has `SearchProvider`, `useSearch`, `useSearchOrAsk`,
+`useAsk`, `useAskFlow`, `useFacetList`, the bindings and the rest of the hooks, and nothing that draws: no
+components, no CSS and no `@indxsearch/systm`, so no styles reach your page.
+
+```tsx
+import { SearchProvider, useSearchTextBinding, useResultsBinding } from '@indxsearch/intrface/react';
+```
+
+The main entry has all of it as well, beside the components, and brings systm's styles with them.
+The two are one search: a page may take its provider from one and a component from the other.
 
 ## Without React: `@indxsearch/intrface/core`
 
@@ -634,7 +776,7 @@ import { SearchAgent, AgentSearchText, AgentFacet, AgentSort, AgentResults } fro
 **Your own components:** for a page built from components of its own (UI SDK's, Base UI's,
 Radix's), the bindings give each control the search as a `value`, an `onValueChange` and `items`:
 `useSearchTextBinding()`, `useFacetBinding(field)`, `useRangeBinding(field)`, `useSortBinding()` and
-`useResultsBinding(title)`, from the main entry. UI SDK's own components are visible to agents
+`useResultsBinding(title)`, from the main entry or from `@indxsearch/intrface/react`. UI SDK's own components are visible to agents
 already, so with them `SearchAgent` is all the page needs:
 
 ```tsx

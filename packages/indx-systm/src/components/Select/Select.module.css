@@ -5,7 +5,7 @@
 }
 
 .label {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv6);
 }
 
@@ -20,7 +20,7 @@
   background: var(--lv0);
   color: var(--lv7);
   border: 1px solid var(--lv3);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   cursor: pointer;
 }
 
@@ -28,19 +28,19 @@
 .micro {
   height: 30px;
   padding: 0 10px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
 }
 
 .default {
   height: 40px;
   padding: 0 15px;
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
 }
 
 .large {
   height: 50px;
   padding: 0 20px;
-  font: var(--text-base);
+  font: var(--indx-text-base);
 }
 
 .trigger:hover:not([data-disabled]) {
@@ -99,7 +99,7 @@
 .content {
   overflow: hidden;
   background: var(--lv2);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   padding: 6px;
   /* Over a Modal (1000, its content 1001), so a menu opened inside a dialog shows. */
   z-index: 1100;
@@ -113,9 +113,9 @@
 
 .item {
   all: unset;
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv5);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   display: flex;
   align-items: center;
   justify-content: space-between;

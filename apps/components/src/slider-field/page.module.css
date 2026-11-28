@@ -9,18 +9,18 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
   max-width: 560px;
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   margin-bottom: 1rem;
 }
 
@@ -32,7 +32,7 @@
 }
 
 .valueDisplay {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv5);
   margin-top: 0.75rem;
 }

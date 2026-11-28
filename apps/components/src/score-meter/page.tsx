@@ -18,7 +18,7 @@ export default function ScoreMeterPage() {
       </div>
       <div className={styles.section}>
         <h2 className={styles.heading}>Against three thresholds</h2>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: 'var(--text-xs)', color: 'var(--lv6)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: 'var(--indx-text-xs)', color: 'var(--lv6)' }}>
           <span>question</span><ScoreMeter value={value} marks={MARKS} aria-label="Question" /><span>{value.toFixed(2)}</span>
         </div>
         <div style={{ width: 320, marginTop: 16 }}>

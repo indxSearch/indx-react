@@ -1,19 +1,22 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 /* SearchOrAsk: the field and the results, and a column beside them that switches between the
    filters and the assistant (the Indx demos' design, from the democenter). */
 .wrapper { width: 100%; display: flex; justify-content: center; }
-.component { display: flex; gap: 5px; width: 100%; padding: var(--spacing); }
+.component { display: flex; gap: 5px; width: 100%; padding: var(--indx-spacing); }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .header { display: flex; align-items: center; gap: 10px; }
 .searchInput { flex: 1; }
 /* Tall enough for the assistant beside it; a page that shows it smaller (in a tile, a dialog) sets
    --search-or-ask-min-height. */
-.body { padding: var(--spacing); min-height: var(--search-or-ask-min-height, 600px); }
+.body { padding: var(--indx-spacing); min-height: var(--search-or-ask-min-height, 600px); }
 .body[hidden] { display: none; }
 
 /* The offer above the results, a step in from the body's edge. */
-.offer { margin: calc(var(--spacing) * 2) calc(var(--spacing) * 2) 0; }
+.offer { margin: calc(var(--indx-spacing) * 2) calc(var(--indx-spacing) * 2) 0; }
 /* After asking, in the results' place: the assistant at work. */
-.working { padding: calc(var(--spacing) * 4); }
+.working { padding: calc(var(--indx-spacing) * 4); }
 
 /* The column: wider than a filter column, since it also holds the answer. */
 .column { width: 340px; flex-shrink: 0; position: relative; }
@@ -34,18 +37,18 @@
    with them when a page restyles the panels (--filter-panel-*): a page that made its filters
    transparent got an assistant on lv0 beside them, a dark block (27 Nov 2026). */
 .sideBody.assistant { flex: 1; display: flex; flex-direction: column; gap: 10px;
-  background: var(--filter-panel-background, var(--lv0)); border-radius: var(--filter-panel-radius, var(--radius));
-  padding: var(--filter-panel-padding, calc(var(--spacing) * 3)); }
+  background: var(--filter-panel-background, var(--lv0)); border-radius: var(--filter-panel-radius, var(--indx-radius));
+  padding: var(--filter-panel-padding, calc(var(--indx-spacing) * 3)); }
 .assistantHead { display: flex; justify-content: flex-start; }
 .askFill { flex: 1; min-height: 0; }
 /* Empty: what it does and questions to start from at the top, its own field at the bottom. */
 .assistantEmpty { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 4px 2px; }
 .assistantEmpty > :last-child { margin-top: auto; }
-.assistantEmpty p { margin: 0; color: var(--lv5); font: var(--text-sm); }
+.assistantEmpty p { margin: 0; color: var(--lv5); font: var(--indx-text-sm); }
 
 /* A narrow screen: two buttons under the field, and the open panel in the results' place. */
-.mobileBar { display: flex; justify-content: flex-end; gap: 6px; padding: 6px var(--spacing) 0; }
-.mobilePanel { display: flex; flex-direction: column; gap: 10px; padding: var(--spacing); }
+.mobileBar { display: flex; justify-content: flex-end; gap: 6px; padding: 6px var(--indx-spacing) 0; }
+.mobilePanel { display: flex; flex-direction: column; gap: 10px; padding: var(--indx-spacing); }
 .mobileBack { margin-right: auto; }
 /* The assistant a screen tall, less the field and the bar over it, so the follow-up field sits at
    the bottom of the screen and the conversation scrolls above it. */
@@ -54,3 +57,4 @@
 /* A panel switched away stays hidden whatever else it is (the assistant's own display: flex above,
    of the same weight, showed the empty assistant under the filters, 16 Nov 2026). */
 .sidePanels > .sideBody[hidden] { display: none; }
+}

@@ -17,14 +17,14 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: calc(var(--spacing) * 4);
+  padding: calc(var(--indx-spacing) * 4);
   background: var(--lv1);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   z-index: 1001;
 }
 
 .title {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   font-weight: var(--med);
   color: var(--lv7);
   margin: 0;
@@ -32,15 +32,15 @@
 }
 
 .description {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv5);
   margin: 0;
 }
 
 .close {
   position: absolute;
-  top: calc(var(--spacing) * 3);
-  right: calc(var(--spacing) * 3);
+  top: calc(var(--indx-spacing) * 3);
+  right: calc(var(--indx-spacing) * 3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -50,7 +50,7 @@
   background: transparent;
   color: var(--lv5);
   cursor: pointer;
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
 }
 
 .close:hover {

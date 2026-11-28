@@ -5,7 +5,7 @@
 }
 
 .label {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv6);
 }
 
@@ -14,13 +14,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   font-family: inherit;
   height: 30px;
   min-width: 160px;
   padding: 0 10px;
   border: 1px solid var(--lv3);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: transparent;
   color: var(--lv7);
   cursor: pointer;
@@ -58,7 +58,7 @@
   gap: 6px;
   padding: 10px;
   background: var(--lv1);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   z-index: 1000;
 }
 
@@ -69,7 +69,7 @@
 }
 
 .monthLabel {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   font-weight: var(--med);
   color: var(--lv7);
 }
@@ -84,7 +84,7 @@
   background: transparent;
   color: var(--lv5);
   cursor: pointer;
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
 }
 
 .navButton:hover {
@@ -100,7 +100,7 @@
 }
 
 .weekday {
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   color: var(--lv4);
   text-align: center;
   padding: 4px 0;
@@ -112,12 +112,12 @@
   justify-content: center;
   width: 30px;
   height: 30px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   border: none;
   background: transparent;
   color: var(--lv7);
   cursor: pointer;
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
 }
 
 .day:hover {
@@ -140,6 +140,6 @@
 }
 
 .errorText {
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   color: var(--CSignal);
 }

@@ -7,7 +7,8 @@ import { http, HttpResponse } from 'msw';
 import { server } from './mocks/server';
 import { createSearch } from '../core';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
-import { HierarchicalFilterPanel } from '../components/HierarchicalFilterPanel';
+import { HierarchicalFilterPanel as IndxPanel } from '../components/HierarchicalFilterPanel';
+import { HierarchicalFilterPanel as NeutralPanel } from '../neutral/HierarchicalFilterPanel';
 import { ActiveFiltersPanel } from '../components/ActiveFiltersPanel';
 
 const DS = 'http://localhost/api/teams/team/datasets/test';
@@ -106,6 +107,10 @@ describe('setHierarchy in the core', () => {
   });
 });
 
+// Both looks pass every test below: one behaviour, two looks (27 Nov 2026).
+const RECIPES = [['indx', IndxPanel], ['neutral', NeutralPanel]] as const;
+
+describe.each(RECIPES)('%s recipe', (_recipe, HierarchicalFilterPanel) => {
 describe('HierarchicalFilterPanel', () => {
   function Results() {
     const { state } = useSearchContext();
@@ -185,4 +190,4 @@ describe('HierarchicalFilterPanel', () => {
     await waitFor(() => expect(screen.getByText(/lvl2/)).toBeTruthy());
   });
 });
-
+});

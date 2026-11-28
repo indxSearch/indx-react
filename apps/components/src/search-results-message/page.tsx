@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
-import { SearchResultsMessage, IndxApiError, SearchSetupError, describeSearchError } from '@indxsearch/intrface';
+import { IndxApiError, SearchSetupError, describeSearchError } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { PropsTable } from '../PropsTable';
 import styles from '../search-input/page.module.css';
+
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const SearchResultsMessage = pick(neutralLook.SearchResultsMessage, indxLook.SearchResultsMessage);
 
 /**
  * SearchResultsMessage: what SearchResults shows in place of the list when a search fails. Every
@@ -30,7 +36,9 @@ const rows: { title: string; when: ReactNode; error: ReturnType<typeof api>; ret
 ];
 
 export default function SearchResultsMessagePage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <main className={styles.main}>
       <div className={styles.section}>
         <h1 className={styles.title}>SearchResultsMessage</h1>
@@ -40,6 +48,7 @@ export default function SearchResultsMessagePage() {
           failure as <code>error</code>, a <code>SearchErrorInfo</code> from <code>describeSearchError</code>, which
           the search context already carries as <code>state.errorInfo</code> and <code>authErrorInfo</code>.
         </p>
+        {switcher}
         <PropsTable rows={[
           { name: 'error', type: 'SearchErrorInfo', description: 'Required. The failure, classified: kind, message, technical line, whether a retry can help.' },
           { name: 'onRetry', type: '() => void', description: 'Tries again. Shown as a button where that can help; a dataset getting ready is retried by itself.' },
@@ -60,5 +69,6 @@ export default function SearchResultsMessagePage() {
         ))}
       </div>
     </main>
+    </LookContext.Provider>
   );
 }

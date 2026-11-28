@@ -7,9 +7,12 @@ import { http, HttpResponse } from 'msw';
 import { server } from './mocks/server';
 import { createSearch } from '../core';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
-import { SearchPagination } from '../components/SearchPagination';
-import { SearchResults } from '../components/SearchResults';
-import { SearchPerPage } from '../components/SearchPerPage';
+import { SearchPagination as IndxPagination } from '../components/SearchPagination';
+import { SearchResults as IndxResults } from '../components/SearchResults';
+import { SearchPerPage as IndxPerPage } from '../components/SearchPerPage';
+import { SearchPagination as NeutralPagination } from '../neutral/SearchPagination';
+import { SearchResults as NeutralResults } from '../neutral/SearchResults';
+import { SearchPerPage as NeutralPerPage } from '../neutral/SearchPerPage';
 import { paginationItems } from '@indxsearch/systm';
 
 const DS = 'http://localhost/api/teams/team/datasets/test';
@@ -111,6 +114,16 @@ describe('setPage in the core', () => {
   });
 });
 
+/** A step at its end: systm's is disabled; UI SDK's stays focusable and says aria-disabled. */
+const steppedOut = (el: HTMLElement) => (el as HTMLButtonElement).disabled || el.getAttribute('aria-disabled') === 'true';
+
+// Both looks pass every test below: one behaviour, two looks (27 Nov 2026).
+const RECIPES = [
+  ['indx', { SearchPagination: IndxPagination, SearchResults: IndxResults, SearchPerPage: IndxPerPage }],
+  ['neutral', { SearchPagination: NeutralPagination, SearchResults: NeutralResults, SearchPerPage: NeutralPerPage }],
+] as const;
+
+describe.each(RECIPES)('%s recipe', (_recipe, { SearchPagination, SearchResults, SearchPerPage }) => {
 describe('SearchPagination', () => {
   function Results() {
     const { state } = useSearchContext();
@@ -131,11 +144,11 @@ describe('SearchPagination', () => {
     const nav = screen.getByRole('navigation', { name: 'Result pages' });
     expect(within(nav).getByRole('button', { name: 'Page 1' }).getAttribute('aria-current')).toBe('page');
     expect(within(nav).getByRole('button', { name: 'Page 3' })).toBeTruthy();
-    expect(within(nav).getByRole('button', { name: 'Previous page' })).toHaveProperty('disabled', true);
+    expect(within(nav).getByRole('button', { name: 'Previous page' })).toSatisfy(steppedOut);
 
     fireEvent.click(within(nav).getByRole('button', { name: 'Page 3' }));
     await waitFor(() => expect(results()).toEqual(['Item 21', 'Item 22', 'Item 23']));
-    expect(within(nav).getByRole('button', { name: 'Next page' })).toHaveProperty('disabled', true);
+    expect(within(nav).getByRole('button', { name: 'Next page' })).toSatisfy(steppedOut);
 
     fireEvent.click(within(nav).getByRole('button', { name: 'Previous page' }));
     await waitFor(() => expect(results()[0]).toBe('Item 11'));
@@ -160,7 +173,7 @@ describe('SearchPagination', () => {
       </SearchProvider>,
     );
     await waitFor(() => expect(screen.getByText('Item 1')).toBeTruthy());
-    const firstNumber = () => container.querySelector('[class*="indexNumber"]')?.textContent;
+    const firstNumber = () => container.querySelector('[class*="indexNumber"], [data-slot="search-result-index"]')?.textContent;
     expect(firstNumber()).toBe('1');
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Result pages' })).getByRole('button', { name: 'Page 2' }));
     await waitFor(() => expect(screen.getByText('Item 11')).toBeTruthy());
@@ -227,4 +240,5 @@ describe('paginationItems', () => {
     expect(paginationItems(2, 3)).toEqual([1, 2, 3]);
     expect(paginationItems(3, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
+});
 });

@@ -3,7 +3,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { SearchProvider } from '../context/SearchContext';
-import { ValueFilterPanel } from '../components/ValueFilterPanel';
+import { ValueFilterPanel as IndxPanel } from '../components/ValueFilterPanel';
+import { ValueFilterPanel as NeutralPanel } from '../neutral/ValueFilterPanel';
+import { isChecked } from './mocks/checked';
 import { server } from './mocks/server';
 import { RECORDS } from './mocks/fixtures';
 
@@ -39,6 +41,13 @@ function serveFacets(field: string, initial: { key: string; value: number }[], n
   );
 }
 
+// Both recipes, Indx's (systm, mocked above) and the neutral default, pass every test here: one
+// behaviour, two looks (the facet list pilot, 27 Nov 2026).
+const RECIPES = [['indx', IndxPanel], ['neutral', NeutralPanel]] as const;
+// UI SDK's development checks (roles, the ARIA they need, focus) fail the test instead of warning.
+(globalThis as { __UI_SDK_STRICT__?: boolean }).__UI_SDK_STRICT__ = true;
+
+describe.each(RECIPES)('%s recipe', (_recipe, ValueFilterPanel) => {
 function renderPanel(props: React.ComponentProps<typeof ValueFilterPanel>) {
   return render(
     <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="test-token"
@@ -54,19 +63,19 @@ describe('boolean toggle', () => {
     renderPanel({ field: 'inStock', label: 'In stock', control: 'toggle' });
 
     const toggle = await screen.findByRole('switch') as HTMLInputElement;
-    expect(toggle.checked).toBe(false);
+    expect(isChecked(toggle)).toBe(false);
     expect(toggle.disabled).toBe(false);
 
     fireEvent.click(toggle);
     // After the filtered search returns only { true: 42 } the toggle must still be on and clickable.
-    await waitFor(() => expect((screen.getByRole('switch') as HTMLInputElement).checked).toBe(true));
+    await waitFor(() => expect(isChecked((screen.getByRole('switch') as HTMLInputElement))).toBe(true));
     await new Promise(r => setTimeout(r, 30));
     const after = screen.getByRole('switch') as HTMLInputElement;
-    expect(after.checked).toBe(true);
+    expect(isChecked(after)).toBe(true);
     expect(after.disabled).toBe(false);
 
     fireEvent.click(after);
-    await waitFor(() => expect((screen.getByRole('switch') as HTMLInputElement).checked).toBe(false));
+    await waitFor(() => expect(isChecked((screen.getByRole('switch') as HTMLInputElement))).toBe(false));
   });
 
   it('accepts a true/false/null field', async () => {
@@ -156,14 +165,14 @@ describe('control prop', () => {
     serveColors();
     renderPanel({ field: 'color', control: 'radio' });
     fireEvent.click(await screen.findByLabelText('red'));
-    await waitFor(() => expect(box('red').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('red'))).toBe(true));
     await new Promise(r => setTimeout(r, 50));
     expect(box('blue').disabled).toBe(false);
 
     fireEvent.click(box('blue'));
-    await waitFor(() => expect(box('blue').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('blue'))).toBe(true));
     await new Promise(r => setTimeout(r, 50));
-    expect(box('red').checked).toBe(false);
+    expect(isChecked(box('red'))).toBe(false);
     const main = searchBodies.filter(b => b.maxNumberOfRecordsToReturn > 0).at(-1)!;
     expect(main.filter?.hashString).toBe('color=blue');
   });
@@ -213,7 +222,7 @@ describe('a value picked from the search field', () => {
     renderPanel({ field: 'color', searchable: true });
     fireEvent.click(await screen.findByLabelText('blue'));
     await waitFor(() => expect(searches.some(u => u.searchParams.has('pickField'))).toBe(false));
-    await waitFor(() => expect((screen.getByLabelText('blue') as HTMLInputElement).checked).toBe(true));
+    await waitFor(() => expect(isChecked((screen.getByLabelText('blue') as HTMLInputElement))).toBe(true));
     const before = searches.length;
     fireEvent.change(screen.getByPlaceholderText('Type to search'), { target: { value: 'blu' } });
     // The answer holds red only; blue stays above it while ticked, and leaves once taken off.
@@ -223,4 +232,5 @@ describe('a value picked from the search field', () => {
     await waitFor(() => expect(searches.length).toBeGreaterThan(before));
     expect(searches.slice(before).some(u => u.searchParams.has('pickField'))).toBe(false);
   });
+});
 });

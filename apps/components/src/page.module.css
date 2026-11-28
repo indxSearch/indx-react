@@ -9,11 +9,11 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
 }
 
 .subtitle {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv4);
 }
 
@@ -24,9 +24,9 @@
 }
 
 .card {
-  padding: calc(var(--spacing)*3);
+  padding: calc(var(--indx-spacing)*3);
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: var(--lv1);
   text-decoration: none;
   color: inherit;
@@ -39,23 +39,23 @@
 }
 
 .cardTitle {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   margin-bottom: 0.25rem;
 }
 
 .cardDesc {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv4);
 }
 
 .sectionTitle {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   color: var(--lv4);
   margin: 0;
 }
 
 .sectionDesc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv4);
   margin: 0.5rem 0 0 0;
 }

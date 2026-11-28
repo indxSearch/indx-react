@@ -9,25 +9,25 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
   margin-bottom: 0.5rem;
 }
 
 .desc code {
-  font-family: var(--font-mono);
+  font-family: var(--indx-font-mono);
   background: var(--lv2);
   padding: 1px 5px;
   border-radius: 2px;
 }
 
 .note {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv3);
   font-style: italic;
   margin-bottom: 2rem;
@@ -42,12 +42,12 @@
 .demo {
   padding: 1.5rem;
   border: 1px solid var(--lv4);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: var(--lv0);
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   margin-bottom: 1rem;
   color: var(--lv4);
 }
@@ -56,10 +56,10 @@
   width: 100%;
   padding: 0.5rem;
   border: 1px solid var(--lv4);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: var(--lv0);
   color: var(--lv4);
-  font: var(--text-base);
+  font: var(--indx-text-base);
 }
 
 .radioGroup {
@@ -72,7 +72,7 @@
   margin-top: 1rem;
   padding: 0.75rem;
   background: var(--lv1);
-  border-radius: var(--radius);
-  font: var(--text-xs);
+  border-radius: var(--indx-radius);
+  font: var(--indx-text-xs);
   color: var(--lv4);
 }

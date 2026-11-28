@@ -1,5 +1,7 @@
 import '@indxsearch/intrface/styles.css';
-import { ActiveFiltersPanel, AutoFilters, planFilters, useSearchContext } from '@indxsearch/intrface';
+import { planFilters, useSearchContext } from '@indxsearch/intrface';
+// Indx's own look, beside the other systm-drawn parts on this page; the main entry's is the neutral one.
+import { ActiveFiltersPanel, AutoFilters } from '@indxsearch/intrface/indx';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
 

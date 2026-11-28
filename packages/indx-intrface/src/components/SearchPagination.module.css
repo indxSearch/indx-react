@@ -1,2 +1,6 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 .root { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-block: 20px; }
-.capped { margin: 0; font: var(--text-xs); color: var(--lv5); text-align: center; }
+.capped { margin: 0; font: var(--indx-text-xs); color: var(--lv5); text-align: center; }
+}

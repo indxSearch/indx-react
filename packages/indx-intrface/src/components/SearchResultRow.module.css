@@ -1,3 +1,6 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 .row {
     display: flex;
     align-items: center;
@@ -6,6 +9,7 @@
 }
 
 .title {
-    font: var(--text-base);
+    font: var(--indx-text-base);
     color: var(--lv8);
+}
 }

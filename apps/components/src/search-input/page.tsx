@@ -1,8 +1,13 @@
 import type { ReactNode } from 'react';
-import { SearchInput } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { MockSearchProvider, type MockSearchProviderProps } from '../mock/MockSearchProvider';
 import { mockFetch } from '../mock/searchOrAsk';
 import styles from './page.module.css';
+
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const SearchInput = pick(neutralLook.SearchInput, indxLook.SearchInput);
 
 type State = {
   title: string;
@@ -56,7 +61,9 @@ const offerStates: { title: string; when: ReactNode; query: string; enabled?: bo
 ];
 
 export default function SearchInputPage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <main className={styles.main}>
       <div className={styles.section}>
         <h1 className={styles.title}>SearchInput</h1>
@@ -66,6 +73,7 @@ export default function SearchInputPage() {
           the coverage bar, and No results. One Clear resets the
           query and the filters together. Each row has its own mock search state; type or clear to move it.
         </p>
+        {switcher}
       </div>
 
       <div className={styles.grid}>
@@ -142,5 +150,6 @@ export default function SearchInputPage() {
         ))}
       </div>
     </main>
+    </LookContext.Provider>
   );
 }

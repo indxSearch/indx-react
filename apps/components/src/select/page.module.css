@@ -14,19 +14,19 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   color: var(--lv8);
   margin: 0;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
   margin: 0;
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   color: var(--lv7);
   margin: 0;
 }
@@ -39,11 +39,11 @@
 }
 
 .info {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv5);
   padding: 10px;
   background: var(--lv1);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   border: 1px solid var(--lv2);
 }
 

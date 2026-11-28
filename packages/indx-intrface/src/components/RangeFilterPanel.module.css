@@ -1,5 +1,8 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 .disabledMessage {
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   margin-bottom: 10px;
 }
 
@@ -98,4 +101,5 @@
 /* panel tint while it holds a selection (showActivePanel) */
 .active {
   background: var(--lv1);
+}
 }

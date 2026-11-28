@@ -1,10 +1,10 @@
 .container {
-    border-radius: var(--radius);
+    border-radius: var(--indx-radius);
     height: 100%;
 }
 .default {
     background: var(--lv2);
-    padding: var(--spacing);
+    padding: var(--indx-spacing);
 }
 
 @media (prefers-color-scheme: dark) {

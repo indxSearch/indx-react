@@ -1,75 +1,43 @@
-import '@indxsearch/systm/styles.css';
-export { SearchProvider, useSearchContext, SearchContext } from './context/SearchContext';
-export type { SearchContextType, SearchState, NumericRange, ValueMatch, FacetValueHit, FacetPick } from './context/SearchContext';
-export { describeSearchError, SearchSetupError } from './context/searchError';
-export type { SearchErrorInfo, SearchErrorKind } from './context/searchError';
-export type { SearchResult as SearchResultData } from './context/SearchContext';
-export type { SearchResultMeta, SearchResultsProps } from './components/SearchResults';
-export { useSearch } from './context/useSearch';
-export { SearchInput } from './components/SearchInput';
-export { SearchResultsMessage } from './components/SearchResultsMessage';
-export type { SearchResultsMessageProps } from './components/SearchResultsMessage';
-export { SearchResults } from './components/SearchResults';
-export { SearchResult } from './components/SearchResult';
-export type { SearchResultProps } from './components/SearchResult';
-export { SearchResultRow } from './components/SearchResultRow';
-export type { SearchResultRowProps } from './components/SearchResultRow';
-export { SearchResultsSkeleton } from './components/SearchResultsSkeleton';
-export type { SearchResultsSkeletonProps } from './components/SearchResultsSkeleton';
-export { FilterPanelSkeleton } from './components/FilterPanelSkeleton';
-export type { FilterPanelSkeletonProps } from './components/FilterPanelSkeleton';
-export { ValueFilterPanel } from './components/ValueFilterPanel';
-export { RangeFilterPanel } from './components/RangeFilterPanel';
-export { BucketFilterPanel } from './components/BucketFilterPanel';
-export { HierarchicalFilterPanel } from './components/HierarchicalFilterPanel';
-export type { HierarchicalFilterPanelProps } from './components/HierarchicalFilterPanel';
-export { hierarchyKey, hierarchyPath, pageCount, MAX_PAGEABLE } from './core/types';
-export type { FilterDescription } from './core/types';
-export { planFilters, fieldLabel } from './core/filterPlan';
-export type { FilterKind, PlannedFilter, FilterPlanOptions, FilterPlanDataset } from './core/filterPlan';
-export { connectRouting, routeOf, routeToParams, routeFromParams, isRouteParam } from './core/routing';
-export type { SearchRoute, RoutingOptions } from './core/routing';
-export { SearchPagination } from './components/SearchPagination';
-export type { SearchPaginationProps } from './components/SearchPagination';
-export { SearchPerPage } from './components/SearchPerPage';
-export { AutoFilters } from './components/AutoFilters';
-export type { AutoFiltersProps } from './components/AutoFilters';
-export type { SearchPerPageProps } from './components/SearchPerPage';
-export type { BucketFilterPanelProps, BucketSpec } from './components/BucketFilterPanel';
-export { ActiveFiltersPanel } from './components/ActiveFiltersPanel';
-export { SortByPanel } from './components/SortByPanel';
-export type { SortOption } from './components/SortByPanel';
-export { SearchSettingsPanel } from './components/SearchSettingsPanel';
+// The main entry: the components in the neutral look, and everything of /react beside them. It loads
+// nothing of systm: systm's stylesheet sets --indx-radius, --indx-spacing and a font on :root, the very names a
+// shadcn or Tailwind page uses, and on a shadcn page it made Tailwind's spacing 5px a step and shadcn's
+// radius 1px (27 Nov 2026). Indx's look, the compositions (SearchLayout, SearchPage, AutoFilters,
+// SearchOrAsk, AskChat) and FilterPanelSkeleton are @indxsearch/intrface/indx, which brings systm's
+// styles. A page
+// with its own UI imports @indxsearch/intrface/react, which brings no CSS (27 Nov 2026).
+export * from './react';
+
+export type { SearchResultMeta, SearchResultsProps } from './hooks/useSearchResults';
+export { SearchInput } from './neutral/SearchInput';
+export type { SearchInputProps } from './hooks/useSearchInput';
+// The result list and its rows, messages and skeleton: the neutral look (27 Nov 2026).
+export { SearchResultsMessage, SearchResult, SearchResultRow, SearchResultsSkeleton } from './neutral/SearchResult';
+export type { SearchResultsMessageProps, SearchResultProps, SearchResultRowProps, SearchResultsSkeletonProps } from './neutral/SearchResult';
+export { SearchResults } from './neutral/SearchResults';
+// The neutral look, the default since 27 Nov 2026: the facet list, the sort menu, the active filters, the
+// range and the buckets.
+// Indx's look is @indxsearch/intrface/indx.
+export { ValueFilterPanel } from './neutral/ValueFilterPanel';
+export { RangeFilterPanel } from './neutral/RangeFilterPanel';
+export type { RangeFilterPanelProps } from './hooks/useRangeFilter';
+export { BucketFilterPanel } from './neutral/BucketFilterPanel';
+export type { BucketFilterPanelProps, BucketSpec } from './hooks/useBucketFilter';
+export { HierarchicalFilterPanel } from './neutral/HierarchicalFilterPanel';
+export type { HierarchicalFilterPanelProps } from './hooks/useHierarchy';
+export { SearchPagination } from './neutral/SearchPagination';
+export type { SearchPaginationProps } from './neutral/SearchPagination';
+export { SearchPerPage } from './neutral/SearchPerPage';
+export type { SearchPerPageProps } from './neutral/SearchPerPage';
+export { ActiveFiltersPanel } from './neutral/ActiveFiltersPanel';
+export type { ActiveFiltersPanelProps } from './hooks/useActiveFilters';
+export { SortByPanel } from './neutral/SortByPanel';
+export type { SortOption, SortByPanelProps } from './hooks/useSortChoice';
 export { SearchErrorBoundary } from './components/SearchErrorBoundary';
-export { IndxApiError } from './context/IndxApiError';
-export { useVectorSearch } from './hooks/useVectorSearch';
-export type { EmbeddingResult, UseVectorSearchOptions } from './hooks/useVectorSearch';
-export { useHybridSearch } from './hooks/useHybridSearch';
-export type { UseHybridSearchOptions } from './hooks/useHybridSearch';export { useSearchOrAsk } from './hooks/useSearchOrAsk';
-export { localFilters } from './hooks/useFilterSuggestion';
-export type { UseFilterSuggestionOptions } from './hooks/useFilterSuggestion';
-export type { UseSearchOrAskOptions, SearchOrAskState, QuickState, OfferRow, OfferKind } from './hooks/useSearchOrAsk';
-export { useFilterSuggestion } from './hooks/useFilterSuggestion';
-export type { FilterSuggestion, FilterSuggestionResult } from './hooks/useFilterSuggestion';
-export { useAsk } from './hooks/useAsk';
-export { useAskFlow } from './hooks/useAskFlow';
-export type { AskFlow, UseAskFlowOptions } from './hooks/useAskFlow';
-export type { AskSource, AskStatus, AskState, AskStep, AskTurn, AskFilters, AskPick, AskPicks } from './hooks/useAsk';
-export { AskPanel } from './components/AskPanel';
-export { SearchOrAsk } from './components/SearchOrAsk';
-export type { SearchOrAskProps, SearchOrAskLabels } from './components/SearchOrAsk';
-export { SearchPage } from './components/SearchPage';
-export { SearchLayout } from './components/SearchLayout';
-export type { SearchLayoutProps, SearchLayoutRecipe, SearchLayoutLabels } from './components/SearchLayout';
-export type { SearchPageProps, SearchPageLabels } from './components/SearchPage';
-export { useSearchTextBinding, useFacetBinding, useRangeBinding, useSortBinding, useResultsBinding } from './hooks/useBindings';
-export type { BindingItem } from './hooks/useBindings';
-export { AskOffer, defaultOfferWords } from './components/AskOffer';
-export type { AskOfferProps, AskOfferData, AskOfferWords } from './components/AskOffer';
-export { QuickAnswer } from './components/QuickAnswer';
-export type { QuickAnswerProps } from './components/QuickAnswer';
-export type { AskPanelProps } from './components/AskPanel';
-export { AskChat } from './components/AskChat';
-export type { AskChatProps } from './components/AskChat';
-export { nextOffer, triggers, isIdentifier, pageMode, DEFAULT_THRESHOLDS, STRICT_MATCH } from './utils/searchOrAsk';
-export type { Offer, OfferThresholds, SearchOrAskMode } from './utils/searchOrAsk';
+// Search or ask's answer and offer: the neutral look (27 Nov 2026). Its compositions (SearchOrAsk,
+// SearchPage, AskChat) are Indx's look by design.
+export { AskPanel } from './neutral/AskPanel';
+export type { AskPanelProps } from './hooks/useAskPanel';
+export { AskOffer, defaultOfferWords } from './neutral/AskOffer';
+export type { AskOfferProps, AskOfferData, AskOfferWords } from './hooks/useAskOffer';
+export { QuickAnswer } from './neutral/AskOffer';
+export type { QuickAnswerProps } from './neutral/AskOffer';

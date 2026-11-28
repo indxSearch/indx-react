@@ -1,9 +1,15 @@
 import '@indxsearch/intrface/styles.css';
-import { ActiveFiltersPanel, BucketFilterPanel, RangeFilterPanel, ValueFilterPanel } from '@indxsearch/intrface';
+import { ActiveFiltersPanel as NeutralActiveFiltersPanel } from '@indxsearch/intrface';
+import { ActiveFiltersPanel as IndxActiveFiltersPanel, BucketFilterPanel, RangeFilterPanel } from '@indxsearch/intrface/indx';
+// Indx's own look, beside the other systm-drawn parts on this page; the main entry's is the neutral one.
+import { ValueFilterPanel } from '@indxsearch/intrface/indx';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
+import { useLook } from '../mock/useLook';
 
 export default function ActiveFiltersPanelPage() {
+  const { look, switcher } = useLook();
+  const ActiveFiltersPanel = look === 'indx' ? IndxActiveFiltersPanel : NeutralActiveFiltersPanel;
   return (
     <MockSearchProvider initialFilters={{ type: ['water', 'fire'], is_legendary: ['true'] }} initialRangeFilters={{ attack: { min: 40, max: 120 } }}>
       <main className={styles.main}>
@@ -17,6 +23,7 @@ export default function ActiveFiltersPanelPage() {
           <p className={styles.note}>
             The mock provider holds the selection but runs no search, so counts stay at their unfiltered values.
           </p>
+          {switcher}
         </div>
 
         <div className={styles.section}>

@@ -9,29 +9,29 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
   margin-bottom: 0;
 }
 
 .heading {
-  font: var(--text-lg);
+  font: var(--indx-text-lg);
   margin-bottom: 0.5rem;
 }
 
 .subdesc {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv5);
   margin-bottom: 1rem;
 }
 
 .label {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv4);
   margin-bottom: 0.4rem;
 }

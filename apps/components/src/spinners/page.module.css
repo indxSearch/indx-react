@@ -14,12 +14,12 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .subtitle {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv4);
 }
 
@@ -31,7 +31,7 @@
 }
 
 .controlLabel {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv6);
 }
 
@@ -46,9 +46,9 @@
 }
 
 .iconCard {
-  padding: calc(var(--spacing) * 3);
+  padding: calc(var(--indx-spacing) * 3);
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: var(--lv1);
   display: flex;
   flex-direction: column;
@@ -71,7 +71,7 @@
 }
 
 .iconName {
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   color: var(--lv5);
   text-align: center;
   word-break: break-word;

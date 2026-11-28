@@ -1,16 +1,16 @@
 .page { padding: 2rem; max-width: var(--maxWidth); margin: 0 auto; }
 .intro { margin-bottom: 3rem; display: flex; flex-direction: column; gap: 8px; }
 .section { margin-bottom: 3rem; }
-.title { font: var(--text-2xl); margin: 0; }
-.desc { font: var(--text-base); color: var(--lv5); margin: 0; max-width: 72ch; }
-.heading { font: var(--text-lg); margin-bottom: 1rem; color: var(--lv4); }
+.title { font: var(--indx-text-2xl); margin: 0; }
+.desc { font: var(--indx-text-base); color: var(--lv5); margin: 0; max-width: 72ch; }
+.heading { font: var(--indx-text-lg); margin-bottom: 1rem; color: var(--lv4); }
 .stack { display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
 .stackTight { display: flex; flex-direction: column; gap: 8px; }
-.demo { padding: 1.25rem; border: 1px solid var(--lv2); border-radius: var(--radius); background: var(--lv1); display: flex; flex-direction: column; gap: 12px; }
-.demoLabel { font: var(--text-2xs); font-weight: var(--med); color: var(--lv5); letter-spacing: 0.02em; text-transform: uppercase; }
-.prose { margin: 0; font: var(--text-base); line-height: 1.5; color: var(--lv7); }
+.demo { padding: 1.25rem; border: 1px solid var(--lv2); border-radius: var(--indx-radius); background: var(--lv1); display: flex; flex-direction: column; gap: 12px; }
+.demoLabel { font: var(--indx-text-2xs); font-weight: var(--med); color: var(--lv5); letter-spacing: 0.02em; text-transform: uppercase; }
+.prose { margin: 0; font: var(--indx-text-base); line-height: 1.5; color: var(--lv7); }
 .controls { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-bottom: 1rem; }
-.stage { display: flex; justify-content: center; padding: 48px 24px; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--radius); }
+.stage { display: flex; justify-content: center; padding: 48px 24px; background: var(--lv0); border: 1px solid var(--lv2); border-radius: var(--indx-radius); }
 
 /* The two frames the panel is shown in. */
 .panelDesktop { width: 640px; min-height: 520px; }
@@ -19,16 +19,16 @@
 .panelShort { width: 520px; max-width: 100%; height: 320px; }
 
 /* Answer content that the docs render with their own markdown renderer. */
-.code { margin: 0; padding: 14px 16px; background: var(--lv0); border-radius: var(--radius); font: 12px/1.6 var(--font-mono); color: var(--lv6); white-space: pre-wrap; overflow-wrap: anywhere; }
+.code { margin: 0; padding: 14px 16px; background: var(--lv0); border-radius: var(--indx-radius); font: 12px/1.6 var(--indx-font-mono); color: var(--lv6); white-space: pre-wrap; overflow-wrap: anywhere; }
 .empty { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; }
-.emptyTitle { font: var(--text-base); font-weight: var(--med); color: var(--lv7); }
-.emptyDesc { font: var(--text-sm); line-height: 1.45; color: var(--lv5); }
+.emptyTitle { font: var(--indx-text-base); font-weight: var(--med); color: var(--lv7); }
+.emptyDesc { font: var(--indx-text-sm); line-height: 1.45; color: var(--lv5); }
 
 /* Modal variant: the panel is the dialog. */
 .modal { max-width: 640px; padding: 0; }
 .modal > * { border: none; }
 
 /* The launcher's demo: a page box with the chat in its corner. */
-.launcherBox { position: relative; height: 600px; padding: 16px; background: var(--lv1); border-radius: var(--radius); }
-.launcherPage { font: var(--text-sm); color: var(--lv5); }
+.launcherBox { position: relative; height: 600px; padding: 16px; background: var(--lv1); border-radius: var(--indx-radius); }
+.launcherPage { font: var(--indx-text-sm); color: var(--lv5); }
 .launcherThread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }

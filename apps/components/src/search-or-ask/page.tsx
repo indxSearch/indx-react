@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
-import { AskChat, AskOffer, AskPanel, SearchInput, SearchOrAsk, SearchPage, SearchResults, useSearchContext, useSearchOrAsk } from '@indxsearch/intrface';
+import { useSearchContext, useSearchOrAsk } from '@indxsearch/intrface';
+// Indx's own look, beside the other systm-drawn parts on this page; the main entry's is the neutral one.
+import { SearchResults, SearchInput, AskOffer, AskPanel, AskChat, SearchOrAsk, SearchPage } from '@indxsearch/intrface/indx';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import { mockFetch, type AskBehaviour, type IntentBehaviour } from '../mock/searchOrAsk';
 import styles from '../search-input/page.module.css';
@@ -28,7 +30,7 @@ function Row({ title, when, children }: { title: string; when: ReactNode; childr
  *  word, kept while the question is typed on. Silent on a visitor's page; shown here to watch it. */
 function RefocusState() {
   const { state } = useSearchContext();
-  return <span style={{ font: 'var(--text-xs)', color: 'var(--lv5)' }}>Searches {state.searchSettings.refocus ? 'ask for refocus' : 'are not refocused'} (not shown to visitors)</span>;
+  return <span style={{ font: 'var(--indx-text-xs)', color: 'var(--lv5)' }}>Searches {state.searchSettings.refocus ? 'ask for refocus' : 'are not refocused'} (not shown to visitors)</span>;
 }
 
 /** A search field and the answer under it, as a page would put them. */
@@ -53,7 +55,7 @@ function WithResults({ onAsk }: { onAsk: (q: string, how?: { proactive: boolean 
     <>
       <SearchInput searchOrAsk={sor} onAsk={onAsk} />
       <SearchResults searchOrAsk={sor} resultsPerPage={3}>
-        {(_, { result }) => <div style={{ padding: '6px 0', font: 'var(--text-sm)' }}>Result {result.position}</div>}
+        {(_, { result }) => <div style={{ padding: '6px 0', font: 'var(--indx-text-sm)' }}>Result {result.position}</div>}
       </SearchResults>
     </>
   );
@@ -68,7 +70,7 @@ function WithPicks() {
         <SearchInput onAsk={setQuestion} />
         {question && <AskPanel question={question} />}
         <SearchResults resultsPerPage={4}>
-          {(item, { result }) => <div style={{ font: 'var(--text-sm)' }}>{item.title ?? `Result ${result.position}`}{item.year ? ` (${item.year})` : ''}</div>}
+          {(item, { result }) => <div style={{ font: 'var(--indx-text-sm)' }}>{item.title ?? `Result ${result.position}`}{item.year ? ` (${item.year})` : ''}</div>}
         </SearchResults>
       </div>
     </MockSearchProvider>
@@ -80,10 +82,10 @@ function WithLayout() {
   return (
     <MockSearchProvider placeholderText="Type to search" resultCount={6} authenticatedFetch={mockFetch('answer', { mode: 'soft' })}>
       <SearchOrAsk narrowBelow={500}
-                   filters={<div style={{ font: 'var(--text-sm)', color: 'var(--lv5)', padding: 12 }}>The page's filter panels</div>}
+                   filters={<div style={{ font: 'var(--indx-text-sm)', color: 'var(--lv5)', padding: 12 }}>The page's filter panels</div>}
                    intro="Ask about the docs, or describe what you are looking for." examples={['How do I add synonyms?']}
                    results={{ resultsPerPage: 4 }}
-                   renderResult={(item, { result }) => <div style={{ font: 'var(--text-sm)' }}>{item.title ?? `Result ${result.position}`}</div>} />
+                   renderResult={(item, { result }) => <div style={{ font: 'var(--indx-text-sm)' }}>{item.title ?? `Result ${result.position}`}</div>} />
     </MockSearchProvider>
   );
 }
@@ -93,9 +95,9 @@ function WithPage() {
   return (
     <MockSearchProvider placeholderText="Type to search" resultCount={6} authenticatedFetch={mockFetch('answer', { mode: 'soft' })}>
       <SearchPage title="Docs" narrowBelow={500}
-                  filters={<div style={{ font: 'var(--text-sm)', color: 'var(--lv5)' }}>The page's filter panels</div>}
+                  filters={<div style={{ font: 'var(--indx-text-sm)', color: 'var(--lv5)' }}>The page's filter panels</div>}
                   examples={['How do I add synonyms?']} results={{ resultsPerPage: 4 }}
-                  renderResult={(item, { result }) => <div style={{ font: 'var(--text-sm)' }}>{item.title ?? `Result ${result.position}`}</div>} />
+                  renderResult={(item, { result }) => <div style={{ font: 'var(--indx-text-sm)' }}>{item.title ?? `Result ${result.position}`}</div>} />
     </MockSearchProvider>
   );
 }
@@ -104,9 +106,9 @@ function WithPage() {
 function WithChat() {
   return (
     <MockSearchProvider placeholderText="Type to search" authenticatedFetch={mockFetch('answer', { mode: 'soft' })}>
-      <div style={{ position: 'relative', height: 620, width: '100%', padding: 16, boxSizing: 'border-box', background: 'var(--lv1)', borderRadius: 'var(--radius)' }}>
-        <div style={{ font: 'var(--text-xl)', color: 'var(--lv8)' }}>How can we help?</div>
-        <p style={{ font: 'var(--text-sm)', color: 'var(--lv5)' }}>Billing, your account, getting started: the help centre's own page.</p>
+      <div style={{ position: 'relative', height: 620, width: '100%', padding: 16, boxSizing: 'border-box', background: 'var(--lv1)', borderRadius: 'var(--indx-radius)' }}>
+        <div style={{ font: 'var(--indx-text-xl)', color: 'var(--lv8)' }}>How can we help?</div>
+        <p style={{ font: 'var(--indx-text-sm)', color: 'var(--lv5)' }}>Billing, your account, getting started: the help centre's own page.</p>
         <AskChat contained intro="Ask about the docs or your account. The answer comes from the help centre's articles."
                  examples={['How do I add synonyms?']} actions={[{ label: 'Talk to a person', onClick: () => alert('Hand over to support') }]}
                  onSourceClick={s => alert(`Open the article ${s.title}`)} />

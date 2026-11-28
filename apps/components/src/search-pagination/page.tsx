@@ -1,8 +1,14 @@
 import '@indxsearch/intrface/styles.css';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { SearchContext, SearchPagination, useSearchContext } from '@indxsearch/intrface';
+import { SearchContext, useSearchContext } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
+
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const SearchPagination = pick(neutralLook.SearchPagination, indxLook.SearchPagination);
 
 /**
  * Over the mock provider: a list of `total` counted records, of which the page shows its own, as
@@ -59,7 +65,9 @@ function Demo({ heading, total, rows, children }: { heading: ReactNode; total: n
 }
 
 export default function SearchPaginationPage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <main className={styles.main}>
       <div className={styles.section}>
         <h1 className={styles.title}>SearchPagination</h1>
@@ -68,6 +76,7 @@ export default function SearchPaginationPage() {
           the count and the facets stay as they were. The page size is the provider's <code>maxResults</code>.
           A new query, filter or sort goes back to the first page.
         </p>
+        {switcher}
         <p className={styles.note}>
           A search ranks at most 5,000 records, so the pages stop there, and the last page says so when the count is larger.
           The lists here stand in for the server; each demo has its own.
@@ -83,5 +92,6 @@ export default function SearchPaginationPage() {
         </Demo>
       </div>
     </main>
+    </LookContext.Provider>
   );
 }

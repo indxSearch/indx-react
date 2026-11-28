@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Checkbox, Button, FilterPanelBase } from '@indxsearch/systm';
-import { ValueFilterPanel } from '@indxsearch/intrface';
+import { ValueFilterPanel as NeutralValueFilterPanel } from '@indxsearch/intrface';
+import { ValueFilterPanel as IndxValueFilterPanel } from '@indxsearch/intrface/indx';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
+import { useLook } from '../mock/useLook';
 import styles from './page.module.css';
 
 const pokemonTypes = [
@@ -13,6 +15,8 @@ const pokemonTypes = [
   { key: 'dragon', value: 8 },
 ];
 
+// The live panels in either look (the facet list pilot, 27 Nov 2026): the shared switch, mock/useLook.
+
 const rarities = [
   { key: 'common', value: 85 },
   { key: 'uncommon', value: 42 },
@@ -23,6 +27,9 @@ const rarities = [
 export default function ValueFilterPanelPage() {
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [selectedRarities, setSelectedRarities] = useState<string[]>([]);
+  const { look, switcher } = useLook();
+  const ValueFilterPanel = look === 'indx' ? IndxValueFilterPanel : NeutralValueFilterPanel;
+  const grid = styles.grid;
 
   const toggleType = (type: string) => {
     setSelectedTypes(prev =>
@@ -152,10 +159,15 @@ export default function ValueFilterPanelPage() {
 
       <div className={styles.section} style={{ marginTop: '3rem' }}>
         <h2 className={styles.title} style={{ fontSize: '1.25rem' }}>Live panels</h2>
-        <p className={styles.desc}>Wired to a mock search context, so selection state is real.</p>
+        <p className={styles.desc}>
+          Wired to a mock search context, so selection state is real. The main entry's panel is the neutral one: it takes
+          the page's font and, where the page has a shadcn theme, its colours and radius. Indx's own look is
+          <code> @indxsearch/intrface/indx</code>. Same props, same behaviour.
+        </p>
+        {switcher}
       </div>
 
-      <div className={styles.grid}>
+      <div className={grid}>
         <MockSearchProvider>
           <div className={styles.demo}>
             <h2 className={styles.heading}>Radio: <code>control="radio"</code></h2>
@@ -178,7 +190,7 @@ export default function ValueFilterPanelPage() {
         <p className={styles.desc}>Use <code>control="toggle"</code> for fields with two boolean values.</p>
       </div>
 
-      <div className={styles.grid}>
+      <div className={grid}>
         <MockSearchProvider>
           <div className={styles.demo}>
             <h2 className={styles.heading}>Toggle — on/off</h2>
@@ -202,7 +214,7 @@ export default function ValueFilterPanelPage() {
         </p>
       </div>
 
-      <div className={styles.grid}>
+      <div className={grid}>
         <MockSearchProvider>
           <div className={styles.demo}>
             <h2 className={styles.heading}>Search field over the values</h2>
@@ -216,7 +228,7 @@ export default function ValueFilterPanelPage() {
         <p className={styles.desc}>Shown during <code>isFetchingInitial</code> — before the first search result arrives.</p>
       </div>
 
-      <div className={styles.grid}>
+      <div className={grid}>
         <MockSearchProvider isFetchingInitial={true}>
           <div className={styles.demo}>
             <h2 className={styles.heading}>Checkbox list (default)</h2>

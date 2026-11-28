@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
-import { SearchResults, IndxApiError, SearchSetupError, describeSearchError } from '@indxsearch/intrface';
+import { IndxApiError, SearchSetupError, describeSearchError } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { MockSearchProvider, type MockSearchProviderProps } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
+
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const SearchResults = pick(neutralLook.SearchResults, indxLook.SearchResults);
 
 const where = { team: 'mock', dataset: 'pokemon' };
 
@@ -79,7 +85,9 @@ const rows: Row[] = [
 ];
 
 export default function SearchResultsStatesPage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <main className={styles.main}>
       <div className={styles.section}>
         <h1 className={styles.title}>SearchResults states</h1>
@@ -88,6 +96,7 @@ export default function SearchResultsStatesPage() {
           reason for whoever built the page, and Try again where that can help. The visitor cannot fix a key or a
           dataset name, so those have no button. Try again does nothing here: the page has no server.
         </p>
+        {switcher}
       </div>
 
       <div className={styles.grid}>
@@ -104,5 +113,6 @@ export default function SearchResultsStatesPage() {
         ))}
       </div>
     </main>
+    </LookContext.Provider>
   );
 }

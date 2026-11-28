@@ -3,8 +3,8 @@
   box-sizing: border-box;
   min-width: 180px;
   max-width: calc(100vw - 16px);
-  padding: var(--spacing);
-  border-radius: var(--radius);
+  padding: var(--indx-spacing);
+  border-radius: var(--indx-radius);
   background: var(--lv2);
   color: var(--lv8);
   /* Over a Modal (1000, its content 1001), so a menu opened inside a dialog shows. */

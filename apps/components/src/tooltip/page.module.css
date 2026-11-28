@@ -8,25 +8,25 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   font-weight: var(--semi);
   margin: 0 0 0.5rem;
 }
 
 .desc {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv5);
   margin: 0;
 }
 
 .subdesc {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
   margin: 0 0 1rem;
 }
 
 .heading {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   font-weight: var(--med);
   margin: 0 0 1rem;
 }

@@ -67,7 +67,7 @@ export default function StatPage() {
         </StatGroup>
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 24, marginTop: 16, color: 'var(--lv7)' }}>
           {[14, 21, 28, 35].map((size) => (
-            <span key={size} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: 'var(--text-xs)', color: 'var(--lv5)' }}>
+            <span key={size} style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 6, font: 'var(--indx-text-xs)', color: 'var(--lv5)' }}>
               <Check size={size} color="var(--lv7)" />
               {size}
             </span>

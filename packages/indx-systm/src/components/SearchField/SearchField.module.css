@@ -5,7 +5,7 @@
 }
 
 .label {
-	font: var(--text-sm);
+	font: var(--indx-text-sm);
 	color: var(--lv8);
 }
 
@@ -78,7 +78,7 @@
 
 /* Sizes */
 .sizeMicro .input {
-  font: var(--text-xs) !important;
+  font: var(--indx-text-xs) !important;
   height: 30px !important;
   padding-left: 25px !important;
 }
@@ -87,7 +87,7 @@
 }
 
 .sizeDefault .input {
-  font: var(--text-base) !important;
+  font: var(--indx-text-base) !important;
   height: 40px !important;
   padding-left: 35px !important;
 }
@@ -114,11 +114,11 @@
 }
 
 .errorText {
-	font: var(--text-2xs);
+	font: var(--indx-text-2xs);
 	color: var(--CSignal);
 }
 /* Filled: the grey of a checkbox, no line (a search inside a panel) */
 .filled .input {
   background: var(--lv2);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
 }

@@ -1,3 +1,6 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 .message {
     display: flex;
     flex-direction: column;
@@ -13,18 +16,18 @@
 }
 
 .title {
-    font: var(--text-lg);
+    font: var(--indx-text-lg);
     color: var(--lv7);
 }
 
 .detail {
-    font: var(--text-sm);
+    font: var(--indx-text-sm);
     color: var(--lv5);
 }
 
 .technical {
     margin-top: 4px;
-    font-family: var(--font-mono, ui-monospace, monospace);
+    font-family: var(--indx-font-mono, ui-monospace, monospace);
     font-size: 11px;
     color: var(--lv4);
     max-width: 60ch;
@@ -32,4 +35,5 @@
 
 .button {
     margin-top: 10px;
+}
 }

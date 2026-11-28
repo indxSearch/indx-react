@@ -6,7 +6,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { http, HttpResponse } from 'msw';
 import { server } from './mocks/server';
 import { SearchProvider, useSearchContext, type SearchContextType } from '../context/SearchContext';
-import { ActiveFiltersPanel, type ActiveFiltersPanelProps } from '../components/ActiveFiltersPanel';
+import { ActiveFiltersPanel as IndxPanel, type ActiveFiltersPanelProps } from '../components/ActiveFiltersPanel';
+import { ActiveFiltersPanel as NeutralPanel } from '../neutral/ActiveFiltersPanel';
 import { ValueFilterPanel } from '../components/ValueFilterPanel';
 import { BucketFilterPanel } from '../components/BucketFilterPanel';
 
@@ -38,6 +39,11 @@ function serve() {
   );
 }
 
+// Both looks pass every test here: one behaviour, two looks (27 Nov 2026).
+const RECIPES = [['indx', IndxPanel], ['neutral', NeutralPanel]] as const;
+(globalThis as { __UI_SDK_STRICT__?: boolean }).__UI_SDK_STRICT__ = true;
+
+describe.each(RECIPES)('%s recipe', (_recipe, ActiveFiltersPanel) => {
 let ctx: SearchContextType;
 function Grab() { ctx = useSearchContext(); return null; }
 
@@ -104,4 +110,5 @@ describe('ActiveFiltersPanel', () => {
     await waitFor(() => expect(ctx.state.filterDescriptions?.colour).toEqual({ label: 'Colour' }));
     expect(ctx.state.filterDescriptions?.inStock).toEqual({ label: 'In stock', toggle: true });
   });
+});
 });

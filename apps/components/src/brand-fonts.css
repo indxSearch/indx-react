@@ -102,7 +102,7 @@
   font-display: swap;
 }
 
-/* Geist Mono, the face of --font-mono, as IndxServer serves it (SIL OFL, Geist-OFL.txt beside it,
+/* Geist Mono, the face of --indx-font-mono, as IndxServer serves it (SIL OFL, Geist-OFL.txt beside it,
    so the file is tracked), at the same 93% that brings its x-height to the brand font's. */
 @font-face {
   font-family: 'Geist Mono';

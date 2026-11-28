@@ -1,6 +1,6 @@
 import React from 'react';
 import { Select } from '@indxsearch/systm';
-import { useSearchContext } from '../context/SearchContext';
+import { useSearchPageSize } from '../hooks/useSearchPages';
 
 export interface SearchPerPageProps {
   /** The sizes to offer. Default 10, 20 and 50; the provider's own size is added when missing. */
@@ -29,15 +29,12 @@ export const SearchPerPage: React.FC<SearchPerPageProps> = ({
   size = 'micro',
   className,
 }) => {
-  const { state, setSearchSettings, defaultPageSize, authError } = useSearchContext();
-  if (authError) return null;
-  const base = defaultPageSize ?? state.searchSettings.maxNumberOfRecordsToReturn;
-  const current = state.pageSize ?? base;
-  const sizes = [...new Set([...options, base, current])].filter(n => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+  const { hidden, value, sizes, choose } = useSearchPageSize(options);
+  if (hidden) return null;
   return (
     <Select
-      value={String(current)}
-      onValueChange={v => setSearchSettings({ maxNumberOfRecordsToReturn: Number(v) })}
+      value={String(value)}
+      onValueChange={v => choose(Number(v))}
       options={sizes.map(n => ({ value: String(n), label: format(n) }))}
       aria-label={label}
       variant={variant}

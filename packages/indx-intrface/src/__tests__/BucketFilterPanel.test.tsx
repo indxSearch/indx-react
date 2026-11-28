@@ -3,7 +3,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
-import { BucketFilterPanel } from '../components/BucketFilterPanel';
+import { BucketFilterPanel as IndxPanel } from '../components/BucketFilterPanel';
+import { BucketFilterPanel as NeutralPanel } from '../neutral/BucketFilterPanel';
+import { isChecked } from './mocks/checked';
 import { ActiveFiltersPanel } from '../components/ActiveFiltersPanel';
 import { server } from './mocks/server';
 
@@ -37,6 +39,11 @@ const DOCS = [
 ];
 
 // Range tokens are "speed:lo-hi"; combinations keep the AND/OR shape.
+// Both looks pass every test here: one behaviour, two looks (27 Nov 2026).
+const RECIPES = [['indx', IndxPanel], ['neutral', NeutralPanel]] as const;
+(globalThis as { __UI_SDK_STRICT__?: boolean }).__UI_SDK_STRICT__ = true;
+
+describe.each(RECIPES)('%s recipe', (_recipe, BucketFilterPanel) => {
 function admits(token: string | undefined, doc: { speed: number }): boolean {
   if (!token) return true;
   const alternatives = token.replace(/[()]/g, '').split(' OR ');
@@ -130,7 +137,7 @@ describe('BucketFilterPanel', () => {
     });
     await screen.findByLabelText('Slow');
     fireEvent.click(box('Fast'));
-    await waitFor(() => expect(box('Fast').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('Fast'))).toBe(true));
     await settle();
     // Open upper end closed at the field's max (80)
     expect(mainSearches(searchBodies).at(-1)!.filter?.hashString).toBe('speed:61-80');
@@ -142,14 +149,14 @@ describe('BucketFilterPanel', () => {
     await screen.findByLabelText('0-19');
 
     fireEvent.click(box('0-19'));
-    await waitFor(() => expect(box('0-19').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('0-19'))).toBe(true));
     await settle();
     // With 0-19 selected, the other buckets must keep their real counts, not drop to 0.
     expect(box('20-39').disabled).toBe(false);
     expect(box('60-79').disabled).toBe(false);
 
     fireEvent.click(box('60-79'));
-    await waitFor(() => expect(box('60-79').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('60-79'))).toBe(true));
     await settle();
 
     const main = mainSearches(searchBodies).at(-1)!;
@@ -160,8 +167,8 @@ describe('BucketFilterPanel', () => {
 
     // Active filters shows one chip per bucket; clicking one removes just that bucket.
     fireEvent.click(screen.getByTitle('speed: 0-19'));
-    await waitFor(() => expect(box('0-19').checked).toBe(false));
-    expect(box('60-79').checked).toBe(true);
+    await waitFor(() => expect(isChecked(box('0-19'))).toBe(false));
+    expect(isChecked(box('60-79'))).toBe(true);
   });
 
   it('hides empty buckets by default and shows them disabled with showEmpty', async () => {
@@ -218,7 +225,7 @@ describe('BucketFilterPanel next to a RangeFilterPanel on the same field', () =>
     expect(seen.facetStats?.speed).toEqual({ min: 5, max: 80 });
 
     fireEvent.click(box('20-39'));
-    await waitFor(() => expect(box('20-39').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('20-39'))).toBe(true));
     await settle();
 
     // What a slider's active region reads: the fully filtered extent, 25-33.
@@ -235,12 +242,12 @@ describe('BucketFilterPanel control and limit', () => {
     renderPanel({ field: 'speed', width: 20, control: 'radio' });
     await screen.findByLabelText('0-19');
     fireEvent.click(box('0-19'));
-    await waitFor(() => expect(box('0-19').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('0-19'))).toBe(true));
     await settle();
     fireEvent.click(box('60-79'));
-    await waitFor(() => expect(box('60-79').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('60-79'))).toBe(true));
     await settle();
-    expect(box('0-19').checked).toBe(false);
+    expect(isChecked(box('0-19'))).toBe(false);
     expect(mainSearches(searchBodies).at(-1)!.filter?.hashString).toBe('speed:60-79');
   });
 
@@ -252,4 +259,5 @@ describe('BucketFilterPanel control and limit', () => {
     fireEvent.click(screen.getByText('Show 3 more of 5 total'));
     expect(box('40-59')).not.toBeNull();
   });
+});
 });

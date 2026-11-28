@@ -26,7 +26,7 @@ body {
 body {
   color: var(--lv8);
   background: var(--lv0);
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
 }
 
 a {

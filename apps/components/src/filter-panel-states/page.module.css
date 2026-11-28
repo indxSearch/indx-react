@@ -9,12 +9,12 @@
 }
 
 .title {
-  font: var(--text-2xl);
+  font: var(--indx-text-2xl);
   margin-bottom: 0.5rem;
 }
 
 .desc {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv5);
   max-width: 70ch;
 }
@@ -37,19 +37,19 @@
 }
 
 .labelTitle {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv8);
 }
 
 .labelWhen {
   margin-top: 4px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
 }
 
 .colHead {
   padding: 8px 16px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
 }
 

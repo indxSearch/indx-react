@@ -2,16 +2,9 @@ import '@indxsearch/systm/styles.css';
 import '@indxsearch/intrface/styles.css';
 import './globals.css';
 import { SearchClient } from './SearchClient';
-import {
-  // ActiveFiltersPanel,
-  ValueFilterPanel,
-  BucketFilterPanel,
-  RangeFilterPanel,
-  SortByPanel,
-  SearchSettingsPanel,
-  SearchResultRow,
-} from '@indxsearch/intrface';
 import type { SearchResultMeta } from '@indxsearch/intrface';
+// Indx's own look, beside the other systm-drawn panels; the main entry's is the neutral one.
+import { ValueFilterPanel, SortByPanel, SearchResultRow, BucketFilterPanel, RangeFilterPanel, SearchSettingsPanel } from '@indxsearch/intrface/indx';
 import { Button, Chip } from '@indxsearch/systm';
 import { Spark } from '@indxsearch/pixl';
 import styles from './App.module.css';

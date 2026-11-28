@@ -3,7 +3,9 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { SearchProvider } from '../context/SearchContext';
-import { ValueFilterPanel } from '../components/ValueFilterPanel';
+import { ValueFilterPanel as IndxPanel } from '../components/ValueFilterPanel';
+import { ValueFilterPanel as NeutralPanel } from '../neutral/ValueFilterPanel';
+import { isChecked } from './mocks/checked';
 import { server } from './mocks/server';
 
 vi.mock('@indxsearch/systm', () => ({
@@ -73,6 +75,13 @@ function serveScalarDataset() {
   return searchBodies;
 }
 
+// Both recipes, Indx's (systm, mocked above) and the neutral default, pass every test here: one
+// behaviour, two looks (the facet list pilot, 27 Nov 2026).
+const RECIPES = [['indx', IndxPanel], ['neutral', NeutralPanel]] as const;
+// UI SDK's development checks (roles, the ARIA they need, focus) fail the test instead of warning.
+(globalThis as { __UI_SDK_STRICT__?: boolean }).__UI_SDK_STRICT__ = true;
+
+describe.each(RECIPES)('%s recipe', (_recipe, ValueFilterPanel) => {
 function renderPanel(match: 'all' | 'any') {
   return render(
     <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="test-token"
@@ -97,7 +106,7 @@ describe('match="any" on a scalar field', () => {
     expect(box('blue').disabled).toBe(false);
 
     fireEvent.click(box('red'));
-    await waitFor(() => expect(box('red').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('red'))).toBe(true));
     await settle();
 
     // Counts for this field come from a search that leaves the field's own
@@ -113,11 +122,11 @@ describe('match="any" on a scalar field', () => {
 
     await screen.findByLabelText('red');
     fireEvent.click(box('red'));
-    await waitFor(() => expect(box('red').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('red'))).toBe(true));
     await settle();
 
     fireEvent.click(box('blue'));
-    await waitFor(() => expect(box('blue').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('blue'))).toBe(true));
     await settle();
 
     const main = searchBodies.filter(b => b.maxNumberOfRecordsToReturn > 0).at(-1)!;
@@ -125,7 +134,7 @@ describe('match="any" on a scalar field', () => {
     // Three documents are red or blue; the facet search for the panel excludes color entirely.
     const facetOnly = searchBodies.filter(b => b.maxNumberOfRecordsToReturn === 0).at(-1)!;
     expect(facetOnly.filter).toBeUndefined();
-    expect(box('red').checked && box('blue').checked).toBe(true);
+    expect(isChecked(box('red')) && isChecked(box('blue'))).toBe(true);
     expect(box('green').disabled).toBe(false);
   });
 
@@ -142,8 +151,9 @@ describe('match="any" on a scalar field', () => {
     renderPanel('all');
     await screen.findByLabelText('red');
     fireEvent.click(box('red'));
-    await waitFor(() => expect(box('red').checked).toBe(true));
+    await waitFor(() => expect(isChecked(box('red'))).toBe(true));
     await settle();
     expect(facetOnlySearches(searchBodies)).toBe(0);
   });
+});
 });

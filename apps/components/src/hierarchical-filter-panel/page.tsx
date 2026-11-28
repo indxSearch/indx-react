@@ -1,10 +1,15 @@
 import '@indxsearch/intrface/styles.css';
 import { useMemo, type ReactNode } from 'react';
-import {
-  ActiveFiltersPanel, HierarchicalFilterPanel, SearchContext, hierarchyPath, useSearchContext,
-} from '@indxsearch/intrface';
+import { SearchContext, hierarchyPath, useSearchContext } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
+
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const ActiveFiltersPanel = pick(neutralLook.ActiveFiltersPanel, indxLook.ActiveFiltersPanel);
+const HierarchicalFilterPanel = pick(neutralLook.HierarchicalFilterPanel, indxLook.HierarchicalFilterPanel);
 
 // A small catalogue with three category levels, each level holding its own name (a supplier's
 // kat1, kat2, kat3), and the same with whole paths (Algolia's lvl0, lvl1, lvl2).
@@ -103,7 +108,9 @@ function Demo({ heading, children }: { heading: ReactNode; children: ReactNode }
 }
 
 export default function HierarchicalFilterPanelPage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <main className={styles.main}>
       <div className={styles.section}>
         <h1 className={styles.title}>HierarchicalFilterPanel</h1>
@@ -112,6 +119,7 @@ export default function HierarchicalFilterPanelPage() {
           Choosing a category filters to it and opens its children; choosing it again goes back to its parent.
           Each level along the way keeps its other categories with their counts, so the visitor can move sideways.
         </p>
+        {switcher}
         <p className={styles.note}>
           A small catalogue in the page stands in for the server and counts as the search does. Each demo has its own search.
         </p>
@@ -129,5 +137,6 @@ export default function HierarchicalFilterPanelPage() {
         </Demo>
       </div>
     </main>
+    </LookContext.Provider>
   );
 }

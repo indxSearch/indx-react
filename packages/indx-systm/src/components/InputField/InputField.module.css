@@ -8,16 +8,16 @@
 }
 
 .label {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv6);
 }
 
 .input {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   padding: 10px;
   height: 30px;
   border: 1px solid var(--lv3);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: transparent;
   color: var(--lv7);
   /* Fills the wrapper, so the wrapper decides the width and an inline style still wins. */
@@ -74,7 +74,7 @@
 }
 
 .errorText {
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   color: var(--CSignal);
 }
 

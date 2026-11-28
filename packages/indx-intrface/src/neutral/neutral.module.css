@@ -1,0 +1,559 @@
+/* The facet list's neutral look (27 Nov 2026). It takes the page's font and text colour, and its colours
+   and radius from the variables a shadcn theme sets, each with a quiet fallback, so on a shadcn page it is
+   in the page's theme and elsewhere plain. In a layer of its own: any style of the page wins over it. The
+   parts carry data-slot (facet-list-item, facet-list-control, ...), which is what a page styles them by.
+   Without a theme every colour is the text colour, outlined or mixed, never a fill that needs the page's
+   background: that is right on a light page and a dark one alike, whatever the page says its scheme is.
+   (Canvas and CanvasText, tried first, follow color-scheme, which a dark page often does not set: the
+   ticks and pressed chips came out white on a dark page.) */
+@layer intrface {
+  /* The neutral look's variables and base type: on every root it draws, a panel or a part alone (a row of
+     active filters above the results). */
+  .panel, .scope {
+    /* The roles a shadcn theme names, each with a fallback from the text colour: on a shadcn page the
+       page's own, elsewhere quiet. The same rules as shadcn's (27 Nov 2026): one set of roles, a radius
+       scale from one number, fixed control heights, one focus ring, dark mode by tone. */
+    --_muted: var(--muted, color-mix(in oklab, currentColor 6%, transparent));
+    --_muted-fg: var(--muted-foreground, color-mix(in oklab, currentColor 58%, transparent));
+    --_accent: var(--accent, color-mix(in oklab, currentColor 7%, transparent));
+    --_secondary: var(--secondary, color-mix(in oklab, currentColor 7%, transparent));
+    --_secondary-fg: var(--secondary-foreground, currentColor);
+    --_border: var(--border, color-mix(in oklab, currentColor 14%, transparent));
+    --_input: var(--input, color-mix(in oklab, currentColor 20%, transparent));
+    --_ring: var(--ring, color-mix(in oklab, currentColor 45%, transparent));
+    --_focus: color-mix(in oklab, var(--_ring) 50%, transparent);
+    --_destructive: var(--destructive, #dc2626);
+    --_popover: var(--popover, var(--background, Canvas));
+    --_popover-fg: var(--popover-foreground, currentColor);
+    /* The radius scale, as shadcn derives it. */
+    --_radius: var(--radius, 0.625rem);
+    --_radius-md: calc(var(--_radius) - 2px);
+    --_radius-sm: calc(var(--_radius) - 4px);
+    /* Heights: a control, a small button, a tag. */
+    --_control: 2rem;
+    --_control-sm: 1.75rem;
+    --_tag: 1.25rem;
+    font: inherit;
+    font-size: 0.875rem;
+    line-height: 1.43;
+    color: inherit;
+  }
+
+  /* One focus ring for every control: 3px of the ring colour at half strength, and a bordered control's
+     border in the ring colour. An outline, never a box-shadow. */
+  .control:focus-visible, .chip:focus-visible, .search:focus-visible, .select:focus-visible, .bar:focus-visible,
+  .number:focus-visible, .pageLink:focus-visible, .pageStep:focus-visible, .treeRow:focus-visible, .more:focus-visible,
+  .header:focus-visible, .cite:focus-visible, .source:focus-visible, .tagButton:focus-visible, .offerLine:focus-visible,
+  .thumb:has(:focus-visible), .field:focus-within, .composer:focus-within {
+    outline: 3px solid var(--_focus);
+    outline-offset: 0;
+  }
+  .chip:focus-visible, .search:focus-visible, .select:focus-visible, .number:focus-visible, .control:focus-visible,
+  .field:focus-within, .composer:focus-within { border-color: var(--_ring); }
+
+  /* Dark mode by tone: a field's ground is the input colour at 30%, under shadcn's .dark or data-theme. */
+  :global(.dark) .search, :global(.dark) .select, :global(.dark) .number, :global(.dark) .field, :global(.dark) .composer,
+  :global([data-theme='dark']) .search, :global([data-theme='dark']) .select, :global([data-theme='dark']) .number,
+  :global([data-theme='dark']) .field, :global([data-theme='dark']) .composer {
+    background: color-mix(in oklab, var(--_input) 30%, transparent);
+  }
+  .panel { padding: 4px 0 12px; }
+  /* showActivePanel: a tint behind the panel while it holds a selection. It reaches out into the margin
+     rather than padding the panel in, so nothing inside moves when it comes and goes. */
+  .panel[data-active] {
+    background: var(--_muted);
+    border-radius: var(--_radius);
+    margin-inline: -10px;
+    padding-inline: 10px;
+  }
+
+  .header {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: left;
+  }
+  button.header { cursor: pointer; }
+  .chevron {
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--_muted-fg);
+    border-bottom: 1.5px solid var(--_muted-fg);
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .chevron:not([data-open]) { transform: rotate(-45deg); }
+
+  .body { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+
+  .items, .grid { list-style: none; margin: 0; padding: 0; }
+  .items { display: flex; flex-direction: column; gap: 6px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* A long chip shrinks to the row and ends in an ellipsis; its title holds the whole text. */
+  .grid > li { min-width: 0; max-width: 100%; }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+  }
+  .item[data-disabled] .label { color: var(--_muted-fg); cursor: default; }
+
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    cursor: pointer;
+  }
+  .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .count {
+    flex-shrink: 0;
+    color: var(--_muted-fg);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The checkbox, radio or switch: a button with the role, drawn here. */
+  .control {
+    position: relative;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--_input);
+    border-radius: 4px;
+    background: transparent;
+    /* A button's colour is the browser's, not the page's: without this, currentColor below is black on a dark page. */
+    color: inherit;
+    cursor: inherit;
+  }
+  .control:disabled { opacity: 0.5; }
+  /* Ticked: a theme's primary as a fill with its foreground for the mark; without one, outlined in the
+     text colour with the mark in it. */
+  .control[aria-checked='true'] { background: var(--primary, transparent); border-color: var(--primary, currentColor); }
+  .control[role='checkbox'][aria-checked='true']::after {
+    content: '';
+    position: absolute;
+    left: 4.5px;
+    top: 1.5px;
+    width: 4px;
+    height: 8px;
+    border: solid var(--primary-foreground, currentColor);
+    border-width: 0 1.75px 1.75px 0;
+    transform: rotate(45deg);
+  }
+  .control[role='radio'] { border-radius: 50%; }
+  .control[role='radio'][aria-checked='true'] { background: transparent; border-color: var(--primary, currentColor); }
+  .control[role='radio'][aria-checked='true']::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    background: var(--primary, currentColor);
+  }
+  /* The switch: a theme's input colour as its track, its background as the knob; without one, an outline
+     and a knob in the text colour, faint while off. */
+  .control[role='switch'] { width: 30px; border-radius: 999px; background: var(--input, transparent); border-color: var(--input, var(--_input)); }
+  .control[role='switch']::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--background, var(--_input));
+  }
+  .control[role='switch'][aria-checked='true'] { background: var(--primary, transparent); border-color: var(--primary, currentColor); }
+  .control[role='switch'][aria-checked='true']::after { left: 15px; background: var(--primary-foreground, currentColor); }
+
+  /* The `button` control. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-width: 0;
+    height: var(--_control-sm);
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 1px solid var(--_border);
+    border-radius: var(--_radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .chip:hover:not(:disabled):not([aria-pressed='true']) { background: var(--_accent); }
+  .chip:disabled { opacity: 0.5; cursor: default; }
+  /* Pressed: a theme's primary; without one, a tint of the text colour and an outline in it. */
+  .chip[aria-pressed='true'] {
+    background: var(--primary, color-mix(in oklab, currentColor 12%, transparent));
+    border-color: var(--primary, currentColor);
+    color: var(--primary-foreground, inherit);
+  }
+  .chip[aria-pressed='true'] .count { color: inherit; opacity: 0.75; }
+  .chipLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+  .search {
+    width: 100%;
+    height: var(--_control);
+    box-sizing: border-box;
+    padding: 0 10px;
+    border: 1px solid var(--_input);
+    border-radius: var(--_radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .search::placeholder { color: var(--_muted-fg); }
+
+  .more {
+    align-self: flex-start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--_muted-fg);
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+  .more:hover { color: inherit; text-decoration: underline; }
+
+  /* The sort menu: the platform's select, drawn quietly, with the panel's chevron. */
+  .selectWrap { position: relative; }
+  .select {
+    width: 100%;
+    box-sizing: border-box;
+    appearance: none;
+    height: var(--_control);
+    padding: 0 30px 0 10px;
+    border: 1px solid var(--_input);
+    border-radius: var(--_radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .selectWrap::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-right: 1.5px solid var(--_muted-fg);
+    border-bottom: 1.5px solid var(--_muted-fg);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+
+  /* A filter in use: a chip on the muted tone, a cross that takes it away. */
+  .removable { background: var(--_secondary); color: var(--_secondary-fg); border-color: transparent; }
+  .removable:hover { border-color: var(--_border); }
+  .cross { position: relative; flex-shrink: 0; width: 8px; height: 8px; opacity: 0.6; }
+  .cross::before, .cross::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 1.5px;
+    height: 100%;
+    background: currentColor;
+  }
+  .cross::before { transform: translateX(-50%) rotate(45deg); }
+  .cross::after { transform: translateX(-50%) rotate(-45deg); }
+  .removable:hover .cross { opacity: 1; }
+
+  /* The range: the histogram and the track share one box, inset by half a thumb, so a value sits at
+     the same x in both and the thumbs stay inside the panel. */
+  .rangeBox { display: flex; flex-direction: column; gap: 2px; padding: 0 8px; }
+  .histogram { position: relative; height: 22px; }
+  .barLayer { position: absolute; inset: 0; display: flex; align-items: flex-end; pointer-events: none; }
+  .barLayer:first-child { pointer-events: auto; }
+  .bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    flex-basis: 0;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .bar:disabled { cursor: default; }
+  /* A hair between bars: each fill gives up its first pixel. */
+  .fill { display: block; width: calc(100% - 1px); border-radius: 1px 1px 0 0; }
+  .fillDim { background: color-mix(in oklab, currentColor 12%, transparent); }
+  .fillLive { background: color-mix(in oklab, currentColor 32%, transparent); }
+  .fillLit { background: var(--primary, currentColor); }
+  .bar:hover .fillDim { background: color-mix(in oklab, currentColor 22%, transparent); }
+
+  .slider { width: 100%; }
+  .sliderControl { position: relative; display: flex; align-items: center; height: 20px; cursor: pointer; touch-action: none; }
+  .slider[data-disabled] .sliderControl { cursor: default; opacity: 0.5; }
+  .track { position: relative; width: 100%; height: 4px; border-radius: 999px; background: var(--_input); }
+  .reach { position: absolute; top: 0; height: 100%; border-radius: 999px; background: color-mix(in oklab, currentColor 32%, transparent); }
+  .indicator { height: 100%; border-radius: 999px; background: var(--primary, currentColor); }
+  .thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--primary, currentColor);
+    background: var(--background, Canvas);
+    box-sizing: border-box;
+  }
+
+  .rangeInputs { display: flex; justify-content: space-between; gap: 10px; }
+  .rangeInput { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; }
+  .number {
+    height: var(--_control);
+    box-sizing: border-box;
+    padding: 0 8px;
+    border: 1px solid var(--_input);
+    border-radius: var(--_radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .rangeInput > span { color: var(--_muted-fg); }
+  /* No spinner: it took the digits' room, and the slider and the arrow keys do its job. */
+  .number { appearance: textfield; -moz-appearance: textfield; }
+  .number::-webkit-inner-spin-button, .number::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .rangeInputsTogether { justify-content: flex-start; }
+  .number[aria-invalid] { border-color: var(--_destructive); }
+
+  /* Results: rows divided by a hairline, the number beside the text, the score at the end. */
+  /* Positioned, and a stacking context of its own, as Indx's row is: a page stretches a click target or a
+     hover over the row (position: absolute; inset: 0 on its title), and without this it spread over the
+     whole page, covering the search field and its Ask button (27 Nov 2026). */
+  .result { position: relative; isolation: isolate; display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--_border); }
+  .result:last-child { border-bottom: 0; }
+  .resultIndex { flex-shrink: 0; min-width: 2ch; padding-top: 2px; text-align: right; color: var(--_muted-fg); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .resultBody { display: flex; flex: 1; flex-direction: column; gap: 6px; min-width: 0; }
+  .resultScore { flex-shrink: 0; padding-top: 2px; color: var(--_muted-fg); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .resultLine { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; color: var(--_muted-fg); font-size: 0.875rem; }
+  .resultTitle { color: inherit; font-size: 1rem; font-weight: 500; }
+  .result .skeleton { gap: 8px; }
+  .why { color: inherit; font-size: 0.875rem; }
+  .searchedFor { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 8px; color: var(--_muted-fg); font-size: 0.875rem; }
+  .searchedFor strong { color: var(--foreground, inherit); font-weight: 500; }
+  .dimmed { opacity: 0.45; }
+  .loadMore { display: flex; justify-content: center; margin-top: 16px; }
+  .picksHead { display: flex; align-items: center; gap: 8px; padding-bottom: 6px; }
+  .picksTitle { font-weight: 500; }
+  .spacer { flex: 1; }
+  .message { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 48px 16px; text-align: center; }
+  .messageTitle { font-size: 1rem; font-weight: 500; }
+  .messageDetail { color: var(--_muted-fg); }
+  .message .code { margin: 4px 0 8px; color: var(--_muted-fg); font-size: 0.75rem; }
+
+  /* Numbered pages: the current one outlined, the steps as chevrons. */
+  .pages { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .pageList { display: flex; align-items: center; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .pageLink, .pageStep {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--_control);
+    height: var(--_control);
+    padding: 0 8px;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    border-radius: var(--_radius-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .pageLink:hover, .pageStep:hover { background: var(--_accent); }
+  .pageLink[aria-current='page'] { border-color: var(--_input); font-weight: 500; }
+  .pageStep[data-disabled] { opacity: 0.35; cursor: default; background: none; }
+  .ellipsis { display: inline-flex; min-width: 24px; justify-content: center; color: var(--_muted-fg); }
+  .stepBack, .stepOn { width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; }
+  .stepBack { transform: translateX(1px) rotate(135deg); }
+  .stepOn { transform: translateX(-1px) rotate(-45deg); }
+
+  /* The page size: a select that sits in a toolbar, or a bordered field. */
+  .selectInline { display: inline-block; }
+  .selectGhost { border-color: transparent; padding-left: 4px; }
+  .selectGhost:hover { border-color: var(--_input); }
+
+  /* The category menu: rows that open onto their children, the chosen path in the text's own colour. */
+  .tree { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .treeChildren { margin: 2px 0 4px 18px; }
+  .treeRow {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--_muted-fg);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .treeRow:hover, .treeRow[aria-current='true'] { color: inherit; }
+  .treeRow[aria-current='true'] { font-weight: 500; }
+  .treeRow .count { margin-left: auto; padding-left: 8px; font-weight: normal; }
+  .treeChevron { flex-shrink: 0; width: 12px; height: 12px; position: relative; }
+  .treeChevron::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 5px;
+    height: 5px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+  }
+  .treeChevron[data-open]::after { transform: translateY(-1px) rotate(45deg); }
+  .treeChevron[data-leaf]::after { display: none; }
+
+  /* The search field: one frame holding the input and what the search is doing. */
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 2.25rem;
+    padding: 0 4px 0 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--_input);
+    border-radius: var(--_radius);
+  }
+  .fieldInput {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+  }
+  .fieldInput::placeholder { color: var(--_muted-fg); }
+  /* Clear and the hint are Show more's quiet buttons, in line with the text here. */
+  .field .more { align-self: center; flex-shrink: 0; white-space: nowrap; }
+  .fieldInput::-webkit-search-cancel-button { -webkit-appearance: none; }
+  .magnifier { position: relative; flex-shrink: 0; width: 13px; height: 13px; color: var(--_muted-fg); }
+  .magnifier::before { content: ''; position: absolute; left: 0; top: 0; width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 50%; }
+  .magnifier::after { content: ''; position: absolute; left: 9px; top: 8px; width: 1.5px; height: 5px; background: currentColor; transform: rotate(-45deg); }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: var(--_tag);
+    padding: 0 8px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--_secondary);
+    color: var(--_secondary-fg);
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .tagButton { border: 0; font: inherit; font-size: 0.75rem; cursor: pointer; }
+  .tagButton:hover { color: inherit; }
+  .askReady { background: var(--primary, color-mix(in oklab, currentColor 12%, transparent)); border-color: var(--primary, currentColor); color: var(--primary-foreground, inherit); }
+  .kbd { margin-left: 2px; font: inherit; opacity: 0.7; }
+  .popover { width: 320px; max-width: calc(100vw - 32px); padding: 16px; box-sizing: border-box; border: 1px solid var(--_border); border-radius: var(--_radius); background: var(--_popover); color: var(--_popover-fg); }
+
+  /* Search or ask's offer: a quiet band above the results, one height in every state. */
+  .offer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 6px 0 12px;
+    box-sizing: border-box;
+    border-radius: var(--_radius);
+    background: var(--_muted);
+  }
+  .offerText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .offerLine { flex: 1; min-width: 0; height: 44px; padding: 0; border: 0; background: none; color: var(--_muted-fg); font: inherit; text-align: left; cursor: pointer; }
+  .offerLine:hover { color: inherit; }
+  .offer .kbd { color: var(--_muted-fg); }
+
+  /* Waiting: the steps and the status pulse, the one place besides the skeleton that moves. */
+  .waiting { animation: pulse 1.4s ease-in-out infinite; }
+
+  /* An answer: the question as a quiet bubble, the answer under its label. */
+  .askPanel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .askFill { height: 100%; min-height: 0; }
+  .askFill .askThread { flex: 1; min-height: 0; overflow-y: auto; }
+  .askThread { display: flex; flex-direction: column; gap: 20px; }
+  .askTurn { display: flex; flex-direction: column; gap: 12px; }
+  .askQuestion { align-self: flex-end; max-width: 85%; padding: 8px 12px; border-radius: var(--_radius); background: var(--_muted); }
+  .askAnswer { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .askLabel { color: var(--_muted-fg); font-size: 0.75rem; }
+  .askText { display: flex; flex-direction: column; gap: 8px; line-height: 1.55; }
+  .mdParagraph, .mdHeading { margin: 0; }
+  .mdHeading { font-weight: 600; }
+  .mdList { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .mdCode { margin: 0; padding: 10px 12px; overflow-x: auto; border-radius: var(--_radius); background: var(--_muted); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.75rem; }
+  .mdInlineCode { padding: 1px 4px; border-radius: 4px; background: var(--_muted); font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.9em; }
+  .cite {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    margin: 0 1px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    border: 1px solid var(--_border);
+    border-radius: 4px;
+    background: none;
+    color: var(--_muted-fg);
+    font: inherit;
+    font-size: 0.75rem;
+    vertical-align: text-top;
+  }
+  button.cite { cursor: pointer; }
+  button.cite:hover { color: inherit; border-color: var(--_input); }
+  .sources { display: flex; flex-direction: column; gap: 4px; }
+  .sourcesLabel { color: var(--_muted-fg); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .sourceList { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .source { display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; border: 1px solid var(--_border); border-radius: 999px; background: none; color: inherit; font: inherit; font-size: 0.75rem; }
+  button.source { cursor: pointer; }
+  button.source:hover { border-color: var(--_input); }
+  .askSteps { display: flex; flex-direction: column; gap: 2px; color: var(--_muted-fg); font-size: 0.75rem; }
+  .askNotice { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border: 1px solid var(--_border); border-radius: var(--_radius); }
+  .askNoticeTitle { font-weight: 500; }
+  .askActions { display: flex; justify-content: space-between; gap: 12px; }
+  .composer { display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 6px 12px; border: 1px solid var(--_input); border-radius: var(--_radius); }
+  .composerInput { flex: 1; min-width: 0; padding: 6px 0; border: 0; outline: 0; resize: none; background: transparent; color: inherit; font: inherit; line-height: 1.4; }
+  .composerInput::placeholder { color: var(--_muted-fg); }
+  .chip:disabled { opacity: 0.4; cursor: default; }
+
+  .note { margin: 0; color: var(--_muted-fg); font-size: 0.75rem; }
+  .code { display: block; margin-top: 2px; font-family: var(--font-mono, ui-monospace, monospace); }
+
+  /* Waiting: the one place that moves. */
+  .skeleton { display: flex; flex-direction: column; gap: 10px; }
+  .skeleton span { display: block; height: 10px; border-radius: 4px; background: var(--_muted); animation: pulse 1.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.5; } }
+}

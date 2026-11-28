@@ -23,10 +23,10 @@ export default function DisclosurePage() {
         <h2 className={styles.heading}>Basic</h2>
         <div style={{ maxWidth: 360 }}>
           <Disclosure summary="What is a dataset?">
-            <p style={{ padding: '10px 15px', margin: 0, font: 'var(--text-sm)' }}>A dataset holds your JSON documents and their search index.</p>
+            <p style={{ padding: '10px 15px', margin: 0, font: 'var(--indx-text-sm)' }}>A dataset holds your JSON documents and their search index.</p>
           </Disclosure>
           <Disclosure summary="Open from the start" defaultOpen>
-            <p style={{ padding: '10px 15px', margin: 0, font: 'var(--text-sm)' }}>Use <code>defaultOpen</code>, or control it with <code>open</code> and <code>onOpenChange</code>.</p>
+            <p style={{ padding: '10px 15px', margin: 0, font: 'var(--indx-text-sm)' }}>Use <code>defaultOpen</code>, or control it with <code>open</code> and <code>onOpenChange</code>.</p>
           </Disclosure>
         </div>
       </div>
@@ -42,7 +42,7 @@ export default function DisclosurePage() {
             <Disclosure key={field.name} summary={
               <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
                 <Truncate side="start">{field.name}</Truncate>
-                <span style={{ font: 'var(--text-xs)', color: 'var(--lv5)' }}>{field.state}</span>
+                <span style={{ font: 'var(--indx-text-xs)', color: 'var(--lv5)' }}>{field.state}</span>
               </span>
             }>
               <Table aria-label={`Settings for ${field.name}`}>

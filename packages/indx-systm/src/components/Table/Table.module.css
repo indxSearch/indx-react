@@ -1,7 +1,7 @@
 .table {
     width: 100%;
     border-collapse: collapse;
-    font: var(--text-sm);
+    font: var(--indx-text-sm);
     background-color: var(--lv0);
 }
 
@@ -9,7 +9,7 @@
     caption-side: top;
     text-align: left;
     padding: 10px 15px;
-    font: var(--text-sm);
+    font: var(--indx-text-sm);
     font-weight: var(--med);
     color: var(--lv7);
 }
@@ -56,7 +56,7 @@
 }
 
 .value {
-    font: var(--text-xs);
+    font: var(--indx-text-xs);
     font-weight: var(--book);
     color: var(--lv5);
 }

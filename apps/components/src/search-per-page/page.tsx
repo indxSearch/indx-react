@@ -1,9 +1,15 @@
 import '@indxsearch/intrface/styles.css';
 import type { ReactNode } from 'react';
-import { SearchPagination, SearchPerPage } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import { Paged, Results } from '../search-pagination/page';
 import styles from './page.module.css';
+
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const SearchPagination = pick(neutralLook.SearchPagination, indxLook.SearchPagination);
+const SearchPerPage = pick(neutralLook.SearchPerPage, indxLook.SearchPerPage);
 
 function Demo({ heading, rows, children }: { heading: ReactNode; rows: number; children: ReactNode }) {
   return (
@@ -21,7 +27,9 @@ function Demo({ heading, rows, children }: { heading: ReactNode; rows: number; c
 }
 
 export default function SearchPerPagePage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <main className={styles.main}>
       <div className={styles.section}>
         <h1 className={styles.title}>SearchPerPage</h1>
@@ -31,6 +39,7 @@ export default function SearchPerPagePage() {
           <code>maxResults</code>, which is always offered. With numbered pages, <code>SearchResults</code> with{' '}
           <code>loadMore={'{false}'}</code> shows a page at the chosen size.
         </p>
+        {switcher}
         <p className={styles.note}>The lists here stand in for the server; each demo has its own.</p>
       </div>
 
@@ -43,5 +52,6 @@ export default function SearchPerPagePage() {
         </Demo>
       </div>
     </main>
+    </LookContext.Provider>
   );
 }

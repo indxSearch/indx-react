@@ -33,6 +33,13 @@
     "README.md",
     "CHANGELOG.md"
   ],
+  "sideEffects": [
+    "*.css",
+    "./dist/index.es.js",
+    "./dist/index.cjs.js",
+    "./dist/indx.es.js",
+    "./dist/indx.cjs.js"
+  ],
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch",
@@ -44,12 +51,14 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "peerDependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
     "@ui-sdk/core": "0.1.0-beta.17",
-    "@ui-sdk/react": "0.1.0-beta.17"
+    "@ui-sdk/react": "0.1.0-beta.17",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@base-ui/react": "1.9.0",
+    "@radix-ui/react-checkbox": "1.4.1",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
@@ -82,6 +91,21 @@
       "import": "./dist/core.es.js",
       "require": "./dist/core.cjs.js"
     },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react.es.js",
+      "require": "./dist/react.cjs.js"
+    },
+    "./parts": {
+      "types": "./dist/parts/index.d.ts",
+      "import": "./dist/parts.es.js",
+      "require": "./dist/parts.cjs.js"
+    },
+    "./indx": {
+      "types": "./dist/indx/index.d.ts",
+      "import": "./dist/indx.es.js",
+      "require": "./dist/indx.cjs.js"
+    },
     "./styles.css": "./dist/intrface.css"
   },
   "dependencies": {
@@ -92,13 +116,5 @@
   },
   "publishConfig": {
     "access": "public"
-  },
-  "peerDependenciesMeta": {
-    "@ui-sdk/core": {
-      "optional": true
-    },
-    "@ui-sdk/react": {
-      "optional": true
-    }
   }
 }

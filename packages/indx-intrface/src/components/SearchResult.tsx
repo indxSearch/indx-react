@@ -29,7 +29,9 @@ export const SearchResult: React.FC<SearchResultProps> = ({
         {/* The number hangs just left of the text, so it stays beside it whatever padding a page
             gives the row (--result-row-padding: 10px 0 put it under the text, 27 Nov 2026). */}
         {index !== undefined && (
-          <div className={styles.indexNumber} aria-hidden="true">{index}</div>
+          <div className={styles.indexAnchor}>
+            <div className={styles.indexNumber} aria-hidden="true">{index}</div>
+          </div>
         )}
         {skeleton ? (
           <div className={styles.skeletonBars}>

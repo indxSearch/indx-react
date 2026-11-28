@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pagination } from '@indxsearch/systm';
-import { useSearchContext } from '../context/SearchContext';
-import { MAX_PAGEABLE, pageCount } from '../core/types';
+import { useSearchPages } from '../hooks/useSearchPages';
 import styles from './SearchPagination.module.css';
 
 export interface SearchPaginationProps {
@@ -28,26 +27,22 @@ export interface SearchPaginationProps {
  * (26 Nov 2026)
  */
 export const SearchPagination: React.FC<SearchPaginationProps> = ({ siblings = 1, size = 'micro', onPageChange, labels, className = '' }) => {
-  const { state, setPage, authError } = useSearchContext();
-  if (!setPage || authError || state.error || state.resultsSuppressed) return null;
-  const pages = pageCount(state);
-  if (pages < 2) return null;
-  const total = state.countedTotal;
-  const capped = total !== undefined && total > MAX_PAGEABLE;
+  const { hidden, page, pages, go, capped } = useSearchPages();
+  if (hidden) return null;
   const cappedLine = labels?.capped
     ?? ((pageable: number, all: number) => `The first ${pageable.toLocaleString()} of ${all.toLocaleString()} results can be paged through. Narrow the search to see the rest.`);
   return (
     <div className={`${styles.root} ${className}`}>
       <Pagination
-        page={state.page ?? 1}
+        page={page}
         pageCount={pages}
         siblings={siblings}
         size={size}
         labels={labels}
         aria-label="Result pages"
-        onPageChange={page => { setPage(page); onPageChange?.(page); }}
+        onPageChange={p => { go(p); onPageChange?.(p); }}
       />
-      {capped && (state.page ?? 1) === pages && <p className={styles.capped}>{cappedLine(MAX_PAGEABLE, total)}</p>}
+      {capped && page === pages && <p className={styles.capped}>{cappedLine(capped.pageable, capped.total)}</p>}
     </div>
   );
 };

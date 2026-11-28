@@ -5,9 +5,11 @@ import { http, HttpResponse } from 'msw';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
 import { useSearchOrAsk } from '../hooks/useSearchOrAsk';
 import { useFilterSuggestion, localFilters } from '../hooks/useFilterSuggestion';
-import { AskPanel } from '../components/AskPanel';
-import { QuickAnswer } from '../components/QuickAnswer';
-import { AskOffer } from '../components/AskOffer';
+import { AskPanel as IndxAskPanel } from '../components/AskPanel';
+import * as neutralAsk from '../neutral/AskPanel';
+import * as neutralOffer from '../neutral/AskOffer';
+import { QuickAnswer as IndxQuickAnswer } from '../components/QuickAnswer';
+import { AskOffer as IndxAskOffer } from '../components/AskOffer';
 import { SearchOrAsk } from '../components/SearchOrAsk';
 import { SearchPage } from '../components/SearchPage';
 import { AskChat } from '../components/AskChat';
@@ -15,6 +17,9 @@ import { SearchInput } from '../components/SearchInput';
 import { SearchResults } from '../components/SearchResults';
 import { nextOffer, triggers, DEFAULT_THRESHOLDS } from '../utils/searchOrAsk';
 import { server } from './mocks/server';
+
+// Outside the looks' blocks below, Indx's.
+const AskPanel = IndxAskPanel, AskOffer = IndxAskOffer, QuickAnswer = IndxQuickAnswer;
 
 // Search or ask from the page's side: the settings decide whether anything is sent, a typing pause
 // asks the judge, the offer keeps its hysteresis, and an answer streams into AskPanel.
@@ -476,6 +481,13 @@ describe('catalogue: a description becomes filters', () => {
   });
 });
 
+// The answer and the offer in both looks: one behaviour, two looks (27 Nov 2026).
+const LOOKS = [
+  ['indx', { AskPanel: IndxAskPanel, AskOffer: IndxAskOffer, QuickAnswer: IndxQuickAnswer }],
+  ['neutral', { AskPanel: neutralAsk.AskPanel, AskOffer: neutralOffer.AskOffer, QuickAnswer: neutralOffer.QuickAnswer }],
+] as const;
+
+describe.each(LOOKS)('%s look', (_look, { AskPanel, AskOffer, QuickAnswer }) => {
 describe('AskPanel', () => {
   it('streams the answer and lists the sources it cites', async () => {
     server.use(http.post(`${SOA}/ask`, () => sse([
@@ -980,6 +992,7 @@ describe('modes', () => {
     expect(screen.queryByText('Ask the assistant')).toBeNull();
     expect(screen.queryByText('Ask')).toBeNull();
   });
+});
 });
 
 describe('the surfaces: door, offerRow, offerKind, enterAsks', () => {

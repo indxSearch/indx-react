@@ -5,5 +5,5 @@
 .item.micro { min-width: 30px; padding-inline: 8px; }
 .item.default { min-width: 40px; padding-inline: 12px; }
 .gap { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; color: var(--lv5); }
-.gap.micro { height: 30px; font: var(--text-xs); }
-.gap.default { height: 40px; font: var(--text-sm); }
+.gap.micro { height: 30px; font: var(--indx-text-xs); }
+.gap.default { height: 40px; font: var(--indx-text-sm); }

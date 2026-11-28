@@ -1,3 +1,6 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 /* The bars are systm Skeletons; this lays them out as the real panel's rows and slider. */
 .listRows {
   display: flex;
@@ -22,4 +25,5 @@
 .histogramRow {
   height: 8px;
   margin-top: 2px;
+}
 }

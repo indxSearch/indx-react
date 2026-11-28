@@ -1,9 +1,12 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 .row {
     /* Inset and divider by the ground (26 Nov 2026): on a Base as by default; a plain page sets them
        so the rows divide on its own ground and line up with the search field. */
     padding: var(--result-row-padding, 20px 25px 20px 30px);
     border-bottom: 1px solid var(--result-row-divider, var(--lv0));
-    font: var(--text-xs);
+    font: var(--indx-text-xs);
     position: relative;
     /* A stacking context of its own, so a layer the app stretches over the row (a hover, a whole-row
        click target) can sit behind the row's text with z-index: -1 and still above what the row sits on. */
@@ -21,8 +24,9 @@
     border-bottom: none;
 }
 
+/* Not positioned: the row is the box a page's hover or whole-row click layer stretches over
+   (inset: 0). A positioned .content (27 Nov) shrank it to the text, inside the row's padding. */
 .content {
-    position: relative;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -36,6 +40,14 @@
     background-color: var(--result-chip-background, var(--lv0));
 }
 
+/* Where the number is placed from: the text's top left, positioned but taking no room (the gap it
+   adds in .content's column is taken back), so .content itself need not be positioned. */
+.indexAnchor {
+    position: relative;
+    height: 0;
+    margin-bottom: -10px;
+}
+
 .indexNumber {
     /* Left of the text and level with its first line, in the row's left padding: placed from the
        text, not from the row's edge, so a page's own padding cannot put it under the text. */
@@ -43,7 +55,7 @@
     top: 5px;
     right: calc(100% + var(--result-row-index-gap, 10px));
     white-space: nowrap;
-    font: var(--text-2xs);
+    font: var(--indx-text-2xs);
     color: var(--lv4);
 }
 
@@ -51,7 +63,7 @@
     position: absolute;
     top: 25px;
     right: 5px;
-    font: var(--text-2xs);
+    font: var(--indx-text-2xs);
     color: var(--lv4);
 }
 
@@ -61,4 +73,4 @@
     flex-direction: column;
     gap: 10px;
 }
-
+}

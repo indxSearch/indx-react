@@ -1,3 +1,6 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 /* SearchInput with askOffer="below": the offer to ask in a row of its own under the field. */
 .withOffer {
   display: flex;
@@ -20,7 +23,7 @@
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv4);
 }
 
@@ -31,7 +34,7 @@
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   color: var(--lv5);
   background: var(--lv2);
   border-radius: 3px;
@@ -47,7 +50,7 @@
   align-items: center;
   gap: 6px;
   padding: 0 8px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
 }
 .thinking svg { width: 14px; height: 14px; }
@@ -61,3 +64,4 @@
 
 /* The popover holds the active filters panel at a filter column's width. */
 .filtersPopover { width: 320px; max-width: calc(100vw - 32px); padding: 0; }
+}

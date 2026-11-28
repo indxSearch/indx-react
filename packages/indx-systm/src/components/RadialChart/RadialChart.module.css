@@ -67,18 +67,18 @@
    on it. No halo: one treatment for every wedge. */
 .sectorText {
   pointer-events: none;
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
 }
 
 .sectorValue {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   font-weight: var(--med);
   fill: var(--lv8);
   font-variant-numeric: tabular-nums;
 }
 
 .sectorName {
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   fill: var(--lv6);
 }
 
@@ -132,7 +132,7 @@
 }
 
 .tooltipName {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
 }
 
@@ -157,19 +157,19 @@
 }
 
 .legendLabel {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
 }
 
 .tooltipLabel {
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   color: var(--lv4);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .tooltipValue {
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   font-weight: var(--med);
   color: var(--lv7);
   font-variant-numeric: tabular-nums;

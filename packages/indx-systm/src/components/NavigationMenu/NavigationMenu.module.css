@@ -4,9 +4,9 @@
   color: var(--lv7);
 }
 
-.micro { --control-height: 30px; --control-padding: 10px; --icon-gap: 7px; font: var(--text-xs); }
-.default { --control-height: 40px; --control-padding: 15px; --icon-gap: 10px; font: var(--text-sm); }
-.large { --control-height: 50px; --control-padding: 20px; --icon-gap: 10px; font: var(--text-base); }
+.micro { --control-height: 30px; --control-padding: 10px; --icon-gap: 7px; font: var(--indx-text-xs); }
+.default { --control-height: 40px; --control-padding: 15px; --icon-gap: 10px; font: var(--indx-text-sm); }
+.large { --control-height: 50px; --control-padding: 20px; --icon-gap: 10px; font: var(--indx-text-base); }
 
 .list {
   display: flex;

@@ -31,7 +31,7 @@ export default function SparklinePage() {
       <div className={styles.section}>
         <h2 className={styles.heading}>In a line of text</h2>
         <p className={styles.desc}>The intended use: beside the number it describes, inheriting its colour and size.</p>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--lv6)', font: 'var(--text-sm)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--lv6)', font: 'var(--indx-text-sm)' }}>
           <span>Searches</span>
           <span style={{ fontVariantNumeric: 'tabular-nums' }}>1 284</span>
           <Sparkline values={searches} width={72} height={16} ariaLabel="Searches over the last fourteen days, rising" />
@@ -46,7 +46,7 @@ export default function SparklinePage() {
           in IndxServer draw fourteen days this way, with today's count beside the label.
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxWidth: 320, color: 'var(--lv5)' }}>
-          <span style={{ font: 'var(--text-xs)', color: 'var(--lv4)' }}>
+          <span style={{ font: 'var(--indx-text-xs)', color: 'var(--lv4)' }}>
             Search activity <span style={{ color: 'var(--lv5)' }}>· 9 today</span>
           </span>
           <Sparkline values={[...searches.slice(1), 9]} height={22} fill baseline lastIsPartial

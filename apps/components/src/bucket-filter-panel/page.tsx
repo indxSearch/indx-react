@@ -1,10 +1,19 @@
 import '@indxsearch/intrface/styles.css';
-import { BucketFilterPanel, ActiveFiltersPanel } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
+// Indx's own look, beside the other systm-drawn parts on this page; the main entry's is the neutral one.
+import { ActiveFiltersPanel } from '@indxsearch/intrface/indx';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
 
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const BucketFilterPanel = pick(neutralLook.BucketFilterPanel, indxLook.BucketFilterPanel);
+
 export default function BucketFilterPanelPage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <MockSearchProvider>
       <main className={styles.main}>
         <div className={styles.section}>
@@ -13,6 +22,7 @@ export default function BucketFilterPanelPage() {
             A numeric field grouped into ranges the user can tick, several at once. Each bucket is a
             range filter; buckets on one field OR together. Counts are summed from the field's facet values.
           </p>
+        {switcher}
           <p className={styles.note}>
             The mock provider holds the selection but runs no search, so counts stay at their unfiltered values.
           </p>
@@ -101,5 +111,6 @@ export default function BucketFilterPanelPage() {
         </div>
       </main>
     </MockSearchProvider>
+    </LookContext.Provider>
   );
 }

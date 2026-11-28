@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { ValueFilterPanel, RangeFilterPanel, BucketFilterPanel, describeSearchError } from '@indxsearch/intrface';
+import { describeSearchError } from '@indxsearch/intrface';
+// Indx's own look, beside the other systm-drawn parts on this page; the main entry's is the neutral one.
+import { ValueFilterPanel, RangeFilterPanel, BucketFilterPanel } from '@indxsearch/intrface/indx';
 import { MockSearchProvider, type MockSearchProviderProps } from '../mock/MockSearchProvider';
 import styles from './page.module.css';
 

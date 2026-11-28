@@ -3,13 +3,9 @@ import '@indxsearch/systm/styles.css';
 import '@indxsearch/intrface/styles.css';
 import styles from './SearchClient.module.css';
 import { Indx, Sliders_horizontal } from '@indxsearch/pixl';
-import {
-  useSearchContext,
-  SearchInput,
-  SearchResults,
-  SearchProvider,
-  SearchContext,
-} from '@indxsearch/intrface';
+import { useSearchContext, SearchProvider, SearchContext } from '@indxsearch/intrface';
+// Indx's own look, beside the other systm-drawn parts on this page; the main entry's is the neutral one.
+import { SearchResults, SearchInput } from '@indxsearch/intrface/indx';
 import type { SearchResultMeta } from '@indxsearch/intrface';
 import { Base, Button, Popover } from '@indxsearch/systm';
 

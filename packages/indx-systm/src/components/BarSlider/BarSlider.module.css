@@ -5,7 +5,7 @@
   align-items: center;
   width: 100%;
   box-sizing: border-box;
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background-color: var(--lv1);
   overflow: hidden;
   cursor: col-resize;
@@ -37,13 +37,13 @@
 .default {
   height: 40px;
   padding: 0 15px;
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
 }
 
 .micro {
   height: 30px;
   padding: 0 10px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
 }
 
 /* The fill is a full-width copy of the row in the ink, text in the inverted ink, clipped from the
@@ -119,7 +119,7 @@
   width: 2px;
   height: 60%;
   background-color: var(--lv6);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   transform: translateX(-50%);
   pointer-events: none;
   z-index: 1;

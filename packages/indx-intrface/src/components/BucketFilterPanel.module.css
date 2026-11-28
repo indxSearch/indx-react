@@ -1,3 +1,6 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 /* a vertical list of buckets */
 .list {
   display: flex;
@@ -24,7 +27,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font: var(--text-xs);
+  font: var(--indx-text-xs);
   color: var(--lv5);
 }
 
@@ -40,4 +43,5 @@
 /* panel tint while it holds a selection (showActivePanel) */
 .active {
   background: var(--lv1);
+}
 }

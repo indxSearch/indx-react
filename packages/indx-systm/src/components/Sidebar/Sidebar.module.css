@@ -18,7 +18,7 @@
   align-items: center;
   gap: 6px;
   padding: 0 10px 4px;
-  font: var(--text-2xs);
+  font: var(--indx-text-2xs);
   font-weight: var(--med);
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -32,7 +32,7 @@
 .item { display: flex; }
 .item > button, .item > a, .item > span { width: 100%; justify-content: flex-start; }
 .label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.badge { margin-left: auto; padding: 0 5px; font: var(--text-2xs); font-weight: var(--med); border-radius: 3px; background: var(--lv3); color: var(--lv7); }
+.badge { margin-left: auto; padding: 0 5px; font: var(--indx-text-2xs); font-weight: var(--med); border-radius: 3px; background: var(--lv3); color: var(--lv7); }
 .badgeSignal { background: var(--CSignal); color: var(--lv0); }
 /* An icon at the item's end (the lab mark), after the badge when it has one. */
 .trailing { display: inline-flex; margin-left: auto; color: var(--lv5); }

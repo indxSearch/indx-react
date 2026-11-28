@@ -1,5 +1,9 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 /* AskChat's content in systm's ChatLauncher window: the conversation, or the empty start. */
 .panel { flex: 1; min-height: 0; }
 .empty { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; }
 .empty > :last-child { margin-top: auto; }
-.intro { margin: 0; font: var(--text-sm); color: var(--lv5); }
+.intro { margin: 0; font: var(--indx-text-sm); color: var(--lv5); }
+}

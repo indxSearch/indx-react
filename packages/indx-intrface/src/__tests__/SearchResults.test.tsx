@@ -3,7 +3,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, act, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
-import { SearchResults, parseArrayString } from '../components/SearchResults';
+import { SearchResults as IndxResults, parseArrayString } from '../components/SearchResults';
+import { SearchResults as NeutralResults } from '../neutral/SearchResults';
 import { server } from './mocks/server';
 import { SEARCH_RESPONSE } from './mocks/fixtures';
 
@@ -22,25 +23,13 @@ vi.mock('@indxsearch/pixl', () => {
 vi.mock('../components/SearchResult', () => ({
   SearchResult: ({ children, showScore }: any) => <div data-testid="result" data-show-score={String(!!showScore)}>{children}</div>,
 }));
+// The neutral look's row the same way; its skeleton and message stay its own.
+vi.mock('../neutral/SearchResult', async (actual) => ({
+  ...(await actual<typeof import('../neutral/SearchResult')>()),
+  SearchResult: ({ children, showScore }: any) => <div data-testid="result" data-show-score={String(!!showScore)}>{children}</div>,
+}));
 
 const DS = 'http://localhost/api/teams/team/datasets/test';
-
-let setQueryRef: (q: string) => void = () => {};
-function QueryTap() {
-  setQueryRef = useSearchContext().setQuery;
-  return null;
-}
-
-function renderResults(props: Partial<React.ComponentProps<typeof SearchResults>> = {}, dataset = 'test') {
-  return render(
-    <SearchProvider url="http://localhost" team="team" dataset={dataset} preAuthenticatedToken="test-token" enableFacets={false}>
-      <QueryTap />
-      <SearchResults {...props}>
-        {item => <span data-testid="title" data-type={Array.isArray(item.title) ? 'array' : typeof item.title}>{String(item.title)}</span>}
-      </SearchResults>
-    </SearchProvider>
-  );
-}
 
 describe('parseArrayString', () => {
   it('parses JSON and Python list literals only', () => {
@@ -52,12 +41,37 @@ describe('parseArrayString', () => {
   });
 });
 
+/** The list before a search: Indx's look shows its mark, the neutral one an empty place. */
+const idleShown = () => document.querySelector('[data-testid="idle-logo"], [data-slot="search-results-idle"]');
+const idle = () => waitFor(() => expect(idleShown()).toBeTruthy());
+
+// Both looks pass every test below: one behaviour, two looks (27 Nov 2026).
+const RECIPES = [['indx', IndxResults], ['neutral', NeutralResults]] as const;
+
+describe.each(RECIPES)('%s recipe', (_recipe, SearchResults) => {
+let setQueryRef: (q: string) => void = () => {};
+function QueryTap() {
+  setQueryRef = useSearchContext().setQuery;
+  return null;
+}
+
+function renderResults(props: Partial<React.ComponentProps<typeof IndxResults>> = {}, dataset = 'test') {
+  return render(
+    <SearchProvider url="http://localhost" team="team" dataset={dataset} preAuthenticatedToken="test-token" enableFacets={false}>
+      <QueryTap />
+      <SearchResults {...props}>
+        {item => <span data-testid="title" data-type={Array.isArray(item.title) ? 'array' : typeof item.title}>{String(item.title)}</span>}
+      </SearchResults>
+    </SearchProvider>
+  );
+}
+
 describe('array-like strings', () => {
   it('are left untouched by default', async () => {
     server.use(http.post(`${DS}/documents/lookup`, () =>
       HttpResponse.json([{ id: 1, title: '[Draft] Report, v2 [final]' }, { id: 2, title: 'Plain' }])));
     renderResults();
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('report'));
     const titles = await screen.findAllByTestId('title');
     expect(titles[0].dataset.type).toBe('string');
@@ -68,7 +82,7 @@ describe('array-like strings', () => {
     server.use(http.post(`${DS}/documents/lookup`, () =>
       HttpResponse.json([{ id: 1, title: "['a', 'b']" }, { id: 2, title: 'Plain' }])));
     renderResults({ parseArrayStrings: true });
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('ab'));
     const titles = await screen.findAllByTestId('title');
     expect(titles[0].dataset.type).toBe('array');
@@ -79,7 +93,7 @@ describe('array-like strings', () => {
 describe('showScore', () => {
   it('follows the search setting, on by default, when not given', async () => {
     renderResults();
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('report'));
     const results = await screen.findAllByTestId('result');
     expect(results[0].dataset.showScore).toBe('true');
@@ -87,7 +101,7 @@ describe('showScore', () => {
 
   it('wins over the setting when given', async () => {
     renderResults({ showScore: false });
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('report'));
     const results = await screen.findAllByTestId('result');
     expect(results.every(r => r.dataset.showScore === 'false')).toBe(true);
@@ -103,13 +117,13 @@ describe('errors', () => {
     expect(alert.textContent).toMatch(/Nothing to search here/);
     expect(alert.textContent).toMatch(/404/);
     expect(screen.queryByText('Try again')).toBeNull();
-    expect(screen.queryByTestId('idle-logo')).toBeNull();
+    expect(idleShown()).toBeNull();
   });
 
   it('shows a failed search', async () => {
     server.use(http.post(`${DS}/search`, () => HttpResponse.json({}, { status: 401 })));
     renderResults();
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('shoes'));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/Search is unavailable/);
@@ -120,7 +134,7 @@ describe('errors', () => {
 
   it('offers Try again when the server cannot be reached, and recovers', async () => {
     renderResults();
-    await screen.findByTestId('idle-logo');
+    await idle();
     server.use(http.post(`${DS}/search`, () => HttpResponse.error(), { once: true }));
     act(() => setQueryRef('shoes'));
     expect((await screen.findByRole('alert')).textContent).toMatch(/can’t be reached/);
@@ -131,7 +145,7 @@ describe('errors', () => {
 
   it('retries by itself while the dataset is getting ready', async () => {
     renderResults();
-    await screen.findByTestId('idle-logo');
+    await idle();
     server.use(http.post(`${DS}/search`, () => HttpResponse.json(
       { code: 'invalidState', retryable: true, currentState: 'Indexing' },
       { status: 409, headers: { 'Retry-After': '0' } },
@@ -147,7 +161,7 @@ describe('no results', () => {
   it('renders nothing: the search field says so', async () => {
     server.use(http.post(`${DS}/search`, () => HttpResponse.json({ ...SEARCH_RESPONSE, records: [] })));
     const { container } = renderResults();
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('xyzzy'));
     await waitFor(() => expect(screen.queryByTestId('idle-logo')).toBeNull());
     expect(screen.queryByRole('alert')).toBeNull();
@@ -174,7 +188,7 @@ describe('load more', () => {
       return HttpResponse.json(SEARCH_RESPONSE);
     }));
     renderWithMax(2);
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('shoes'));
     await waitFor(() => expect(screen.getAllByTestId('title')).toHaveLength(2));
 
@@ -185,7 +199,7 @@ describe('load more', () => {
 
   it('offers nothing more when the batch was not full', async () => {
     renderWithMax(); // asks for 10, gets 2
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('shoes'));
     await waitFor(() => expect(screen.getAllByTestId('title')).toHaveLength(2));
     expect(screen.queryByRole('button', { name: 'Load more' })).toBeNull();
@@ -198,7 +212,7 @@ describe('under a Search or ask offer', () => {
   it('keeps the whole list, a fallback with nothing counted included', async () => {
     server.use(http.post(`${DS}/search`, () => HttpResponse.json({ ...SEARCH_RESPONSE, isFallback: true, countedTotal: 0 })));
     renderResults({ searchOrAsk: offer({}) });
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('which shoe is the lightest'));
     await waitFor(() => expect(screen.getAllByTestId('result').length).toBe(2));
     expect(screen.queryByText(/may not hold/)).toBeNull();
@@ -206,7 +220,7 @@ describe('under a Search or ask offer', () => {
 
   it('dims the list with a line above it when the judge reads the answer as not in it', async () => {
     renderResults({ searchOrAsk: offer({ notFound: true }) });
-    await screen.findByTestId('idle-logo');
+    await idle();
     act(() => setQueryRef('which shoe won the race'));
     await screen.findByText('These results may not hold what you are asking about');
     expect(screen.getAllByTestId('result').length).toBe(2);
@@ -267,4 +281,5 @@ describe('the assistant\'s picks', () => {
     rows[1]!.click();
     await waitFor(() => expect(selects).toEqual([{ queryId: 'a1', documentKey: 1, position: 2 }]));
   });
+});
 });

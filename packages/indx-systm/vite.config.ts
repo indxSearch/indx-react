@@ -11,6 +11,11 @@ export function toShadow(css: string): string {
     .replace(/(^|[\s,}])body(?=\s*[{,])/g, '$1:host');
 }
 
+/** The stylesheet in the `systm` cascade layer; idempotent, so a rebuild never nests it twice. */
+export function inLayer(css: string): string {
+  return css.startsWith('@layer systm{') ? css : `@layer systm{${css}}`;
+}
+
 export default defineConfig({
   plugins: [
     react(),
@@ -24,6 +29,20 @@ export default defineConfig({
     }),
     {
       name: 'copy-global-css',
+      // In a cascade layer of its own (27 Nov 2026): on a page with its own CSS (Tailwind, shadcn), the
+      // page's styles win without !important, whatever the specificity. Alone, systm looks the same.
+      // intrface's Indx-look styles sit in the same layer, so the two compete as before. Done to the
+      // asset before it is written: the library builds two formats, and a rewrite of the file in
+      // closeBundle was overwritten by the second format's copy.
+      generateBundle: {
+        // After Vite's own CSS plugin, which adds the stylesheet to the bundle in this same hook.
+        order: 'post',
+        handler(_, bundle) {
+          const css = bundle['systm.css'];
+          if (!css || css.type !== 'asset') throw new Error(`systm.css not in the bundle (${Object.keys(bundle).filter(k => k.endsWith('.css')).join(', ')})`);
+          css.source = inLayer(String(css.source));
+        },
+      },
       closeBundle() {
         // Copy cursors.css to dist after build
         const cursorsSource = resolve(import.meta.dirname, 'src/globals/cursors.css');
@@ -38,8 +57,8 @@ export default defineConfig({
 
         // The same styles for a shadow root (the Indx widget, systm embedded in another site):
         // the tokens and the page rules sit on :root and body, which match nothing inside one, so
-        // they move to :host. Everything else is the same stylesheet.
-        const systm = readFileSync(resolve(import.meta.dirname, 'dist/systm.css'), 'utf8');
+        // they move to :host. Everything else is the same stylesheet, in the same layer.
+        const systm = inLayer(readFileSync(resolve(import.meta.dirname, 'dist/systm.css'), 'utf8'));
         writeFileSync(resolve(import.meta.dirname, 'dist/systm.shadow.css'), toShadow(systm));
       }
     }

@@ -1,4 +1,5 @@
-import { SearchSettingsPanel } from '@indxsearch/intrface';
+// Indx's look and the compositions come from /indx (27 Nov 2026).
+import { SearchSettingsPanel } from '@indxsearch/intrface/indx';
 import { MockSearchProvider } from '../mock/MockSearchProvider';
 import styles from '../search-input/page.module.css';
 

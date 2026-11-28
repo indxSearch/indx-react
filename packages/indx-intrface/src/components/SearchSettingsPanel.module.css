@@ -1,6 +1,10 @@
+/* In systm's cascade layer with the systm components it draws on: the two compete as they did
+   unlayered, and a page's own styles win over both (27 Nov 2026). */
+@layer systm {
 .list {
     display: flex;
     flex-direction: column;
     gap: 15px;
     list-style-type: none;
+}
 }

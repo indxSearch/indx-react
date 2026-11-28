@@ -1,7 +1,14 @@
-import { SearchResult, SearchResultRow, SearchResultsSkeleton } from '@indxsearch/intrface';
+import * as neutralLook from '@indxsearch/intrface';
+import * as indxLook from '@indxsearch/intrface/indx';
+import { LookContext, pick, useLook } from '../mock/useLook';
 import { Chip, Base } from '@indxsearch/systm';
 import { Spark } from '@indxsearch/pixl';
 import styles from './page.module.css';
+
+// The look the page's switch is on (Indx's or neutral), for every place it is drawn.
+const SearchResult = pick(neutralLook.SearchResult, indxLook.SearchResult);
+const SearchResultRow = pick(neutralLook.SearchResultRow, indxLook.SearchResultRow);
+const SearchResultsSkeleton = pick(neutralLook.SearchResultsSkeleton, indxLook.SearchResultsSkeleton);
 
 const results = [
   { name: 'Charizard', is_legendary: false, type1: 'fire', type2: 'flying', abilities: ['blaze', 'solar-power'], hp: 78, speed: 100, attack: 84, description: 'Spits fire that is hot enough to melt boulders.' },
@@ -34,7 +41,9 @@ function ResultCard({ item }: { item: typeof results[0] }) {
 }
 
 export default function SearchResultPage() {
+  const { look, switcher } = useLook();
   return (
+    <LookContext.Provider value={look}>
     <main className={styles.main}>
       <div className={styles.section}>
         <h1 className={styles.title}>SearchResult</h1>
@@ -42,6 +51,7 @@ export default function SearchResultPage() {
           Row wrapper with padding, border, index, score, and skeleton support.
           Use <code>SearchResultRow</code> inside to compose title, tags, and body rows.
         </p>
+        {switcher}
       </div>
 
       <div className={styles.grid}>
@@ -75,5 +85,6 @@ export default function SearchResultPage() {
         </div>
       </div>
     </main>
+    </LookContext.Provider>
   );
 }

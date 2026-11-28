@@ -5,12 +5,12 @@
 }
 
 .container h1 {
-  font: var(--text-3xl);
+  font: var(--indx-text-3xl);
   margin-bottom: 10px;
 }
 
 .container > p {
-  font: var(--text-base);
+  font: var(--indx-text-base);
   color: var(--lv6);
   margin-bottom: 40px;
 }
@@ -20,7 +20,7 @@
 }
 
 .section h2 {
-  font: var(--text-xl);
+  font: var(--indx-text-xl);
   margin-bottom: 20px;
   color: var(--lv7);
 }
@@ -28,7 +28,7 @@
 .demo {
   background: var(--lv1);
   border: 1px solid var(--lv2);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   padding: 20px;
 }
 
@@ -39,17 +39,17 @@
 }
 
 .box p {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv7);
   margin: 0;
 }
 
 .box input,
 .box textarea {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   padding: 10px;
   border: 1px solid var(--lv3);
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: transparent;
   color: var(--lv7);
 }
@@ -61,10 +61,10 @@
 }
 
 .box button {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   padding: 10px 16px;
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--indx-radius);
   background: var(--lv3);
   color: var(--lv7);
   cursor: pointer;
@@ -80,7 +80,7 @@
 }
 
 .box a {
-  font: var(--text-sm);
+  font: var(--indx-text-sm);
   color: var(--lv7);
   text-decoration: underline;
   align-self: flex-start;
