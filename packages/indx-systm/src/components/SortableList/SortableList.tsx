@@ -111,7 +111,7 @@ export function SortableList<T>({
             }}
           >
             {/* The icon at its own 21px: a button's icon slot draws it at 14, too small to grab. */}
-            <Menu size={21} color="currentColor" />
+            <Menu size={14} color="currentColor" />
           </Button>
           );
           return (
@@ -127,10 +127,10 @@ export function SortableList<T>({
               {moveButtons && !disabled && (
                 <span className={styles.moves}>
                   <Button variant="ghost" size="micro" aria-label={`Move ${label} up`} onClick={() => (i > 0 ? move(i, i - 1) : setSaid(`${label} is already first`))}>
-                    <ArrowUp size={21} color="currentColor" />
+                    <ArrowUp size={14} color="currentColor" />
                   </Button>
                   <Button variant="ghost" size="micro" aria-label={`Move ${label} down`} onClick={() => (i < items.length - 1 ? move(i, i + 1) : setSaid(`${label} is already last`))}>
-                    <ArrowDown size={21} color="currentColor" />
+                    <ArrowDown size={14} color="currentColor" />
                   </Button>
                 </span>
               )}
