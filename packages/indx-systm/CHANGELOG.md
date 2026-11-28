@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.0.0-beta.3
+
+### Major Changes
+
+- ec67818: systm now sits well on a page that has styles of its own, such as Tailwind or shadcn. Nothing looks different.
+
+  - The tokens whose names Tailwind and shadcn also use are renamed: `--spacing`, `--radius`, `--font-mono` and `--text-2xs` to `--text-4xl` are now `--indx-spacing`, `--indx-radius`, `--indx-font-mono` and `--indx-text-2xs` to `--indx-text-4xl`, with the same values. Before, loading systm changed a Tailwind page's spacing (`p-6` was 30px), rounding (`rounded-lg` was 1px) and text sizes (`text-sm` was 16px). If your own CSS reads one of these tokens, rename it.
+  - The stylesheet is in a cascade layer, `systm`. Your page's styles now win over systm's without `!important`.
+
+### Minor Changes
+
+- ca34bec: `SortableList`: a list people put in order by dragging each item by its grip, or with the grip and the arrow keys. A line shows where an item lands and the move cursor stays for the whole drag, with a mouse or a finger. The fields inside an item stay fields, since only the grip drags. `moveButtons` adds Move up and Move down after each item, and every move is read out to screen readers. `moveItem` gives the new order for lists kept elsewhere.
+
+### Patch Changes
+
+- a127e45: `ChatLauncher` with `contained` fits the box it is in: the launcher 12px in from its corner and the window above it taking the height that is left, at most 560px. A box less tall than the window cut off its top before.
+
 ## 2.25.0-beta.2
 
 ### Minor Changes

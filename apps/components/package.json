@@ -1,6 +1,6 @@
 {
   "name": "components-viewer",
-  "version": "0.1.2-beta.0",
+  "version": "0.1.2-beta.1",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@indxsearch/indx-types": "^4.0.0-beta.0",
-    "@indxsearch/intrface": "^4.0.0-beta.0",
+    "@indxsearch/intrface": "^4.0.0-beta.6",
     "@indxsearch/pixl": "^1.6.0",
-    "@indxsearch/systm": "^2.25.0-beta.0",
+    "@indxsearch/systm": "^3.0.0-beta.3",
     "@ui-sdk/core": "0.1.0-beta.17",
     "@ui-sdk/react": "0.1.0-beta.17",
     "react": "^19.0.0",
