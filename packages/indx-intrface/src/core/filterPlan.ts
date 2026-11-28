@@ -13,6 +13,31 @@
  *  range, toggle and hierarchy; buttons and buckets are an owner's choice in the console's Filters. */
 export type FilterKind = 'values' | 'buttons' | 'range' | 'buckets' | 'toggle' | 'hierarchy';
 
+/**
+ * How a filter's panel is drawn (28 Nov 2026). One set of settings for every kind, each read by the
+ * kinds it fits; what is left out is the default. A range is three layers, top to bottom: the
+ * histogram (off by default), the slider and the Min and Max inputs (both on); at least one of the
+ * slider and the inputs is drawn, and the histogram only with the slider.
+ */
+export interface FilterDisplay {
+  /** Range: bars of how many records hold each part of the range, above the slider. Default false. */
+  histogram?: boolean;
+  /** Range: the two-thumb slider. Default true. */
+  slider?: boolean;
+  /** Range: the Min and Max inputs. Default true. */
+  inputs?: boolean;
+  /** Values and buckets: checkboxes (default), radio (one at a time), or buttons in a grid. */
+  control?: 'checkboxes' | 'radio' | 'buttons';
+  /** Values and categories: how many are listed before Show more. Default 10. */
+  shown?: number;
+  /** Values: a value stays listed, at 0, when a search no longer holds it. Default false. */
+  preserve?: boolean;
+  /** Values: a search field over the values; 'auto' (default) for a list longer than it shows. */
+  search?: boolean | 'auto';
+  /** Values, buckets and categories: the number of records beside each. Default true. */
+  counts?: boolean;
+}
+
 export interface PlannedFilter {
   /** The field, or for a hierarchy its top level. */
   field: string;
@@ -25,6 +50,10 @@ export interface PlannedFilter {
   valueCount?: number;
   /** Buckets: the lower edge of each, the last closing the final one. */
   edges?: number[];
+  /** How its panel is drawn, as the dataset's owner set it; left out, the defaults. */
+  display?: FilterDisplay;
+  /** Its panel starts folded, as the dataset's owner set it. */
+  startCollapsed?: boolean;
 }
 
 export interface FilterPlanOptions {

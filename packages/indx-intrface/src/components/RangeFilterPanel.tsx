@@ -13,7 +13,7 @@ export type { RangeFilterPanelProps } from '../hooks/useRangeFilter';
  * before (27 Nov 2026).
  */
 export const RangeFilterPanel: React.FC<RangeFilterPanelProps> = (props) => {
-  const { field, label, collapsible = true, startCollapsed = false, showHistogram = false, showActivePanel = false, stepMarks } = props;
+  const { field, label, collapsible = true, startCollapsed = false, showHistogram = false, showInputs = true, showActivePanel = false, stepMarks } = props;
   const model = useRangeFilter(props);
 
   if (model.status === 'hidden') return null;
@@ -97,7 +97,7 @@ export const RangeFilterPanel: React.FC<RangeFilterPanelProps> = (props) => {
             </div>
           </div>
         )}
-        <div style={{ padding: '10px 10px 20px 10px' }}>
+        <div style={{ padding: showInputs ? '10px 10px 20px 10px' : '10px' }}>
           <Slider
             min={slider.min}
             max={slider.max}
@@ -115,10 +115,12 @@ export const RangeFilterPanel: React.FC<RangeFilterPanelProps> = (props) => {
             aria-label={label || `Filter by ${field}`}
           />
         </div>
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-          {input('Min:', model.min)}
-          {input('Max:', model.max)}
-        </div>
+        {showInputs && (
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+            {input('Min:', model.min)}
+            {input('Max:', model.max)}
+          </div>
+        )}
       </FilterPanelBase>
     );
   }

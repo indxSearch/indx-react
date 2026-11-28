@@ -20,6 +20,8 @@ export interface RangeFilterPanelProps {
   collapsible?: boolean; // If filter panel should be able to be collapsed
   startCollapsed?: boolean; // If filter should display as collapsed from init
   showHistogram?: boolean; // Show a histogram above the slider (requires field to be facetable)
+  /** Min and Max beneath the slider. Default true; with `control: 'input'` they are the panel and always shown (28 Nov 2026). */
+  showInputs?: boolean;
   resolution?: number; // Value-range per histogram bucket (e.g. 200 → 5 bars over 0–1000). Auto-derived if omitted (~20 bars)
   step?: number; // Slider step. Derived from the precision of the field's values if omitted (1 for integers, 0.1 for one decimal, …)
   /** Draw a bar at every step of the slider: in a row below the track, or across it. Only drawn at 50

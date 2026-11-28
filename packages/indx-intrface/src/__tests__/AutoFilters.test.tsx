@@ -153,6 +153,28 @@ describe('AutoFilters', () => {
     expect(text.indexOf('In stock')).toBeLessThan(text.indexOf('Colour of it'));
   });
 
+  it('starts the panels named in startCollapsed collapsed, or every panel with true', async () => {
+    serve(() => FACETS);
+    const expanded = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}:`) }).getAttribute('aria-expanded');
+    const { unmount } = render(
+      <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="t" allowEmptySearch>
+        <AutoFilters startCollapsed={['colour']} />
+      </SearchProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('Colour')).toBeTruthy());
+    expect(expanded('Colour')).toBe('false');
+    expect(screen.queryByText('red')).toBeNull();
+    unmount();
+
+    render(
+      <SearchProvider url="http://localhost" team="team" dataset="test" preAuthenticatedToken="t" allowEmptySearch>
+        <AutoFilters startCollapsed />
+      </SearchProvider>,
+    );
+    await waitFor(() => expect(screen.getByText('Colour')).toBeTruthy());
+    expect(expanded('Colour')).toBe('false');
+  });
+
   it('keeps its panels when a search comes back without facets, with the dataset\'s values', async () => {
     serve(() => ({}));
     renderAuto();

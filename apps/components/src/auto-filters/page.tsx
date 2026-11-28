@@ -46,6 +46,24 @@ export default function AutoFiltersPage() {
             <AutoFilters fields={['is_legendary', 'type', 'hp']} labels={{ is_legendary: 'Legendary', hp: 'HP' }} kinds={{ hp: 'range' }} />
           </div>
           <div className={styles.demo}>
+            <h2 className={styles.heading}>A range with its histogram, inputs only, and without inputs: <code>display</code></h2>
+            <AutoFilters fields={['hp', 'attack', 'speed']} labels={{ hp: 'HP' }} kinds={{ hp: 'range', attack: 'range', speed: 'range' }}
+              display={{ hp: { histogram: true }, attack: { slider: false }, speed: { inputs: false } }} />
+          </div>
+          <div className={styles.demo}>
+            <h2 className={styles.heading}>Lists: radio, buttons, three shown, no counts: <code>display</code>, <code>valueDisplay</code></h2>
+            <AutoFilters fields={['type', 'rarity', 'is_legendary']} kinds={{ is_legendary: 'values' }} valueDisplay={{ counts: false }}
+              display={{ type: { shown: 3 }, rarity: { control: 'buttons' }, is_legendary: { control: 'radio' } }} />
+          </div>
+          <div className={styles.demo}>
+            <h2 className={styles.heading}>Some panels folded: <code>{"startCollapsed={['rarity', 'hp']}"}</code></h2>
+            <AutoFilters fields={['type', 'rarity', 'hp']} labels={{ hp: 'HP' }} kinds={{ hp: 'range' }} startCollapsed={['rarity', 'hp']} />
+          </div>
+          <div className={styles.demo}>
+            <h2 className={styles.heading}>Every panel folded: <code>startCollapsed</code></h2>
+            <AutoFilters fields={['type', 'rarity', 'hp']} labels={{ hp: 'HP' }} kinds={{ hp: 'range' }} startCollapsed />
+          </div>
+          <div className={styles.demo}>
             <h2 className={styles.heading}>The plan, for your own panels</h2>
             <Plan />
           </div>

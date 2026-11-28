@@ -81,4 +81,11 @@ describe('the neutral range filter', () => {
     expect(screen.getByRole('slider', { name: 'Minimum Release year' }).hasAttribute('disabled')).toBe(true);
     expect((screen.getByLabelText('Min') as HTMLInputElement).disabled).toBe(true);
   });
+
+  it('draws the slider without Min and Max when showInputs is off (28 Nov 2026)', () => {
+    renderPanel({ showInputs: false });
+    expect(screen.getByRole('slider', { name: 'Minimum Release year' })).toBeTruthy();
+    expect(screen.queryByLabelText('Min')).toBeNull();
+    expect(screen.queryByLabelText('Max')).toBeNull();
+  });
 });

@@ -57,6 +57,23 @@ async function waitForReady() {
   await waitFor(() => expect(screen.queryByTestId('filter-panel')).not.toBeNull(), { timeout: 3000 });
 }
 
+// ─── Layers (28 Nov 2026) ─────────────────────────────────────────────────────
+describe('layers', () => {
+  it('draws the slider without Min and Max when showInputs is off', async () => {
+    renderPanel({ showInputs: false });
+    await waitForReady();
+    expect(screen.getByRole('slider')).toBeTruthy();
+    expect(screen.queryByLabelText('Min:')).toBeNull();
+    expect(screen.queryByLabelText('Max:')).toBeNull();
+  });
+
+  it('keeps Min and Max when the inputs are the panel, whatever showInputs says', async () => {
+    renderPanel({ control: 'input', showInputs: false });
+    await waitForReady();
+    expect(screen.getByLabelText('Min:')).toBeTruthy();
+  });
+});
+
 // ─── Histogram rendering ──────────────────────────────────────────────────────
 
 describe('histogram rendering', () => {

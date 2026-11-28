@@ -11,7 +11,7 @@ import { useRangeFilter, type RangeFilterPanelProps, type RangeInput, type Range
 export type { RangeFilterPanelProps } from '../hooks/useRangeFilter';
 
 export const RangeFilterPanel: React.FC<RangeFilterPanelProps> = (props) => {
-  const { field, label, collapsible = true, startCollapsed = false, showHistogram = false, showActivePanel = false } = props;
+  const { field, label, collapsible = true, startCollapsed = false, showHistogram = false, showInputs = true, showActivePanel = false } = props;
   const name = label ?? field;
   const model = useRangeFilter(props);
 
@@ -65,10 +65,12 @@ export const RangeFilterPanel: React.FC<RangeFilterPanelProps> = (props) => {
           </Slider>
         </div>
       )}
-      <div className={model.control === 'slider' ? styles.rangeInputs : `${styles.rangeInputs} ${styles.rangeInputsTogether}`}>
-        {box('Min', model.min)}
-        {box('Max', model.max)}
-      </div>
+      {(showInputs || model.control !== 'slider') && (
+        <div className={model.control === 'slider' ? styles.rangeInputs : `${styles.rangeInputs} ${styles.rangeInputsTogether}`}>
+          {box('Min', model.min)}
+          {box('Max', model.max)}
+        </div>
+      )}
     </Panel>
   );
 };
