@@ -22,7 +22,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "https://github.com/indxSearch/indx-react.git",
+    "url": "git+https://github.com/indxSearch/indx-react.git",
     "directory": "packages/indx-systm"
   },
   "type": "module",
