@@ -40,6 +40,8 @@ export interface SearchContextType {
   setValueMatch: (field: string, match: ValueMatch) => void;
   /** A field's values asked for by its panel as needed, not counted in every search. */
   setValuesOnDemand?: (field: string, on: boolean) => void;
+  /** A Highlight came onto the page or left it: while one is there, searches carry the match report. */
+  wantHighlights?: (on: boolean) => void;
   /** The page size the provider was given (maxResults): SearchPerPage shows it until the visitor chooses another. */
   defaultPageSize?: number; // How several selected values on one field combine: 'all' (AND) or 'any' (OR)
   setRangeFilter: (field: string, min: number, max: number) => void; // Sets min/max values for a range filter
@@ -218,6 +220,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     toggleFilter: controller.toggleFilter,
     setValueMatch: controller.setValueMatch,
     setValuesOnDemand: controller.setValuesOnDemand,
+    wantHighlights: controller.wantHighlights,
     describeFilter: controller.describeFilter,
     defaultPageSize: controller.defaultPageSize,
     setRangeFilter: controller.setRangeFilter,

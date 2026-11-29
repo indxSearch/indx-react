@@ -2,6 +2,7 @@ import * as neutralLook from '@indxsearch/intrface';
 import * as indxLook from '@indxsearch/intrface/indx';
 import { LookContext, pick, useLook } from '../mock/useLook';
 import { Chip, Base } from '@indxsearch/systm';
+import { MockSearchProvider } from '../mock/MockSearchProvider';
 import { Spark } from '@indxsearch/pixl';
 import styles from './page.module.css';
 
@@ -9,12 +10,27 @@ import styles from './page.module.css';
 const SearchResult = pick(neutralLook.SearchResult, indxLook.SearchResult);
 const SearchResultRow = pick(neutralLook.SearchResultRow, indxLook.SearchResultRow);
 const SearchResultsSkeleton = pick(neutralLook.SearchResultsSkeleton, indxLook.SearchResultsSkeleton);
+const Highlight = pick(neutralLook.Highlight, indxLook.Highlight);
+
 
 const results = [
   { name: 'Charizard', is_legendary: false, type1: 'fire', type2: 'flying', abilities: ['blaze', 'solar-power'], hp: 78, speed: 100, attack: 84, description: 'Spits fire that is hot enough to melt boulders.' },
   { name: 'Bulbasaur', is_legendary: false, type1: 'grass', type2: 'poison', abilities: ['overgrow', 'chlorophyll'], hp: 45, speed: 45, attack: 49, description: 'A strange seed was planted on its back at birth.' },
   { name: 'Mewtwo', is_legendary: true, type1: 'psychic', type2: '', abilities: ['pressure', 'unnerve'], hp: 106, speed: 130, attack: 110, description: 'A Pokémon created by recombinating Mew\'s genes.' },
 ];
+
+// A result as a search with a Highlight on the page gives it: the match report says per query word which
+// fields met it and how. "fire" met whole in the description, "spit" as the start of "Spits", "char" as
+// the start of the name; "boulder" within an edit, which is not marked yet.
+const matched = {
+  document: results[0],
+  match: [
+    { word: 'char', fields: [{ field: 'name', how: 'Prefix' as const }] },
+    { word: 'spit', fields: [{ field: 'description', how: 'Prefix' as const }] },
+    { word: 'fire', fields: [{ field: 'description', how: 'Whole' as const }, { field: 'type1', how: 'Whole' as const }] },
+    { word: 'bolders', fields: [{ field: 'description', how: 'OneEdit' as const }] },
+  ],
+};
 
 function ResultCard({ item }: { item: typeof results[0] }) {
   return (
@@ -64,6 +80,22 @@ export default function SearchResultPage() {
               </SearchResult>
             ))}
           </Base>
+        </div>
+
+        <div className={styles.demo}>
+          <h2 className={styles.heading}>The search's words marked: <code>Highlight</code></h2>
+          <MockSearchProvider>
+            <Base>
+              <SearchResult>
+                <SearchResultRow variant="title"><Highlight result={matched} field="name" /></SearchResultRow>
+                <SearchResultRow><Highlight result={matched} field="description" /></SearchResultRow>
+              </SearchResult>
+            </Base>
+          </MockSearchProvider>
+          <p className={styles.desc}>
+            Exact hits only: a word met whole or as the start of a longer one, in the field it was met in.
+            "bolders" was met within a typo and is not marked yet.
+          </p>
         </div>
 
         <div className={styles.demo}>

@@ -488,6 +488,9 @@
   .sortChoice[data-chosen] { background: var(--_secondary); color: var(--_secondary-fg); }
   .popover { width: 320px; max-width: calc(100vw - 32px); padding: 16px; box-sizing: border-box; border: 1px solid var(--_border); border-radius: var(--_radius); background: var(--_popover); color: var(--_popover-fg); }
 
+  /* A word of the search, marked in a result (Highlight): the page's accent, or a tint of its text. */
+  .mark { background: var(--accent, color-mix(in oklab, currentColor 14%, transparent)); color: inherit; border-radius: 2px; padding: 0 1px; }
+
   /* Search or ask's offer: a quiet band above the results, one height in every state. */
   .offer {
     display: flex;

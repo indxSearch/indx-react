@@ -6,6 +6,8 @@ export { createSearch } from './createSearch';
 export type { SearchController, SearchOptions, LiveSearchOptions, SearchSnapshot } from './createSearch';
 export { initializeDataset } from './initializeDataset';
 export { planFilters, fieldLabel } from './filterPlan';
+export { highlightParts, wordsInField } from './highlight';
+export type { HighlightPart, MatchedWord, WordMatchHow } from './highlight';
 export type { FilterKind, FilterDisplay, PlannedFilter, FilterPlanOptions, FilterPlanDataset } from './filterPlan';
 export { connectRouting, routeOf, routeToParams, routeFromParams, isRouteParam } from './routing';
 export type { SearchRoute, RoutingOptions } from './routing';

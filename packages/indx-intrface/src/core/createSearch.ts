@@ -115,6 +115,8 @@ export interface SearchController {
   setValueMatch(field: string, match: ValueMatch): void;
   /** A field's values asked for by its panel as needed, not counted in every search (29 Nov 2026). */
   setValuesOnDemand(field: string, on: boolean): void;
+  /** A Highlight came onto the page (true) or left it: while any is there, searches carry the match report. */
+  wantHighlights(on: boolean): void;
   /** How a panel names its field's filters (the chips of ActiveFiltersPanel); undefined takes the
    *  description away. Never searches. */
   describeFilter(field: string, description: FilterDescription | undefined): void;
@@ -215,6 +217,8 @@ export function createSearch(options: SearchOptions): SearchController {
   // ---- State -----------------------------------------------------------------------------------
 
   const maxResults = options.maxResults ?? 10;
+  /** How many Highlights are on the page: the report is asked for while there is one. */
+  let highlightCount = 0;
   let state: SearchState = {
     query: '',
     results: null,
@@ -472,6 +476,8 @@ export function createSearch(options: SearchOptions): SearchController {
         maxNumberOfRecordsToReturn: shouldFetchResults ? settings.maxNumberOfRecordsToReturn : 0,
         ...(offset > 0 ? { offset } : {}),
         enableFacets,
+        // How each word was met in each record, for the page's Highlights; only while one is there.
+        ...(s.highlights && shouldFetchResults ? { enableMatchReport: true } : {}),
         // A field whose values are on demand is not counted here: its panel asks for them (29 Nov 2026).
         ...(enableFacets ? countedFields(s) : {}),
         // The records' JSON in the search's own answer (6.0, 11 Nov 2026): one call per
@@ -590,11 +596,14 @@ export function createSearch(options: SearchOptions): SearchController {
           }
           documentsData = await jsonResponse.json();
         }
+        // The match report, in the records' order: each record's words, the fields that met them and how.
+        const matches: any[] | undefined = searchData.matchReport?.matches;
         combinedResults = documentsData.map((doc: any, idx: number) => ({
           document: doc,
           documentKey: records[idx].documentKey,
           ...(records[idx].key != null ? { key: records[idx].key } : {}),
           score: scores[idx],
+          ...(matches?.[idx]?.words ? { match: matches[idx].words.map((w: any) => ({ word: w.word, fields: w.fields ?? [] })) } : {}),
         }));
       }
 
@@ -1074,6 +1083,14 @@ export function createSearch(options: SearchOptions): SearchController {
     },
     setValueMatch(field, match) {
       setState(prev => (prev.valueMatch[field] === match ? prev : { ...prev, valueMatch: { ...prev.valueMatch, [field]: match } }));
+    },
+    wantHighlights(on) {
+      highlightCount = Math.max(0, highlightCount + (on ? 1 : -1));
+      const want = highlightCount > 0;
+      if (want === !!state.highlights) return;
+      setState(prev => ({ ...prev, highlights: want }));
+      // The list on screen was searched without the report: search it again, once, for its marks.
+      if (want && textOf(state.query).trim() !== '') void performSearch({ enableFacets: false });
     },
     setValuesOnDemand(field, on) {
       setState(prev => {

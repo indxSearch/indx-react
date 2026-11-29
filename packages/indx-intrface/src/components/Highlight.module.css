@@ -1,0 +1,5 @@
+/* In systm's cascade layer with the systm components: a page's own styles win (29 Nov 2026). */
+@layer systm {
+/* A word of the search, marked: a tone of the levels behind the text, the text as it was. */
+.mark { background: var(--lv3); color: inherit; border-radius: 2px; padding: 0 1px; }
+}

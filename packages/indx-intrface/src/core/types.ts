@@ -38,6 +38,7 @@ export interface SearchResult {
   key?: string; // The key as text (6.0); a text key's documentKey is past what a number holds exactly
   score: number; // The search score
   position: number; // 1-based place in the list the visitor saw; what selectResult reports
+  match?: import('./highlight').MatchedWord[]; // How each query word was met in this record, per field, when a Highlight on the page asked for it (29 Nov 2026)
 }
 
 export interface SearchState {
@@ -55,6 +56,7 @@ export interface SearchState {
   fieldTypes: Record<string, string>; // Each field's JSON type from fields/configuration ('String', 'Number', ...); decides whether a selected value becomes a value filter or a range with equal limits
   listFields?: string[]; // Fields whose records hold a list of values (isArray in fields/configuration): genres, tags. AutoFilters ANDs their selected values and ORs a single-value field's (29 Nov 2026)
   filters: Record<string, string[]>; // Current active filters, mapping field names to arrays of selected values
+  highlights?: boolean; // A Highlight is on the page: searches ask for the match report, and each result carries its `match` (29 Nov 2026)
   onDemandFields?: string[]; // Fields whose values are asked for by their panel as needed, never counted in the page's searches: a cast of tens of thousands (29 Nov 2026). Registered by ValueFilterPanel's `valuesOnDemand`
   valueMatch: Record<string, ValueMatch>; // Per field: 'all' (AND the selected values, default) or 'any' (OR them). Registered by ValueFilterPanel's `match` prop
   rangeFilters: Record<string, { min: number; max: number }>; // Current active range filters, mapping field names to min/max values

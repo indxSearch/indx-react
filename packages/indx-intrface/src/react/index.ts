@@ -33,6 +33,7 @@ export type { FacetListModel, FacetListSearch, FacetValueAnswer, ValueFilterPane
 export { facetView } from '../core/facetValues';
 export type { FacetControl, FacetEntry, FacetSortBy, FacetView } from '../core/facetValues';
 export { useSortChoice } from '../hooks/useSortChoice';
+export { useHighlight } from '../hooks/useHighlight';
 export type { SortChoiceModel, SortByPanelProps, SortOption } from '../hooks/useSortChoice';
 export { sortChoices, sortValue, parseSort } from '../core/sortChoices';
 export { useActiveFilters } from '../hooks/useActiveFilters';
