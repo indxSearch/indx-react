@@ -42,9 +42,16 @@ describe.each(RECIPES)('%s recipe', (_recipe, SearchInput) => {
     expect(ctx.state.sortAscending).toBe(false);
     // The menu closes on a choice, and the button says the order.
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Lowest title first', hidden: true })).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Sorted by price, highest first: change' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sorted by Price, highest first: change' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Relevance', hidden: true }));
     await waitFor(() => expect(ctx.state.sortBy).toBeFalsy());
+  });
+
+  it('names a field as AutoFilters names its panel', async () => {
+    render(<SearchInput showSort />, { wrapper });
+    fireEvent.click(await screen.findByRole('button', { name: 'Sorted by Relevance: change' }));
+    expect(await screen.findByText('Title')).toBeTruthy();
+    expect(screen.queryByText('title')).toBeNull();
   });
 
   it('offers the page\'s own choices by their labels', async () => {

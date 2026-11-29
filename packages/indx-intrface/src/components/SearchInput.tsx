@@ -134,11 +134,11 @@ const SortInField: React.FC<{ options?: SortOption[] }> = ({ options }) => {
       ))}
       {s.fields.map(f => (
         <div key={f.field} className={styles.sortRow}>
-          <span className={styles.sortField}>{f.field}</span>
-          <Button variant={pick(f.asc)} size="micro" iconLeft={<Sort_ascending />} title={`Lowest ${f.field} first`}
-                  aria-label={`Lowest ${f.field} first`} onClick={() => s.choose(f.asc)} />
-          <Button variant={pick(f.desc)} size="micro" iconLeft={<Sort_descending />} title={`Highest ${f.field} first`}
-                  aria-label={`Highest ${f.field} first`} onClick={() => s.choose(f.desc)} />
+          <span className={styles.sortField}>{f.label}</span>
+          <Button variant={pick(f.asc)} size="micro" iconLeft={<Sort_ascending />} title={`Lowest ${f.inText} first`}
+                  aria-label={`Lowest ${f.inText} first`} onClick={() => s.choose(f.asc)} />
+          <Button variant={pick(f.desc)} size="micro" iconLeft={<Sort_descending />} title={`Highest ${f.inText} first`}
+                  aria-label={`Highest ${f.inText} first`} onClick={() => s.choose(f.desc)} />
         </div>
       ))}
     </Popover>

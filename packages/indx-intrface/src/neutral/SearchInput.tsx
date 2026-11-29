@@ -89,9 +89,9 @@ const SortInField: React.FC<{ options?: SortOption[] }> = ({ options }) => {
         {s.options?.map(o => <div key={o.value} className={styles.sortRow}>{choice(o.value, o.label)}</div>)}
         {s.fields.map(f => (
           <div key={f.field} className={styles.sortRow}>
-            <span className={styles.sortField}>{f.field}</span>
-            {choice(f.asc, '↑', `Lowest ${f.field} first`)}
-            {choice(f.desc, '↓', `Highest ${f.field} first`)}
+            <span className={styles.sortField}>{f.label}</span>
+            {choice(f.asc, '↑', `Lowest ${f.inText} first`)}
+            {choice(f.desc, '↓', `Highest ${f.inText} first`)}
           </div>
         ))}
       </PopoverContent>
