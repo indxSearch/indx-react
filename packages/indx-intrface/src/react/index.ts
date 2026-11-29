@@ -5,6 +5,8 @@
 export { SearchProvider, useSearchContext, SearchContext } from '../context/SearchContext';
 export type { SearchContextType, SearchState, NumericRange, ValueMatch, FacetValueHit, FacetPick } from '../context/SearchContext';
 export type { SearchResult as SearchResultData } from '../context/SearchContext';
+// What a server's loadSearchState gives SearchProvider's serverState (29 Nov 2026).
+export type { SearchServerState } from '../core/createSearch';
 export { describeSearchError, SearchSetupError } from '../context/searchError';
 export type { SearchErrorInfo, SearchErrorKind } from '../context/searchError';
 export { IndxApiError } from '../context/IndxApiError';

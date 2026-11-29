@@ -35,6 +35,13 @@ export default defineConfig({
       fileName: (format, name) => `${name}.${format}.js`,
     },
     rollupOptions: {
+      output: {
+        // React Server Components (29 Nov 2026): the entries with React are client modules, so a
+        // Next.js server component can render them; /core is not, so a server can call
+        // loadSearchState. On the entry files only: a shared chunk marked would make /core a client
+        // module through its import.
+        banner: (chunk) => (chunk.isEntry && chunk.name !== 'core' ? "'use client';" : ''),
+      },
       // Externalize React (incl. sub-paths like react/jsx-runtime) and every runtime
       // dependency, including @indxsearch/* (systm + its /styles.css subpath, pixl, types).
       external: [

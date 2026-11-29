@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState, useSync
 import type { SearchMode } from '@indxsearch/indx-types';
 import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/indx-types';
 import type { SearchErrorInfo } from './searchError';
-import { createSearch, type SearchController } from '../core/createSearch';
+import { createSearch, type SearchController, type SearchServerState } from '../core/createSearch';
 import { connectRouting, type RoutingOptions, type SearchRoute } from '../core/routing';
 import type {
   AskPicks,
@@ -137,6 +137,10 @@ export interface SearchProviderProps {
    *  leaving the page). Read once when the provider mounts; a page with its own router uses
    *  routeOf and applyRoute from the core instead. */
   routing?: boolean | RoutingOptions;
+  /** The search as the server ran it (`loadSearchState` from `@indxsearch/intrface/core`, 29 Nov
+   *  2026): the first render holds its results and filters, on the server and in the browser alike,
+   *  and nothing is fetched again until the visitor changes something. Needs `preAuthenticatedToken`. */
+  serverState?: SearchServerState;
 }
 
 /**
@@ -165,9 +169,10 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
   count = true,
   searchTextOf,
   routing,
+  serverState,
 }) => {
   const live = { allowEmptySearch, facetDebounceDelayMillis, facetTiming, enableDebugLogs, preAuthenticatedToken, source, locale, count, searchTextOf };
-  const make = () => createSearch({ url, team, dataset, maxResults, enableFacets, mode, match, candidates, ranking, ...live });
+  const make = () => createSearch({ url, team, dataset, maxResults, enableFacets, mode, match, candidates, ranking, serverState, ...live });
   const [search, setSearch] = useState<SearchController>(make);
   let controller = search;
   if (controller.url !== url || controller.team !== team || controller.dataset !== dataset) {

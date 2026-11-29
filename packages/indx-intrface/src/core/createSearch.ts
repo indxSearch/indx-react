@@ -64,6 +64,20 @@ export interface SearchOptions extends LiveSearchOptions {
   match?: MatchSetup;
   candidates?: CandidateSetup;
   ranking?: RankingProxy;
+  /** The search as the server left it (loadSearchState, 29 Nov 2026): the page starts from it, with
+   *  its results, facets and fields, and asks the server nothing until the visitor changes something.
+   *  Needs `preAuthenticatedToken`. */
+  serverState?: SearchServerState;
+}
+
+/** A search run on the server, to start the page from: plain data, safe to pass from a server
+ *  component to a client one or to write into the HTML. Made by `loadSearchState`. */
+export interface SearchServerState {
+  version: 1;
+  /** What opening the dataset found: its fields, their types, its values over every record. */
+  info: DatasetInfo;
+  /** The search: its text, filters, order and page, and what it found. */
+  state: SearchState;
 }
 
 /** What an adapter renders from. A new object on every change, the same one between changes. */
@@ -115,6 +129,8 @@ export interface SearchController {
   setValueMatch(field: string, match: ValueMatch): void;
   /** A field's values asked for by its panel as needed, not counted in every search (29 Nov 2026). */
   setValuesOnDemand(field: string, on: boolean): void;
+  /** The search as it stands, as plain data to start another page from (see `loadSearchState`). */
+  serverState(): SearchServerState;
   /** A Highlight came onto the page (true) or left it: while any is there, searches carry the match report. */
   wantHighlights(on: boolean): void;
   /** How a panel names its field's filters (the chips of ActiveFiltersPanel); undefined takes the
@@ -268,6 +284,15 @@ export function createSearch(options: SearchOptions): SearchController {
   // resets the "load more" expansion back to this value rather than to the option.
   let userMaxResults = maxResults;
   let shouldFetchMore = false;
+
+  // Started from a search the server ran: its dataset, its fields and its answer, nothing to fetch.
+  const seeded = options.serverState?.version === 1 ? options.serverState : undefined;
+  if (seeded) {
+    info = seeded.info;
+    state = { ...state, ...seeded.state, isLoading: false, fieldsSeeded: true };
+    isFetchingInitial = false;
+    userMaxResults = seeded.state.pageSize ?? maxResults;
+  }
   // A route sets the page with the rest: the flush keeps it instead of going back to the first.
   let keepPage = false;
 
@@ -383,7 +408,8 @@ export function createSearch(options: SearchOptions): SearchController {
   let lastByAgent = false;
   let facetSent = 0;
   let facetShown = 0;
-  let hasInitialized = false;
+  // A search from the server has had its first search.
+  let hasInitialized = !!seeded;
   let fixedFacetStats: Record<string, { min: number; max: number }> = {};
   let lastQueryText = '';
   let lastRangeBoundsQuery = '';
@@ -1022,6 +1048,13 @@ export function createSearch(options: SearchOptions): SearchController {
       if (started) return;
       started = true;
       log('Search started');
+      // From the server's search: the token is all there is to set; the dataset and the first search are in.
+      if (seeded && live.preAuthenticatedToken) {
+        token = live.preAuthenticatedToken;
+        tokenVersion++;
+        notify();
+        return;
+      }
       void initialize();
     },
     stop() {
@@ -1083,6 +1116,10 @@ export function createSearch(options: SearchOptions): SearchController {
     },
     setValueMatch(field, match) {
       setState(prev => (prev.valueMatch[field] === match ? prev : { ...prev, valueMatch: { ...prev.valueMatch, [field]: match } }));
+    },
+    serverState() {
+      // Plain data: what JSON keeps, so a server component can hand it on and a page can embed it.
+      return JSON.parse(JSON.stringify({ version: 1, info, state: { ...state, isLoading: false } })) as SearchServerState;
     },
     wantHighlights(on) {
       highlightCount = Math.max(0, highlightCount + (on ? 1 : -1));
