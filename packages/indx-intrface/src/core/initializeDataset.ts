@@ -24,6 +24,9 @@ export interface DatasetInfo {
    * servers answer 403 to a Search key), in which case every selection is a value filter as before.
    */
   fieldTypes: Record<string, string>;
+  /** The fields whose records hold a list of values (isArray in fields/configuration). Empty when
+   *  the server refused the call, as `fieldTypes`. */
+  listFields?: string[];
   totalDocumentCount: number;
 }
 
@@ -155,6 +158,7 @@ export async function initializeDataset({
     ]);
 
     const types: Record<string, string> = {};
+    const lists: string[] = [];
     if (configurationRes?.ok) {
       const configuration = await configurationRes.json().catch(err => {
         console.error('Failed to parse GetFieldConfiguration response:', err);
@@ -162,6 +166,7 @@ export async function initializeDataset({
       });
       for (const field of configuration ?? []) {
         if (field?.fieldName && field?.fieldType) types[field.fieldName] = field.fieldType;
+        if (field?.fieldName && field?.isArray === true) lists.push(field.fieldName);
       }
     } else if (enableDebugLogs) {
       console.log('[Auth] fields/configuration not available', configurationRes?.status,
@@ -235,6 +240,7 @@ export async function initializeDataset({
       facetableFields: facetable || [],
       sortableFields: sortable || [],
       fieldTypes: types,
+      listFields: lists,
       totalDocumentCount: recordCount,
     };
 

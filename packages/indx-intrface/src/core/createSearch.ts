@@ -358,6 +358,7 @@ export function createSearch(options: SearchOptions): SearchController {
       facetableFields: info.facetableFields,
       sortableFields: info.sortableFields,
       fieldTypes: info.fieldTypes,
+      listFields: info.listFields ?? [],
       fieldsSeeded: true,
     }));
   }

@@ -36,6 +36,16 @@ export interface FilterDisplay {
   search?: boolean | 'auto';
   /** Values, buckets and categories: the number of records beside each. Default true. */
   counts?: boolean;
+  /** Values and categories: the order of the list. 'count', most records first; 'alphabetical';
+   *  'numeric', smallest first (values only). Default: 'numeric' for a number listed as values (a
+   *  decade, a rating), else 'count' (29 Nov 2026). */
+  sort?: 'count' | 'alphabetical' | 'numeric';
+  /** Values: the values keep the order they first came in, whatever their counts become. Default false. */
+  keepOrder?: boolean;
+  /** Values: several ticked values ask for records holding 'all' of them or 'any'. Default: 'all' on
+   *  a field that holds a list (genres, where each tick narrows), 'any' on one that holds one value
+   *  per record (a decade, a country), where 'all' of two would find nothing (29 Nov 2026). */
+  match?: 'all' | 'any';
 }
 
 export interface PlannedFilter {

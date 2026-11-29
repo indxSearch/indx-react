@@ -56,6 +56,11 @@ export default function AutoFiltersPage() {
               display={{ type: { shown: 3 }, rarity: { control: 'buttons' }, is_legendary: { control: 'radio' } }} />
           </div>
           <div className={styles.demo}>
+            <h2 className={styles.heading}>Order and how ticks combine: <code>sort</code>, <code>match</code>, <code>keepOrder</code></h2>
+            <AutoFilters fields={['type', 'rarity']}
+              display={{ type: { sort: 'alphabetical', match: 'any' }, rarity: { sort: 'count', keepOrder: true } }} />
+          </div>
+          <div className={styles.demo}>
             <h2 className={styles.heading}>Some panels folded: <code>{"startCollapsed={['rarity', 'hp']}"}</code></h2>
             <AutoFilters fields={['type', 'rarity', 'hp']} labels={{ hp: 'HP' }} kinds={{ hp: 'range' }} startCollapsed={['rarity', 'hp']} />
           </div>

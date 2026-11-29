@@ -31,6 +31,8 @@ export interface AutoFiltersProps extends FilterPlanOptions {
 }
 
 const VALUE_CONTROL = { checkboxes: 'checkbox', radio: 'radio', buttons: 'button' } as const;
+const VALUE_SORT = { count: 'histogram', alphabetical: 'alphabetical', numeric: 'numeric' } as const;
+const isNumber = (key: string) => key.trim() !== '' && Number.isFinite(Number(key));
 
 /**
  * Filter panels for every field a dataset can filter and count, chosen from the dataset itself
@@ -46,7 +48,7 @@ const VALUE_CONTROL = { checkboxes: 'checkbox', radio: 'radio', buttons: 'button
 export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, startCollapsed: collapse, limit = 10, rangeControl,
   display, rangeDisplay, valueDisplay, ...options }) => {
   const { state, datasetFacets, datasetFilterPlan, isFetchingInitial, authError } = useSearchContext();
-  const { filterableFields, facetableFields, fieldTypes } = state;
+  const { filterableFields, facetableFields, fieldTypes, listFields } = state;
   // The options by value: a page passes new objects on every render.
   const optionsKey = JSON.stringify(options, (_, v) => (typeof v === 'function' ? String(v) : v));
   const plan = useMemo(() => {
@@ -95,18 +97,28 @@ export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, sta
         switch (filter.kind) {
           case 'hierarchy':
             return <HierarchicalFilterPanel key={filter.field} fields={filter.levels!} label={filter.label} limit={d.shown ?? limit}
-              showCount={counts} startCollapsed={startCollapsed} />;
+              sortBy={d.sort === 'alphabetical' ? 'name' : 'count'} showCount={counts} startCollapsed={startCollapsed} />;
           case 'buckets':
             return <BucketFilterPanel key={filter.field} field={filter.field} label={filter.label} width={filter.edges}
               control={VALUE_CONTROL[d.control ?? 'checkboxes']} layout={d.control === 'buttons' ? 'grid' : 'list'}
               showCount={counts} startCollapsed={startCollapsed} />;
           case 'toggle':
-            return <ValueFilterPanel key={filter.field} field={filter.field} label={filter.label} control="toggle" />;
-          default:
+            return <ValueFilterPanel key={filter.field} field={filter.field} label={filter.label} control="toggle"
+              startCollapsed={startCollapsed} />;
+          default: {
+            // A number listed as values reads in its own order (1970, 1980, ...), text by count. A field
+            // that holds one value per record ORs what is ticked: AND of two decades finds nothing. Where
+            // the server did not say which fields hold lists, AND, as before.
+            const keys = datasetFacets?.[filter.field]?.map(v => v.key).filter(k => k !== 'null' && k !== '') ?? [];
+            const numeric = fieldTypes[filter.field] === 'Number' || (keys.length > 0 && keys.every(isNumber));
+            const known = (listFields?.length ?? 0) > 0 || Object.keys(fieldTypes).length > 0;
+            const match = d.match ?? (known && !listFields?.includes(filter.field) ? 'any' : 'all');
             return <ValueFilterPanel key={filter.field} field={filter.field} label={filter.label}
               control={VALUE_CONTROL[d.control ?? 'checkboxes']} layout={d.control === 'buttons' ? 'grid' : 'list'}
-              limit={d.shown ?? limit} preserveBlankFacetState={d.preserve ?? false} searchable={d.search ?? 'auto'}
-              showCount={counts} startCollapsed={startCollapsed} />;
+              limit={d.shown ?? limit} preserveBlankFacetState={d.preserve ?? false} preserveBlankFacetStateOrder={d.keepOrder ?? false}
+              sortFacetsBy={VALUE_SORT[d.sort ?? (numeric ? 'numeric' : 'count')]} match={match}
+              searchable={d.search ?? 'auto'} showCount={counts} startCollapsed={startCollapsed} />;
+          }
         }
       })}
     </>
