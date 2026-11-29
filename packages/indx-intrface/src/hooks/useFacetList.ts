@@ -56,6 +56,14 @@ export interface ValueFilterPanelProps {
   searchable?: boolean | 'auto';
   /** The search field's placeholder; default "Type to search". */
   searchPlaceholder?: string;
+  /**
+   * The field's values are asked for by this panel as needed, not counted in every search of the
+   * page (29 Nov 2026): for a field of tens of thousands of values (a cast, authors), whose counts
+   * would otherwise come back on every keystroke. The panel asks the server for the commonest
+   * `limit` in the visitor's search, and for what is typed in its search field, which it always
+   * has; what is ticked stays at the top. Default false.
+   */
+  valuesOnDemand?: boolean;
   displayCondition?: (context: { query: string; filters: Record<string, string[]>; facets: any }) => boolean;
 }
 
@@ -111,12 +119,20 @@ export interface FacetListOptions extends ValueFilterPanelProps {}
 export function useFacetList({
   field, label, preserveBlankFacetState = false, preserveBlankFacetStateOrder = false, sortFacetsBy = 'histogram',
   limit = 10, control: controlProp, displayType, showNull = false, match = 'all', displayIfEmptyQuery = true,
-  searchable = 'auto', searchPlaceholder, displayCondition = () => true,
+  searchable = 'auto', searchPlaceholder, displayCondition = () => true, valuesOnDemand = false,
 }: FacetListOptions): FacetListModel {
   const {
     state: { facets, filterableFields, facetableFields, filters, query },
     toggleFilter, setValueMatch, authError, isFetchingInitial, allowEmptySearch, searchFacetValues,
+    setValuesOnDemand, searchFacetValuesInSearch,
   } = useSearchContext();
+  // On demand only where the context can ask for the values in the search (a mock may not).
+  const onDemand = valuesOnDemand && !!searchFacetValuesInSearch && !!setValuesOnDemand;
+  useEffect(() => {
+    if (!onDemand) return;
+    setValuesOnDemand!(field, true);
+    return () => setValuesOnDemand!(field, false);
+  }, [field, onDemand, setValuesOnDemand]);
 
   const control: FacetControl = controlProp ?? displayType ?? 'checkbox';
   // A radio can only ever hold one value, so its counts must come from a search that leaves this
@@ -129,6 +145,18 @@ export function useFacetList({
   const [visibleCount, setVisibleCount] = useState(limit);
   // A new search or filter lists from the top again.
   useEffect(() => { setVisibleCount(limit); }, [facets?.[field], limit]);
+
+  // On demand: the commonest `limit` in the visitor's search, asked again with each search's answer.
+  const [top, setTop] = useState<[string, number][] | null>(null);
+  const askedTop = useRef(0);
+  useEffect(() => {
+    if (!onDemand || isFetchingInitial) return;
+    if (limit <= 0) { setTop([]); return; }
+    const id = ++askedTop.current;
+    searchFacetValuesInSearch!(field, '', Math.min(limit, 100))
+      .then(served => { if (id === askedTop.current) setTop(served ? served.values.map(v => [v.value, v.count] as [string, number]) : []); })
+      .catch(() => { if (id === askedTop.current) setTop([]); });
+  }, [onDemand, isFetchingInitial, field, limit, facets, filters, query, searchFacetValuesInSearch]);
 
   // The panel's own search field: the server matches with Indx's matching among the values this panel
   // holds for the current search, and the panel shows its own counts; where the context has no facet
@@ -146,6 +174,15 @@ export function useFacetList({
       if (typeof f.key === 'string' && (f.value ?? 0) > 0) held.set(f.key, f.value);
     const among = held.size > 0 && held.size <= 3000 ? Array.from(held.keys()) : undefined;
     (async () => {
+      // On demand the panel holds no counts: the server counts the matches in the visitor's search.
+      if (onDemand) {
+        const inSearch = await searchFacetValuesInSearch!(field, text, Math.min(Math.max(limit, 10), 100)).catch(() => null);
+        if (id !== asked.current) return;
+        const values = (inSearch?.values ?? []).map(v => [v.value, v.count] as [string, number]);
+        if (!inSearch?.fallback) values.sort((a, b) => b[1] - a[1]);
+        setFound({ text, values, outside: 0, fallback: inSearch?.fallback ?? false });
+        return;
+      }
       const served = searchFacetValues ? await searchFacetValues(field, text, among ? Math.max(limit, 10) : 100, among) : null;
       if (id !== asked.current) return;
       let values: [string, number][];
@@ -168,7 +205,7 @@ export function useFacetList({
       }
       setFound({ text, values: values.slice(0, Math.max(limit, 10)), outside, fallback: served?.fallback ?? false });
     })();
-  }, [valueText, field, limit, searchFacetValues, facets?.[field]]);
+  }, [valueText, field, limit, searchFacetValues, facets?.[field], onDemand, searchFacetValuesInSearch, filters, query]);
 
   if (!allowEmptySearch && !query) return { status: 'hidden' };
   // Startup failed: no search will run, so the facets never arrive. SearchResults explains the failure, once.
@@ -182,6 +219,25 @@ export function useFacetList({
     if (!filterableFields?.includes(field)) missing.push('filterable');
     if (!facetableFields?.includes(field)) missing.push('facetable');
     return { status: 'misconfigured', missing };
+  }
+
+  if (onDemand && control !== 'toggle') {
+    const selected: string[] = filters?.[field] ?? [];
+    const known = new Map<string, number>([...(top ?? []), ...(found?.values ?? [])]);
+    const typed = valueText.trim();
+    const answer = typed && found ? found : null;
+    const search: FacetListSearch = {
+      shown: true, text: valueText, setText: setValueText,
+      warm: () => { void searchFacetValues?.(field, '', 1); },
+      placeholder: searchPlaceholder ?? 'Type to search',
+      answer: answer && { text: answer.text, outside: answer.outside, fallback: answer.fallback },
+    };
+    const toggle = (value: string) => toggleFilter(field, value, control === 'radio',
+      answer ? { text: answer.text, fallback: answer.fallback } : undefined);
+    const rest = (answer ? answer.values : top ?? []).filter(([v]) => !selected.includes(v));
+    // The ticked first, with the counts the last answers gave them; then what was found, or the commonest.
+    const entries = [...selected.map(v => entry(v, known.get(v) ?? null, selected)), ...rest.map(([v, c]) => entry(v, c, selected))];
+    return { status: 'list', entries, total: entries.length, more: 0, showMore: () => {}, toggle, selected, search };
   }
 
   // A toggle whose filter is on may get no facet entry back at all; it keeps rendering so it can be
@@ -200,7 +256,9 @@ export function useFacetList({
 
   const all = view.entries;
   const counts = new Map(all.map(e => [e.value, e.count] as const));
-  const showSearch = searchable === true || (searchable === 'auto' && all.length > limit && all.length >= AUTO_SEARCH_FROM);
+  // Nothing listed before typing (limit 0): the search field is the panel, unless turned off.
+  const showSearch = searchable === true || (searchable !== false && limit === 0)
+    || (searchable === 'auto' && all.length > limit && all.length >= AUTO_SEARCH_FROM);
   const typed = showSearch ? valueText.trim() : '';
   // The last answer stays until the next arrives: between keystrokes the list would otherwise jump
   // back to the facet's own values and then to the new answer.
@@ -224,6 +282,11 @@ export function useFacetList({
     return { status: 'list', entries, total: all.length, more: 0, showMore: () => {}, toggle, selected, search };
   }
 
+  // Nothing listed before typing: the ticked values alone, and no Show more.
+  if (limit === 0) {
+    const entries = all.filter(e => e.selected);
+    return { status: 'list', entries, total: all.length, more: 0, showMore: () => {}, toggle, selected, search };
+  }
   const collapses = typeof limit === 'number' && all.length > limit;
   const entries = collapses ? all.slice(0, visibleCount) : all;
   const hidden = collapses ? all.length - visibleCount : 0;

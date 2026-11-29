@@ -113,6 +113,8 @@ export interface SearchController {
   setQuery(query: string): void;
   toggleFilter(field: string, value: string, exclusive?: boolean, pickedFrom?: { text: string; fallback: boolean }): void;
   setValueMatch(field: string, match: ValueMatch): void;
+  /** A field's values asked for by its panel as needed, not counted in every search (29 Nov 2026). */
+  setValuesOnDemand(field: string, on: boolean): void;
   /** How a panel names its field's filters (the chips of ActiveFiltersPanel); undefined takes the
    *  description away. Never searches. */
   describeFilter(field: string, description: FilterDescription | undefined): void;
@@ -145,6 +147,9 @@ export interface SearchController {
   selectResult(result: SearchResult): Promise<void>;
   convertResult(documentKey: number | string, type: string, options?: { queryId?: string; quantity?: number }): Promise<void>;
   searchFacetValues(field: string, text: string, rows: number, among?: string[]): Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
+  /** A field's values that match what was typed (its commonest with no text), counted in the
+   *  visitor's search as its facet would count them: for a field whose values are on demand. */
+  searchFacetValuesInSearch(field: string, text: string, rows: number): Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
   runAsAgent(change: () => void): void;
   setAgentMarking(on: boolean): void;
   showPicks(picks: AskPicks | null): void;
@@ -429,6 +434,7 @@ export function createSearch(options: SearchOptions): SearchController {
           ...Object.keys(s.bucketFilters).filter(field => (s.bucketFilters[field]?.length ?? 0) > 0),
         ]);
         for (const field of orFields) {
+          if (s.onDemandFields?.includes(field)) continue;
           sides.push({ field, filters: { ...s.filters, [field]: [] }, buckets: { ...s.bucketFilters, [field]: [] } });
         }
         for (const levels of Object.values(s.hierarchies ?? {})) {
@@ -466,6 +472,8 @@ export function createSearch(options: SearchOptions): SearchController {
         maxNumberOfRecordsToReturn: shouldFetchResults ? settings.maxNumberOfRecordsToReturn : 0,
         ...(offset > 0 ? { offset } : {}),
         enableFacets,
+        // A field whose values are on demand is not counted here: its panel asks for them (29 Nov 2026).
+        ...(enableFacets ? countedFields(s) : {}),
         // The records' JSON in the search's own answer (6.0, 11 Nov 2026): one call per
         // keystroke instead of a search and a documents/lookup. An older server ignores it.
         ...(shouldFetchResults ? { includeDocuments: true } : {}),
@@ -520,6 +528,7 @@ export function createSearch(options: SearchOptions): SearchController {
             ...commonBody,
             maxNumberOfRecordsToReturn: 0,
             enableFacets: true,
+            ...countedFields(s),
             ...(proxy ? { filter: proxy } : {}),
           })
         ),
@@ -939,6 +948,38 @@ export function createSearch(options: SearchOptions): SearchController {
 
   // A facet's own search field (ValueFilterPanel): the panel names the values it holds, and keeps its
   // own counts, so the server only matches (14 Nov 2026).
+  /** The fields a search counts: every facetable one but those whose values are on demand; nothing
+   *  said (the server counts them all) when none is on demand, or when every one is. */
+  function countedFields(s: SearchState): { facetFields?: string[] } {
+    const off = s.onDemandFields ?? [];
+    if (off.length === 0) return {};
+    const counted = (s.facetableFields ?? []).filter(f => !off.includes(f));
+    return counted.length > 0 ? { facetFields: counted } : {};
+  }
+
+  async function searchFacetValuesInSearch(field: string, text: string, rows: number) {
+    // Before sign-in has finished there is nothing to ask with: no answer, as for a refused one.
+    if (!token) return null;
+    const s = state;
+    const settings = s.searchSettings;
+    // Counted as the field's facet would be: a field whose ticks are ORed is counted without its own
+    // ticks, so the visitor can add another; its ANDed ticks narrow its counts as they narrow the search.
+    const filters = s.valueMatch[field] === 'any' ? { ...s.filters, [field]: [] } : s.filters;
+    const filter = await buildFilterProxy(filters, s.rangeFilters, url, team, dataset, authenticatedFetch, s.valueMatch, s.bucketFilters, s.fieldTypes);
+    const search = {
+      text: textOf(s.query), mode: settings.mode, match: settings.match, candidates: settings.candidates, ranking: settings.ranking,
+      ...(filter ? { filter } : {}),
+    };
+    const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/facets/${encodeURIComponent(field)}/search`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, rows, search }),
+    });
+    if (!response.ok) return null;
+    const body = await response.json() as { values?: FacetValueHit[]; fallback?: boolean };
+    return { values: body.values ?? [], fallback: body.fallback === true };
+  }
+
   async function searchFacetValues(field: string, text: string, rows: number, among?: string[]) {
     const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/facets/${encodeURIComponent(field)}/search`, {
       method: 'POST',
@@ -1033,6 +1074,13 @@ export function createSearch(options: SearchOptions): SearchController {
     },
     setValueMatch(field, match) {
       setState(prev => (prev.valueMatch[field] === match ? prev : { ...prev, valueMatch: { ...prev.valueMatch, [field]: match } }));
+    },
+    setValuesOnDemand(field, on) {
+      setState(prev => {
+        const held = prev.onDemandFields ?? [];
+        if (held.includes(field) === on) return prev;
+        return { ...prev, onDemandFields: on ? [...held, field] : held.filter(f => f !== field) };
+      });
     },
     describeFilter(field, description) {
       setState(prev => {
@@ -1186,6 +1234,7 @@ export function createSearch(options: SearchOptions): SearchController {
     selectResult,
     convertResult,
     searchFacetValues,
+    searchFacetValuesInSearch,
     // Agents' searches (25 Nov 2026): off unless SearchAgent's `mark` turns it on. An agent's change
     // leaves a mark for the search it causes; the search takes it, so a person's change after it
     // searches unmarked. A mark no search takes within a second lapses.

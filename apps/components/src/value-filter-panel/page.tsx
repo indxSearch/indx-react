@@ -181,6 +181,12 @@ export default function ValueFilterPanelPage() {
             <h2 className={styles.heading}>Radio buttons in a grid</h2>
             <ValueFilterPanel label="Pokemon Type" field="type" control="radio" layout="grid" />
           </div>
+          <div className={styles.demo}>
+            <h2 className={styles.heading}>Nothing listed before typing: <code>limit={'{0}'}</code></h2>
+            {/* With valuesOnDemand on a live server, a field of tens of thousands of values (a cast) is not
+                counted in the page's searches: the panel asks for its own. The mock has no server to ask. */}
+            <ValueFilterPanel label="Pokemon Type" field="type" limit={0} valuesOnDemand />
+          </div>
 
         </MockSearchProvider>
       </div>

@@ -28,7 +28,8 @@ export interface FilterDisplay {
   inputs?: boolean;
   /** Values and buckets: checkboxes (default), radio (one at a time), or buttons in a grid. */
   control?: 'checkboxes' | 'radio' | 'buttons';
-  /** Values and categories: how many are listed before Show more. Default 10. */
+  /** Values and categories: how many are listed before Show more. Default 10. 0 lists nothing
+   *  before the visitor types: the panel is its search field and what is ticked (29 Nov 2026). */
   shown?: number;
   /** Values: a value stays listed, at 0, when a search no longer holds it. Default false. */
   preserve?: boolean;

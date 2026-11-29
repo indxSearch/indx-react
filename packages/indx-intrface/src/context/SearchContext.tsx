@@ -38,6 +38,8 @@ export interface SearchContextType {
   toggleFilter: (field: string, value: string, exclusive?: boolean, pickedFrom?: { text: string; fallback: boolean }) => void; // Toggles a value on a field. `exclusive` makes it single-select: the value replaces the selection, and clicking the selected value clears it. `pickedFrom`: the value was found by typing into the facet's own search field (ValueFilterPanel), reported with the search the tick makes
   describeFilter: (field: string, description: FilterDescription | undefined) => void; // How a panel names its field's filters, for ActiveFiltersPanel's chips
   setValueMatch: (field: string, match: ValueMatch) => void;
+  /** A field's values asked for by its panel as needed, not counted in every search. */
+  setValuesOnDemand?: (field: string, on: boolean) => void;
   /** The page size the provider was given (maxResults): SearchPerPage shows it until the visitor chooses another. */
   defaultPageSize?: number; // How several selected values on one field combine: 'all' (AND) or 'any' (OR)
   setRangeFilter: (field: string, min: number, max: number) => void; // Sets min/max values for a range filter
@@ -91,6 +93,8 @@ export interface SearchContextType {
    *  then matches among the values it holds, as it does when this answers null (a server before 6.0,
    *  without the route). */
   searchFacetValues?: (field: string, text: string, rows: number, among?: string[]) => Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
+  /** A field's values counted in the visitor's search, for a panel whose values are on demand. */
+  searchFacetValuesInSearch?: (field: string, text: string, rows: number) => Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
 }
 
 // Create the search context
@@ -213,6 +217,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     setQuery: controller.setQuery,
     toggleFilter: controller.toggleFilter,
     setValueMatch: controller.setValueMatch,
+    setValuesOnDemand: controller.setValuesOnDemand,
     describeFilter: controller.describeFilter,
     defaultPageSize: controller.defaultPageSize,
     setRangeFilter: controller.setRangeFilter,
@@ -240,6 +245,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     showPicks: controller.showPicks,
     searchAsTyped: controller.searchAsTyped,
     searchFacetValues: controller.searchFacetValues,
+    searchFacetValuesInSearch: controller.searchFacetValuesInSearch,
   }), [controller, snapshot, searchText, authenticatedFetch, allowEmptySearch, url, team, dataset, source, count]);
 
   return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>;

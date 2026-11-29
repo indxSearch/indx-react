@@ -25,6 +25,7 @@ const OWNER: PlannedFilter[] = [
   { field: 'country', kind: 'values', label: 'Country', display: { sort: 'alphabetical', match: 'all', keepOrder: true } },
   { field: 'cat.lvl0', kind: 'hierarchy', label: 'Categories', levels: ['cat.lvl0', 'cat.lvl1'], display: { sort: 'alphabetical' } },
   { field: 'on_sale', kind: 'toggle', label: 'On sale', startCollapsed: true },
+  { field: 'actors', kind: 'values', label: 'Cast', valueCount: 26000, display: { shown: 0 } },
 ];
 
 function show(props: React.ComponentProps<typeof AutoFilters> = {}, state: Record<string, unknown> = {}) {
@@ -67,5 +68,12 @@ describe('AutoFilters: order and match', () => {
   it('a switch folds as the owner set it', () => {
     show();
     expect(drawn.on_sale).toMatchObject({ control: 'toggle', startCollapsed: true });
+  });
+
+  it('asks for a field of many values as needed, and lists none of it before typing as set', () => {
+    show();
+    expect(drawn.actors).toMatchObject({ valuesOnDemand: true, limit: 0 });
+    expect(drawn.genres).toMatchObject({ valuesOnDemand: false });
+    expect(drawn.decade).toMatchObject({ valuesOnDemand: false });
   });
 });

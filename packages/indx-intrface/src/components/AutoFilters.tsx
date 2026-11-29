@@ -113,10 +113,14 @@ export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, sta
             const numeric = fieldTypes[filter.field] === 'Number' || (keys.length > 0 && keys.every(isNumber));
             const known = (listFields?.length ?? 0) > 0 || Object.keys(fieldTypes).length > 0;
             const match = d.match ?? (known && !listFields?.includes(filter.field) ? 'any' : 'all');
+            // A text field with more values than the plan lists by itself (a cast, authors) is asked
+            // for as the visitor needs it, never counted in every search (29 Nov 2026).
+            const valueCount = filter.valueCount ?? keys.length;
+            const valuesOnDemand = !numeric && valueCount > (options.maxValues ?? 200);
             return <ValueFilterPanel key={filter.field} field={filter.field} label={filter.label}
               control={VALUE_CONTROL[d.control ?? 'checkboxes']} layout={d.control === 'buttons' ? 'grid' : 'list'}
               limit={d.shown ?? limit} preserveBlankFacetState={d.preserve ?? false} preserveBlankFacetStateOrder={d.keepOrder ?? false}
-              sortFacetsBy={VALUE_SORT[d.sort ?? (numeric ? 'numeric' : 'count')]} match={match}
+              sortFacetsBy={VALUE_SORT[d.sort ?? (numeric ? 'numeric' : 'count')]} match={match} valuesOnDemand={valuesOnDemand}
               searchable={d.search ?? 'auto'} showCount={counts} startCollapsed={startCollapsed} />;
           }
         }
