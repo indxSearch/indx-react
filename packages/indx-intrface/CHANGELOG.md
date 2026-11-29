@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.0.0-beta.7
+
+### Minor Changes
+
+- 81c86e5: AutoFilters puts a list of numbers in their own order: decades read 1970, 1980, 1990 rather than by how many records each holds. Text lists still show the values with the most records first. On a field where each record holds one value, such as a decade or a country, ticking two values now finds records with either of them. A field that holds several values per record, such as genres, still finds records with every value ticked. Three new display settings change this per field, or for every list with `valueDisplay`: `sort` ('count', 'alphabetical' or 'numeric'), `match` ('all' or 'any') and `keepOrder`, which keeps the values in the order they first came in. The category menu takes `sort: 'alphabetical'`. A switch panel now starts folded when it is set to. The same settings are in the console's Filter panels tab.
+- 6d7c2fc: The search field can hold the sort order. With `showSort`, a quiet button at the end of SearchInput says what the results are ordered by, "Relevance" or a field with its direction, and opens the choices: Relevance, then each sortable field from lowest or highest first. Pass `sortOptions` to offer your own choices with your own labels, such as "Newest first". It is in both looks, and it takes the place of a Sort by panel among the filters.
+- 41716f4: A filter over tens of thousands of values, such as a film's cast or a shop's brands, no longer slows every search. With `valuesOnDemand`, ValueFilterPanel's values are not counted in the page's searches: the panel asks the server for its own, the commonest few in the current search and whatever the visitor types in its search field, counted in that search. What is ticked stays at the top. AutoFilters turns this on by itself for a text field with more values than it lists. `limit={0}`, or `shown: 0` in a display setting, lists no values before the visitor types: the panel is its search field and what is ticked. The console's Filter panels tab offers the same, as 0 values listed.
+
 ## 4.0.0-beta.6
 
 ### Major Changes
