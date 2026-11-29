@@ -8,12 +8,14 @@ import styles from './neutral.module.css';
 import { ActiveFiltersPanel } from './ActiveFiltersPanel';
 import { AskOffer } from './AskOffer';
 import { useSearchInput, type SearchInputProps } from '../hooks/useSearchInput';
+import { useSortInField } from '../hooks/useSortInField';
+import type { SortOption } from '../core/sortChoices';
 
 export type { SearchInputProps } from '../hooks/useSearchInput';
 
 export const SearchInput: React.FC<SearchInputProps> = (props) => {
   const { className = '', autoFocus = false, inputSize, showClear = true, showFocus, showStatus = true,
-    onAsk, searchOrAsk, askOffer, onClear, onKeyDown, ...rest } = props;
+    onAsk, searchOrAsk, askOffer, onClear, onKeyDown, showSort = false, sortOptions, ...rest } = props;
   const m = useSearchInput(props);
   const filters = `${m.filterCount} filter${m.filterCount === 1 ? '' : 's'} active`;
 
@@ -48,6 +50,8 @@ export const SearchInput: React.FC<SearchInputProps> = (props) => {
       {showClear && m.clearable && (
         <button type="button" data-slot="search-input-clear" className={styles.more} onClick={m.clear} aria-label={m.clearLabel}>Clear</button>
       )}
+      {/* After Clear, so the order keeps its place at the end when Clear comes and goes. */}
+      {showSort && <SortInField options={sortOptions} />}
     </div>
   );
 
@@ -60,5 +64,37 @@ export const SearchInput: React.FC<SearchInputProps> = (props) => {
         {!m.below.started && <AskOffer searchOrAsk={m.below.searchOrAsk} onAsk={m.ask} />}
       </div>
     </div>
+  );
+};
+
+/** The order at the field's end, in the neutral look: a quiet button reading what the results are
+ *  ordered by, opening Relevance and the choices (29 Nov 2026). */
+const SortInField: React.FC<{ options?: SortOption[] }> = ({ options }) => {
+  const s = useSortInField(options);
+  if (s.status === 'hidden') return null;
+  const arrow = s.direction === 'asc' ? ' ↑' : s.direction === 'desc' ? ' ↓' : '';
+  const choice = (value: string, label: React.ReactNode, title?: string) => (
+    <button type="button" data-slot="search-input-sort-choice" data-chosen={s.value === value || undefined}
+            className={styles.sortChoice} title={title} aria-label={title} aria-pressed={s.value === value}
+            onClick={() => s.choose(value)}>{label}</button>
+  );
+  return (
+    <Popover open={s.open} onOpenChange={(open: boolean) => s.setOpen(open)}>
+      <PopoverTrigger data-slot="search-input-sort" className={styles.more} title="What the results are ordered by"
+                      aria-label={`Sorted by ${s.label}${s.direction ? (s.direction === 'asc' ? ', lowest first' : ', highest first') : ''}: change`}>
+        {s.label}{arrow}
+      </PopoverTrigger>
+      <PopoverContent align="end" sideOffset={6} aria-label="Sort by" className={`${styles.scope} ${styles.popover} ${styles.sortMenu}`}>
+        <div className={styles.sortRow}>{choice('none', 'Relevance')}</div>
+        {s.options?.map(o => <div key={o.value} className={styles.sortRow}>{choice(o.value, o.label)}</div>)}
+        {s.fields.map(f => (
+          <div key={f.field} className={styles.sortRow}>
+            <span className={styles.sortField}>{f.field}</span>
+            {choice(f.asc, '↑', `Lowest ${f.field} first`)}
+            {choice(f.desc, '↓', `Highest ${f.field} first`)}
+          </div>
+        ))}
+      </PopoverContent>
+    </Popover>
   );
 };

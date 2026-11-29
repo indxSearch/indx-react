@@ -4,6 +4,7 @@
 import React from 'react';
 import { useSearchContext, DEFAULT_PLACEHOLDER } from '../context/SearchContext';
 import { useSearchOrAsk, type SearchOrAskState } from './useSearchOrAsk';
+import type { SortOption } from '../core/sortChoices';
 
 export interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   /** Indx's look only. */
@@ -39,6 +40,13 @@ export interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputEle
   /** Called when the visitor clears the field with its Clear button, after the query and filters
    *  are reset (useAskFlow uses it to take off an order the assistant put on). */
   onClear?: () => void;
+  /** The order, at the field's end (29 Nov 2026): a quiet button that says what the results are
+   *  ordered by ("Relevance", or the field with its direction) and opens the choices, as the console's
+   *  search preview has it. Shown when the dataset has a sortable field. Default false. */
+  showSort?: boolean;
+  /** The sort choices with their own labels ("Newest first"), in this order; without them every
+   *  sortable field both ways. As SortByPanel's `options`. */
+  sortOptions?: SortOption[];
 }
 
 /** What the field's Search or ask chip shows: nothing, the quiet Ask, the hint, the sure offer, or

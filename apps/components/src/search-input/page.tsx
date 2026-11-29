@@ -90,6 +90,25 @@ export default function SearchInputPage() {
       </div>
 
       <div className={styles.section} style={{ marginTop: '3rem' }}>
+        <h2 className={styles.heading}>With the order: <code>showSort</code></h2>
+        <p className={styles.desc}>
+          A quiet button at the field's end says what the results are ordered by, Relevance or a field with its
+          direction, and opens the choices: Relevance, then each sortable field both ways, or the page's own
+          labels with <code>sortOptions</code>. In place of a Sort by panel among the filters.
+        </p>
+      </div>
+      <div className={styles.grid}>
+        <MockSearchProvider>
+          <div className={styles.stateLabel}><div className={styles.stateTitle}>Every sortable field</div></div>
+          <div className={styles.cell}><SearchInput showSort /></div>
+        </MockSearchProvider>
+        <MockSearchProvider>
+          <div className={styles.stateLabel}><div className={styles.stateTitle}>The page's own choices</div></div>
+          <div className={styles.cell}><SearchInput showSort sortOptions={[{ field: 'hp', ascending: false, label: 'Most HP' }, { field: 'name', ascending: true, label: 'A to Z' }]} /></div>
+        </MockSearchProvider>
+      </div>
+
+      <div className={styles.section} style={{ marginTop: '3rem' }}>
         <h2 className={styles.heading}>With onAsk (Search or ask)</h2>
         <p className={styles.desc}>
           Given <code>onAsk</code>, and on a dataset with Search or ask switched on, the field offers to answer what

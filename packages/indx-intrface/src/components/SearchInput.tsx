@@ -1,8 +1,10 @@
 import React from 'react';
 import { SearchField, Button, Chip, Tooltip, Kbd, ShimmerText, Popover } from '@indxsearch/systm';
 import type { InputSize } from '@indxsearch/systm';
-import { Ai_agent, Filter, Fuzzy_search } from '@indxsearch/pixl';
+import { Ai_agent, Filter, Fuzzy_search, Sort_ascending, Sort_descending } from '@indxsearch/pixl';
 import { useSearchInput, type SearchInputProps } from '../hooks/useSearchInput';
+import { useSortInField } from '../hooks/useSortInField';
+import type { SortOption } from '../core/sortChoices';
 import { AskOffer } from './AskOffer';
 import { ActiveFiltersPanel } from './ActiveFiltersPanel';
 import styles from './SearchInput.module.css';
@@ -14,7 +16,7 @@ export type { SearchInputProps } from '../hooks/useSearchInput';
  *  before (27 Nov 2026). */
 export const SearchInput: React.FC<SearchInputProps> = (props) => {
   const { className = '', autoFocus = false, inputSize = 'default', showClear = true, showFocus = false, showStatus = true,
-    onAsk, searchOrAsk, askOffer, onClear, onKeyDown, ...rest } = props;
+    onAsk, searchOrAsk, askOffer, onClear, onKeyDown, showSort = false, sortOptions, ...rest } = props;
   const m = useSearchInput(props);
 
   const field = (
@@ -84,6 +86,8 @@ export const SearchInput: React.FC<SearchInputProps> = (props) => {
           Clear
         </Button>
       )}
+      {/* After Clear, so the order keeps its place at the end when Clear comes and goes. */}
+      {showSort && <SortInField options={sortOptions} />}
     </SearchField>
   );
 
@@ -95,5 +99,48 @@ export const SearchInput: React.FC<SearchInputProps> = (props) => {
         {!m.below.started && <AskOffer searchOrAsk={m.below.searchOrAsk} onAsk={m.ask} className={styles.offerQuick} />}
       </div>
     </div>
+  );
+};
+
+/** The order at the field's end: a ghost button reading what the results are ordered by, opening
+ *  Relevance and the choices, the one in force as secondary (29 Nov 2026). */
+const SortInField: React.FC<{ options?: SortOption[] }> = ({ options }) => {
+  const s = useSortInField(options);
+  if (s.status === 'hidden') return null;
+  const icon = s.direction === 'asc' ? <Sort_ascending /> : s.direction === 'desc' ? <Sort_descending /> : undefined;
+  const pick = (value: string) => (s.value === value ? 'secondary' : 'ghost');
+  return (
+    <Popover
+      open={s.open}
+      onOpenChange={s.setOpen}
+      align="end"
+      sideOffset={6}
+      className={styles.sortMenu}
+      aria-label="Sort by"
+      trigger={
+        <Button variant="ghost" size="micro" iconRight={icon} title="What the results are ordered by"
+                aria-label={`Sorted by ${s.label}${s.direction ? (s.direction === 'asc' ? ', lowest first' : ', highest first') : ''}: change`}>
+          {s.label}
+        </Button>
+      }
+    >
+      <div className={styles.sortRow}>
+        <Button variant={pick('none')} size="micro" onClick={() => s.choose('none')}>Relevance</Button>
+      </div>
+      {s.options?.map(o => (
+        <div key={o.value} className={styles.sortRow}>
+          <Button variant={pick(o.value)} size="micro" onClick={() => s.choose(o.value)}>{o.label}</Button>
+        </div>
+      ))}
+      {s.fields.map(f => (
+        <div key={f.field} className={styles.sortRow}>
+          <span className={styles.sortField}>{f.field}</span>
+          <Button variant={pick(f.asc)} size="micro" iconLeft={<Sort_ascending />} title={`Lowest ${f.field} first`}
+                  aria-label={`Lowest ${f.field} first`} onClick={() => s.choose(f.asc)} />
+          <Button variant={pick(f.desc)} size="micro" iconLeft={<Sort_descending />} title={`Highest ${f.field} first`}
+                  aria-label={`Highest ${f.field} first`} onClick={() => s.choose(f.desc)} />
+        </div>
+      ))}
+    </Popover>
   );
 };

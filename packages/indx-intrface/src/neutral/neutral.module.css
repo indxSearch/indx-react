@@ -479,6 +479,13 @@
   .tagButton:hover { color: inherit; }
   .askReady { background: var(--primary, color-mix(in oklab, currentColor 12%, transparent)); border-color: var(--primary, currentColor); color: var(--primary-foreground, inherit); }
   .kbd { margin-left: 2px; font: inherit; opacity: 0.7; }
+  /* The order's menu (29 Nov 2026): narrower than the filters', a row per choice or per field. */
+  .popover.sortMenu { width: auto; min-width: 200px; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+  .sortRow { display: flex; align-items: center; gap: 2px; }
+  .sortField { flex: 1; min-width: 0; padding: 0 8px; color: var(--_muted-fg); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sortChoice { padding: 4px 8px; border: 0; border-radius: calc(var(--_radius) - 2px); background: none; color: inherit; font: inherit; font-size: 0.8125rem; text-align: left; cursor: pointer; }
+  .sortChoice:hover { background: var(--_muted); }
+  .sortChoice[data-chosen] { background: var(--_secondary); color: var(--_secondary-fg); }
   .popover { width: 320px; max-width: calc(100vw - 32px); padding: 16px; box-sizing: border-box; border: 1px solid var(--_border); border-radius: var(--_radius); background: var(--_popover); color: var(--_popover-fg); }
 
   /* Search or ask's offer: a quiet band above the results, one height in every state. */

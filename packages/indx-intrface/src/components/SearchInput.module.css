@@ -64,4 +64,10 @@
 
 /* The popover holds the active filters panel at a filter column's width. */
 .filtersPopover { width: 320px; max-width: calc(100vw - 32px); padding: 0; }
+
+/* The order's menu (29 Nov 2026): Relevance, then each choice or each sortable field with its two
+   directions, as the console's search preview. */
+.sortMenu { display: flex; flex-direction: column; gap: 2px; padding: 6px; min-width: 200px; }
+.sortRow { display: flex; align-items: center; gap: 2px; }
+.sortField { flex: 1; min-width: 0; padding: 0 8px; font: var(--indx-text-xs); color: var(--lv7); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
