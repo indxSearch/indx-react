@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState, useSync
 import type { SearchMode } from '@indxsearch/indx-types';
 import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/indx-types';
 import type { SearchErrorInfo } from './searchError';
-import { createSearch, type SearchController, type SearchServerState } from '../core/createSearch';
+import { createSearch, type SearchController, type SearchServerState, type SectionQuery, type SectionAnswer } from '../core/createSearch';
 import { connectRouting, type RoutingOptions, type SearchRoute } from '../core/routing';
 import type {
   AskPicks,
@@ -97,6 +97,7 @@ export interface SearchContextType {
   searchFacetValues?: (field: string, text: string, rows: number, among?: string[]) => Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
   /** A field's values counted in the visitor's search, for a panel whose values are on demand. */
   searchFacetValuesInSearch?: (field: string, text: string, rows: number) => Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
+  searchSections?: (sections: SectionQuery[]) => Promise<Record<string, SectionAnswer> | null>; // The page's sections in one search/groups call (SearchSections)
 }
 
 // Create the search context
@@ -259,6 +260,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     searchAsTyped: controller.searchAsTyped,
     searchFacetValues: controller.searchFacetValues,
     searchFacetValuesInSearch: controller.searchFacetValuesInSearch,
+    searchSections: controller.searchSections,
   }), [controller, snapshot, searchText, authenticatedFetch, allowEmptySearch, url, team, dataset, source, count]);
 
   return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>;

@@ -36,6 +36,8 @@ export { facetView } from '../core/facetValues';
 export type { FacetControl, FacetEntry, FacetSortBy, FacetView } from '../core/facetValues';
 export { useSortChoice } from '../hooks/useSortChoice';
 export { useHighlight, useSnippet } from '../hooks/useHighlight';
+export { useSearchSection, useSearchSectionsEmpty, SearchSectionsProvider } from '../hooks/useSearchSections';
+export type { SearchSectionModel, SectionQuery, SectionAnswer } from '../hooks/useSearchSections';
 export type { SortChoiceModel, SortByPanelProps, SortOption } from '../hooks/useSortChoice';
 export { sortChoices, sortValue, parseSort } from '../core/sortChoices';
 export { useActiveFilters } from '../hooks/useActiveFilters';

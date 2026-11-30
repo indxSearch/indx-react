@@ -173,6 +173,10 @@ export interface SearchController {
   /** A field's values that match what was typed (its commonest with no text), counted in the
    *  visitor's search as its facet would count them: for a field whose values are on demand. */
   searchFacetValuesInSearch(field: string, text: string, rows: number): Promise<{ values: FacetValueHit[]; fallback: boolean } | null>;
+  /** The page's sections (SearchSections, 30 Nov 2026): the visitor's text in named sections of the
+   *  dataset, each its own filter, rows and count, in one search/groups call. Not in the statistics:
+   *  the page's own search is the visitor's. Null before sign-in. */
+  searchSections(sections: SectionQuery[]): Promise<Record<string, SectionAnswer> | null>;
   runAsAgent(change: () => void): void;
   setAgentMarking(on: boolean): void;
   showPicks(picks: AskPicks | null): void;
@@ -196,6 +200,12 @@ function pageLanguage(): string | undefined {
   if (typeof navigator !== 'undefined' && navigator.language) return navigator.language;
   return undefined;
 }
+
+/** One section of a sectioned search: its name, a filter expression for it (`type = "guide"`), how many
+ *  records it lists and, optionally, a filter to count by instead. */
+export interface SectionQuery { name: string; filter?: string; rows: number; countFilter?: string }
+/** A section's answer: its records with their JSON, and how many it holds; or why it failed. */
+export type SectionAnswer = { results: SearchResult[]; count: number; error?: undefined } | { results: []; count: 0; error: string };
 
 /** The most groups distinct's count reads; more is said as "at least" (30 Nov 2026). */
 const DISTINCT_COUNT_LIMIT = 1000;
@@ -1059,6 +1069,52 @@ export function createSearch(options: SearchOptions): SearchController {
     return { values: body.values ?? [], fallback: body.fallback === true };
   }
 
+  async function searchSections(sections: SectionQuery[]): Promise<Record<string, SectionAnswer> | null> {
+    if (!token || sections.length === 0) return null;
+    const s = state;
+    const settings = s.searchSettings;
+    const body = {
+      text: textOf(s.query), mode: settings.mode, match: settings.match, candidates: settings.candidates, ranking: settings.ranking,
+      includeDocuments: true,
+      ...(s.highlights ? { enableMatchReport: true } : {}),
+      groups: sections.map(x => ({ name: x.name, rows: x.rows, ...(x.filter ? { filter: x.filter } : {}), ...(x.countFilter ? { countFilter: x.countFilter } : {}) })),
+    };
+    const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/search/groups?session=${sessionId}&count=false`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) throw await IndxApiError.fromResponse('Sections', response);
+    const data = await response.json();
+    const answers: Record<string, SectionAnswer> = {};
+    for (const section of sections) {
+      const g = data.groups?.[section.name];
+      if (!g || g.error) {
+        answers[section.name] = { results: [], count: 0, error: g?.error?.detail ?? g?.error?.title ?? 'The section could not be searched.' };
+        continue;
+      }
+      if (g.reason?.message && !(g.records?.length > 0)) {
+        answers[section.name] = { results: [], count: 0, error: `The search was refused: ${g.reason.message}` };
+        continue;
+      }
+      const records: any[] = g.records ?? [];
+      const documents: any[] = Array.isArray(g.documents) ? g.documents : [];
+      const matches: any[] | undefined = g.matchReport?.matches;
+      answers[section.name] = {
+        count: g.count ?? records.length,
+        results: records.map((r, i) => ({
+          document: documents[i] ?? {},
+          documentKey: r.documentKey,
+          ...(r.key != null ? { key: r.key } : {}),
+          score: r.score,
+          position: i + 1,
+          ...(matches?.[i]?.words ? { match: matches[i].words.map((w: any) => ({ word: w.word, fields: w.fields ?? [] })) } : {}),
+        })) as SearchResult[],
+      };
+    }
+    return answers;
+  }
+
   async function searchFacetValues(field: string, text: string, rows: number, among?: string[]) {
     const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/facets/${encodeURIComponent(field)}/search`, {
       method: 'POST',
@@ -1333,6 +1389,7 @@ export function createSearch(options: SearchOptions): SearchController {
     convertResult,
     searchFacetValues,
     searchFacetValuesInSearch,
+    searchSections,
     // Agents' searches (25 Nov 2026): off unless SearchAgent's `mark` turns it on. An agent's change
     // leaves a mark for the search it causes; the search takes it, so a person's change after it
     // searches unmarked. A mark no search takes within a second lapses.

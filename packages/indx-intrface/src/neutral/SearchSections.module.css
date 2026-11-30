@@ -1,0 +1,16 @@
+/* The sections in the neutral look; the variables are neutral.module.css's (.scope on the root). */
+@layer intrface {
+  .root { display: flex; flex-direction: column; gap: 1.75rem; min-width: 0; }
+  .section { display: flex; flex-direction: column; gap: 0.625rem; min-width: 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--_border); }
+  .heading { display: inline-flex; align-items: baseline; gap: 0.5rem; font-weight: 500; }
+  .count { font-size: 0.75rem; color: var(--_muted-fg); font-variant-numeric: tabular-nums; }
+  .list[data-layout="rows"] { display: flex; flex-direction: column; }
+  .list[data-layout="rows"] > .item { border-bottom: 1px solid var(--_border); }
+  .list[data-layout="grid"] { display: grid; gap: 1rem; }
+  .list[data-layout="chips"] { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .item { min-width: 0; border-radius: var(--_radius-sm); }
+  .item:focus-visible { outline: 2px solid var(--_focus); outline-offset: 2px; }
+  .empty { color: var(--_muted-fg); }
+  .error { color: var(--_destructive); }
+}

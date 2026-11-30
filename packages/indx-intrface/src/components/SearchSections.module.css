@@ -1,0 +1,16 @@
+/* In systm's cascade layer with the systm components it draws on (see SearchResults.module.css). */
+@layer systm {
+.root { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.section { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; padding-bottom: 4px; border-bottom: 0.5px solid var(--lv2); }
+.heading { display: inline-flex; align-items: baseline; gap: 8px; font: var(--indx-text-sm); font-weight: 500; color: var(--lv8); }
+.count { font: var(--indx-text-xs); color: var(--lv5); font-variant-numeric: tabular-nums; }
+.list[data-layout="rows"] { display: flex; flex-direction: column; }
+.list[data-layout="rows"] > .item { border-bottom: 0.5px solid var(--lv2); }
+.list[data-layout="grid"] { display: grid; gap: 16px; }
+.list[data-layout="chips"] { display: flex; flex-wrap: wrap; gap: 4px; }
+.item { min-width: 0; border-radius: var(--indx-radius); }
+.item:focus-visible { outline: 2px solid var(--lv6); outline-offset: 2px; }
+.empty, .error { font: var(--indx-text-sm); color: var(--lv5); }
+.error { color: var(--signal, var(--lv7)); }
+}
