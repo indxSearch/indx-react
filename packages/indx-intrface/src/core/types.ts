@@ -68,6 +68,9 @@ export interface SearchState {
   sortBy?: string; // The field currently being used to sort results
   sortAscending?: boolean; // Whether the current sort is ascending (true) or descending (false)
   searchSettings: SearchSettings;
+  distinctBy?: string[]; // The fields distinct keeps one result per value of; undefined without distinct (30 Nov 2026)
+  distinctTotal?: number; // With distinct, how many groups the search found, counted beside it; undefined until counted, or when the field is not facetable
+  distinctTotalAtLeast?: boolean; // The groups were more than the count reads: distinctTotal is a floor
   countedTotal?: number; // The records the search counted, all of them, beyond the rows returned too; undefined when it counted nothing (the fallback) or in Bm25f mode. Until 6.0 truncationIndex
   isFallback?: boolean; // Nothing held every query word: the results are the most words, then pattern matches
   toleranceCounts?: ToleranceCounts | null; // The counted records by typo level, each with those before it ("140 results, 45 with a typo"); null in Bm25f mode
@@ -181,10 +184,21 @@ export const MAX_PAGEABLE = 5000;
 
 /** How many numbered pages the last search has, at the page size it was asked with: its count,
  *  else (the fallback, Bm25f mode) what it ranked, up to MAX_PAGEABLE. 0 before a search. */
-export function pageCount(state: Pick<SearchState, 'countedTotal' | 'ranked' | 'results' | 'searchSettings' | 'page'>): number {
+/** How many results the list holds, and in what: with distinct the groups when counted (a floor when
+ *  at least), else the records. For a page's own line ("312 products", "1,000+ products"). */
+export function resultCount(state: Pick<SearchState, 'countedTotal' | 'ranked' | 'results' | 'distinctBy' | 'distinctTotal' | 'distinctTotalAtLeast'>):
+  { count: number | undefined; atLeast: boolean; of: 'groups' | 'records' } {
+  if (state.distinctBy?.length) return { count: state.distinctTotal, atLeast: !!state.distinctTotalAtLeast, of: 'groups' };
+  return { count: state.countedTotal ?? state.ranked, atLeast: false, of: 'records' };
+}
+
+export function pageCount(state: Pick<SearchState, 'countedTotal' | 'ranked' | 'results' | 'searchSettings' | 'page' | 'distinctBy' | 'distinctTotal'>): number {
   const rows = state.searchSettings.maxNumberOfRecordsToReturn;
   if (!state.results || rows <= 0) return 0;
-  const total = state.countedTotal ?? state.ranked ?? state.results.length;
+  // With distinct the groups are the list: their count, or until it has come the records held, so no
+  // page beyond the last group is offered.
+  const total = state.distinctBy?.length ? (state.distinctTotal ?? state.results.length)
+    : state.countedTotal ?? state.ranked ?? state.results.length;
   const pages = Math.ceil(Math.min(total, MAX_PAGEABLE) / rows);
   // A page reached keeps its place in the list, even when the count fell under it.
   return Math.max(pages, state.results.length > 0 ? state.page ?? 1 : 1);

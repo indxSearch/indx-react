@@ -18,7 +18,7 @@ export function useSearchPages(): SearchPagesModel {
   const { state, setPage, authError } = useSearchContext();
   const pages = pageCount(state);
   const hidden = !setPage || !!authError || !!state.error || !!state.resultsSuppressed || pages < 2;
-  const total = state.countedTotal;
+  const total = state.distinctBy?.length ? state.distinctTotal : state.countedTotal;
   return {
     hidden, page: state.page ?? 1, pages, go: page => setPage?.(page),
     capped: total !== undefined && total > MAX_PAGEABLE ? { pageable: MAX_PAGEABLE, total } : null,

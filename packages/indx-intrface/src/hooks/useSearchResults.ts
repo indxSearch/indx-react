@@ -199,7 +199,7 @@ export function useSearchResults({
   picks: picksProp, onShowSearch, picksLabel = 'Picked by the assistant', showScore, showIndex = true,
 }: Omit<SearchResultsProps, 'children'>): SearchResultsModel {
   const {
-    state: { results, resultsSuppressed, searchSettings, countedTotal, query, error, errorInfo, pageSize: chosenPageSize },
+    state: { results, resultsSuppressed, searchSettings, countedTotal: recordsTotal, distinctBy, distinctTotal, query, error, errorInfo, pageSize: chosenPageSize },
     isFetchingInitial, authError, authErrorInfo, retry, allowEmptySearch, fetchMoreResults, selectResult,
     searchText, searchAsTyped, picks: providerPicks, showPicks, url, team, dataset, authenticatedFetch, count,
   } = useSearchContext();
@@ -270,6 +270,8 @@ export function useSearchResults({
   if (resultsSuppressed || results === null) return { status: 'idle' };
   const shown = results ?? [];
   if (shown.length === 0) return { status: 'empty' };
+  // With distinct the groups are the list: their count when it has come, else not known yet.
+  const countedTotal = distinctBy?.length ? distinctTotal : recordsTotal;
 
   // The server may hold more than came back when the batch filled what was asked for and the counted
   // set does not end inside it.

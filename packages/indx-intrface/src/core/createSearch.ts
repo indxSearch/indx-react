@@ -12,7 +12,7 @@ import type { SearchMode } from '@indxsearch/indx-types';
 import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/indx-types';
 import { buildFilterProxy } from '../context/buildFilterProxy';
 import { IndxApiError } from '../context/IndxApiError';
-import { describeSearchError, type SearchErrorInfo } from '../context/searchError';
+import { describeSearchError, SearchSetupError, type SearchErrorInfo } from '../context/searchError';
 import { keyBody, recordKey } from '../utils/keys';
 import { initializeDataset, type DatasetInfo } from './initializeDataset';
 import { routeKey, routeOf, type SearchRoute } from './routing';
@@ -197,6 +197,9 @@ function pageLanguage(): string | undefined {
   return undefined;
 }
 
+/** The most groups distinct's count reads; more is said as "at least" (30 Nov 2026). */
+const DISTINCT_COUNT_LIMIT = 1000;
+
 const sameRange = (a: NumericRange, b: NumericRange) => a.min === b.min && a.max === b.max;
 
 const EMPTY_INFO: DatasetInfo = {
@@ -257,6 +260,7 @@ export function createSearch(options: SearchOptions): SearchController {
     bucketFilters: {},
     filterRevision: 0,
     fieldsSeeded: false,
+    distinctBy: options.distinct == null ? undefined : [options.distinct].flat().filter(f => f.length > 0),
     facetStats: {},
     rangeBounds: {},
     searchSettings: {
@@ -577,6 +581,11 @@ export function createSearch(options: SearchOptions): SearchController {
         throw await IndxApiError.fromResponse('Search', searchResponse);
       }
       const searchData = await searchResponse.json();
+      // A search the engine refused (a field distinct cannot use, a text too long) answers 200 with its
+      // reason and no records; a genuine miss has none. An error, so the page says why (30 Nov 2026).
+      if (searchData.reason?.message && !(searchData.records?.length > 0)) {
+        throw new SearchSetupError(`The search was refused: ${searchData.reason.message}`);
+      }
       // The id the server minted for this search; a click on one of its results sends it back.
       const queryId = searchResponse.headers.get('Indx-Query-Id') ?? undefined;
       // How many records answer the search (Result.count, 2 Nov 2026; until 6.0 the truncation
@@ -739,7 +748,12 @@ export function createSearch(options: SearchOptions): SearchController {
         reranked,
         fill,
         queryId,
+        // A new list's groups are counted again, beside it; a page of the same list keeps the count.
+        ...(collapseBy.length > 0 && offset === 0 ? { distinctTotal: undefined, distinctTotalAtLeast: undefined } : {}),
       }));
+      if (collapseBy.length > 0 && offset === 0 && shouldFetchResults) {
+        void countDistinct(currentRequestId, commonBody, filterProxy);
+      }
     } catch (error) {
       console.error('[Search] ❌ Search failed:', error);
 
@@ -998,6 +1012,28 @@ export function createSearch(options: SearchOptions): SearchController {
     if (off.length === 0) return {};
     const counted = (s.facetableFields ?? []).filter(f => !off.includes(f));
     return counted.length > 0 ? { facetFields: counted } : {};
+  }
+
+  /** The groups distinct keeps, counted beside the search the results came from, never in it: the
+   *  distinct field's facet over the same records, up to DISTINCT_COUNT_LIMIT values (more is "at
+   *  least"). Dropped when a newer search has come; nothing when the field is not facetable. */
+  async function countDistinct(requestId: number, common: object, filter: unknown) {
+    try {
+      const field = collapseBy[0];
+      const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/search?session=${sessionId}&count=false`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...common, maxNumberOfRecordsToReturn: 0, enableFacets: true, facetFields: [field], facetValueLimit: DISTINCT_COUNT_LIMIT,
+          ...(filter ? { filter } : {}),
+        }),
+      });
+      if (!response.ok || requestId !== latestRequestId) return;
+      const data = await response.json();
+      const values = Array.isArray(data.facets?.[field]) ? data.facets[field].filter((v: any) => (v.value ?? 0) > 0) : null;
+      if (values == null || requestId !== latestRequestId) return;
+      setState(prev => ({ ...prev, distinctTotal: values.length, distinctTotalAtLeast: values.length >= DISTINCT_COUNT_LIMIT }));
+    } catch { /* the count is a nicety: the list stands without it */ }
   }
 
   async function searchFacetValuesInSearch(field: string, text: string, rows: number) {

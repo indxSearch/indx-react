@@ -16,7 +16,7 @@ export type { FilterKind, FilterDisplay, PlannedFilter, FilterPlanOptions, Filte
 export { connectRouting, routeOf, routeToParams, routeFromParams, isRouteParam } from './routing';
 export type { SearchRoute, RoutingOptions } from './routing';
 export type { DatasetInfo, InitializeOptions } from './initializeDataset';
-export { DEFAULT_PLACEHOLDER, hierarchyKey, hierarchyPath, pageCount, MAX_PAGEABLE } from './types';
+export { DEFAULT_PLACEHOLDER, hierarchyKey, hierarchyPath, pageCount, resultCount, MAX_PAGEABLE } from './types';
 export type {
   SearchState, SearchSettings, SearchResult, FacetPick, FacetValueHit, NumericRange, ValueMatch,
   AskPick, AskPicks, AskFilters, FilterDescription,

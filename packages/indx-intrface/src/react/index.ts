@@ -12,7 +12,7 @@ export type { SearchErrorInfo, SearchErrorKind } from '../context/searchError';
 export { IndxApiError } from '../context/IndxApiError';
 export { useSearch } from '../context/useSearch';
 
-export { hierarchyKey, hierarchyPath, pageCount, MAX_PAGEABLE } from '../core/types';
+export { hierarchyKey, hierarchyPath, pageCount, resultCount, MAX_PAGEABLE } from '../core/types';
 export type { FilterDescription } from '../core/types';
 export { planFilters, fieldLabel } from '../core/filterPlan';
 export type { FilterKind, PlannedFilter, FilterPlanOptions, FilterPlanDataset } from '../core/filterPlan';
