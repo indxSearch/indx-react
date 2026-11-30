@@ -20,7 +20,7 @@ interface SectionsValue {
 
 const SectionsContext = createContext<SectionsValue | null>(null);
 
-const keyOf = (q: SectionQuery) => JSON.stringify([q.name, q.filter ?? '', q.rows, q.countFilter ?? '']);
+const keyOf = (q: SectionQuery) => JSON.stringify([q.name, q.filter ?? '', q.rows, q.countFilter ?? '', q.fallback === true]);
 
 /** Holds the sections and runs their search whenever the visitor's text or the sections change. */
 export function SearchSectionsProvider({ children }: { children: ReactNode }) {

@@ -203,7 +203,12 @@ function pageLanguage(): string | undefined {
 
 /** One section of a sectioned search: its name, a filter expression for it (`type = "guide"`), how many
  *  records it lists and, optionally, a filter to count by instead. */
-export interface SectionQuery { name: string; filter?: string; rows: number; countFilter?: string }
+export interface SectionQuery {
+  name: string; filter?: string; rows: number; countFilter?: string;
+  /** Whether the section shows the closest records when none holds the words (the fallback). Off by
+   *  default: beside the other sections it is noise ("regnjakke" listed 37 categories of spare parts). */
+  fallback?: boolean;
+}
 /** A section's answer: its records with their JSON, and how many it holds; or why it failed. */
 export type SectionAnswer = { results: SearchResult[]; count: number; error?: undefined } | { results: []; count: 0; error: string };
 
@@ -1077,7 +1082,11 @@ export function createSearch(options: SearchOptions): SearchController {
       text: textOf(s.query), mode: settings.mode, match: settings.match, candidates: settings.candidates, ranking: settings.ranking,
       includeDocuments: true,
       ...(s.highlights ? { enableMatchReport: true } : {}),
-      groups: sections.map(x => ({ name: x.name, rows: x.rows, ...(x.filter ? { filter: x.filter } : {}), ...(x.countFilter ? { countFilter: x.countFilter } : {}) })),
+      groups: sections.map(x => ({
+        name: x.name, rows: x.rows, ...(x.filter ? { filter: x.filter } : {}), ...(x.countFilter ? { countFilter: x.countFilter } : {}),
+        // A group's candidates replace the search's whole, so the page's are sent with the fallback set.
+        candidates: { ...(settings.candidates ?? {}), fallback: x.fallback === true },
+      })),
     };
     const response = await authenticatedFetch(`${url}/api/teams/${team}/datasets/${dataset}/search/groups?session=${sessionId}&count=false`, {
       method: 'POST',

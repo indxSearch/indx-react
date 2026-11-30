@@ -20,6 +20,8 @@ export interface SearchSectionProps {
   filter?: string;
   /** Count by this filter instead: list what is in stock, count it all. */
   countFilter?: string;
+  /** Show the closest records when none holds the words. Off: the section leaves instead. */
+  fallback?: boolean;
   /** How many results it lists. Default 4. */
   rows?: number;
   /** How the results sit: rows (default), a grid of cards, or chips in a line. */
@@ -76,10 +78,10 @@ export function SearchSectionsBase(props: SearchSectionsProps & { classes: Secti
 }
 
 export function SearchSectionBase({
-  name, heading, filter, countFilter, rows = 4, layout = 'rows', minCardWidth = 160, seeAll, seeAllLabel = 'See all', emptyText,
+  name, heading, filter, countFilter, fallback, rows = 4, layout = 'rows', minCardWidth = 160, seeAll, seeAllLabel = 'See all', emptyText,
   children, className, classes, renderSeeAll,
 }: SearchSectionProps & { classes: SectionClasses; renderSeeAll: (label: string, seeAll: string | (() => void)) => ReactNode }) {
-  const model = useSearchSection({ name, filter, rows, countFilter });
+  const model = useSearchSection({ name, filter, rows, countFilter, fallback });
   if (model.status === 'idle') return null;
   if (model.status === 'ready' && model.count === 0 && emptyText == null) return null;
   return (

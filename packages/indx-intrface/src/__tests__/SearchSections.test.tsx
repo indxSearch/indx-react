@@ -58,8 +58,8 @@ describe('SearchSections', () => {
     expect(last.body.text).toBe('winter');
     expect(last.body.includeDocuments).toBe(true);
     expect(last.body.groups).toEqual(expect.arrayContaining([
-      { name: 'products', rows: 2, filter: 'type = "product"' },
-      { name: 'guides', rows: 3, filter: 'type = "guide"' },
+      expect.objectContaining({ name: 'products', rows: 2, filter: 'type = "product"', candidates: expect.objectContaining({ fallback: false }) }),
+      expect.objectContaining({ name: 'guides', rows: 3, filter: 'type = "guide"' }),
     ]));
     // 12 products, 2 listed: See all. 1 guide, all listed: none.
     expect(screen.getByText('12')).toBeTruthy();
