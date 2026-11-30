@@ -7,7 +7,7 @@ import { RangeFilterPanel } from './RangeFilterPanel';
 import { HierarchicalFilterPanel } from './HierarchicalFilterPanel';
 import { BucketFilterPanel } from './BucketFilterPanel';
 import { FilterPanelSkeleton } from './FilterPanelSkeleton';
-import { APPLIES_FROM, appliesOf, arriving } from '../core/panelsApply';
+import { APPLIES_FROM, JUMP_FROM, appliesOf, arriving, type AppliesRule } from '../core/panelsApply';
 
 export interface AutoFiltersProps extends FilterPlanOptions {
   /** A panel of the page's own for a filter; return undefined to keep the one AutoFilters draws. */
@@ -102,7 +102,11 @@ export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, sta
     const d = displayOf(filter);
     // From the panel's own percentage, else the default; kept within 1 to 100.
     const from = d.appliesFrom != null ? Math.min(100, Math.max(1, d.appliesFrom)) / 100 : APPLIES_FROM;
-    return { filter, i, d, when: whenOf(filter, d), arrive: d.arrive ?? 'appear', from };
+    // The field's share of the whole dataset, for the jump.
+    const base = datasetFacets?.[filter.field] && state.totalDocumentCount
+      ? appliesOf(datasetFacets[filter.field], state.totalDocumentCount, isList(filter.field)).coverage : 0;
+    const rule: AppliesRule = { from, jump: Math.max(0, d.jumpFrom ?? JUMP_FROM), base };
+    return { filter, i, d, when: whenOf(filter, d), arrive: d.arrive ?? 'appear', rule };
   });
 
   // The records the facets were counted over: the counted set, or in a fallback the records shown.
@@ -120,7 +124,7 @@ export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, sta
     if (!state.facets) return;
     const decide = () => setArrived(prev => {
       const ticked = candidates.filter(f => !prev.includes(f) && touched(f));
-      const come = arriving(candidates, [...prev, ...ticked], measure, f => resolved.find(r => r.filter.field === f)?.from ?? APPLIES_FROM);
+      const come = arriving(candidates, [...prev, ...ticked], measure, f => resolved.find(r => r.filter.field === f)?.rule ?? APPLIES_FROM);
       return ticked.length + come.length ? [...prev, ...ticked, ...come] : prev;
     });
     const typed = typedFor.current !== state.query;

@@ -57,6 +57,9 @@ export interface FilterDisplay {
   /** A panel that applies arrives when this percentage of the results have a value in its field.
    *  Default 30. */
   appliesFrom?: number;
+  /** Or when its field is this many times as common in the results as in the whole dataset, in at
+   *  least 5% and 10 of them. Default 3; 0 turns it off. */
+  jumpFrom?: number;
 }
 
 export interface PlannedFilter {
