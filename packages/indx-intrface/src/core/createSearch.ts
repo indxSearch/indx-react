@@ -60,6 +60,11 @@ export interface SearchOptions extends LiveSearchOptions {
   maxResults?: number;
   /** Fixed for the search's life. */
   enableFacets?: boolean;
+  /** One result per value of this field (or these fields), the best ranked of each: one card per
+   *  product where the records are its variants, one per title where they are editions (30 Nov
+   *  2026; the server's collapseBy, InstantSearch's distinct). The field must have a role and hold one
+   *  value per record. The count and the facets are still of every record. Fixed for the search's life. */
+  distinct?: string | string[];
   mode?: SearchMode;
   match?: MatchSetup;
   candidates?: CandidateSetup;
@@ -227,6 +232,7 @@ interface Seen {
 export function createSearch(options: SearchOptions): SearchController {
   const { url, team, dataset } = options;
   const facetsEnabled = options.enableFacets ?? true;
+  const collapseBy = options.distinct == null ? [] : [options.distinct].flat().filter(f => f.length > 0);
   const sessionId = newSessionId();
   const live = liveOptions(options);
 
@@ -502,6 +508,8 @@ export function createSearch(options: SearchOptions): SearchController {
         maxNumberOfRecordsToReturn: shouldFetchResults ? settings.maxNumberOfRecordsToReturn : 0,
         ...(offset > 0 ? { offset } : {}),
         enableFacets,
+        // One result per value of the distinct fields.
+        ...(collapseBy.length > 0 && shouldFetchResults ? { collapseBy } : {}),
         // How each word was met in each record, for the page's Highlights; only while one is there.
         ...(s.highlights && shouldFetchResults ? { enableMatchReport: true } : {}),
         // A field whose values are on demand is not counted here: its panel asks for them (29 Nov 2026).

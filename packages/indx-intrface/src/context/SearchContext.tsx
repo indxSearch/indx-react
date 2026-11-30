@@ -141,6 +141,10 @@ export interface SearchProviderProps {
    *  2026): the first render holds its results and filters, on the server and in the browser alike,
    *  and nothing is fetched again until the visitor changes something. Needs `preAuthenticatedToken`. */
   serverState?: SearchServerState;
+  /** One result per value of this field, the best ranked of each: one card per product where the
+   *  records are its variants (30 Nov 2026; InstantSearch's distinct). The count and the facets are
+   *  still of every record. */
+  distinct?: string | string[];
 }
 
 /**
@@ -170,9 +174,10 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
   searchTextOf,
   routing,
   serverState,
+  distinct,
 }) => {
   const live = { allowEmptySearch, facetDebounceDelayMillis, facetTiming, enableDebugLogs, preAuthenticatedToken, source, locale, count, searchTextOf };
-  const make = () => createSearch({ url, team, dataset, maxResults, enableFacets, mode, match, candidates, ranking, serverState, ...live });
+  const make = () => createSearch({ url, team, dataset, maxResults, enableFacets, mode, match, candidates, ranking, serverState, distinct, ...live });
   const [search, setSearch] = useState<SearchController>(make);
   let controller = search;
   if (controller.url !== url || controller.team !== team || controller.dataset !== dataset) {
