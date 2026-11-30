@@ -1,5 +1,5 @@
 import React from 'react';
-import { useHighlight } from '../hooks/useHighlight';
+import { useHighlight, useSnippet } from '../hooks/useHighlight';
 import type { SearchResult } from '../core/types';
 import styles from './Highlight.module.css';
 
@@ -30,3 +30,27 @@ export const HighlightText: React.FC<HighlightProps> = ({ result, field, classNa
 
 /** In Indx's look: the mark a quiet tone of the levels, the text as it was. */
 export const Highlight: React.FC<HighlightProps> = (props) => <HighlightText markClassName={styles.mark} {...props} />;
+
+export interface SnippetProps extends HighlightProps {
+  /** About how many words the window holds. Default 30. */
+  words?: number;
+}
+
+/**
+ * A short window of a long field (30 Nov 2026), cut where the search's words sit closest together,
+ * with them marked as Highlight marks them and "…" where the text is cut; the text's start when nothing
+ * is marked. For a description, an article, a recipe's method: the part that answers the search.
+ */
+export const SnippetText: React.FC<SnippetProps> = ({ result, field, words = 30, className, markClassName }) => {
+  const { parts, cutStart, cutEnd } = useSnippet(result, field, words);
+  return (
+    <span data-slot="snippet-text" className={className}>
+      {cutStart && '… '}
+      {parts.map((p, i) => (p.hit ? <mark key={i} data-slot="highlight" className={markClassName}>{p.text}</mark> : <React.Fragment key={i}>{p.text}</React.Fragment>))}
+      {cutEnd && ' …'}
+    </span>
+  );
+};
+
+/** In Indx's look. */
+export const Snippet: React.FC<SnippetProps> = (props) => <SnippetText markClassName={styles.mark} {...props} />;

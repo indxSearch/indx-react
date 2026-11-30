@@ -11,6 +11,7 @@ const SearchResult = pick(neutralLook.SearchResult, indxLook.SearchResult);
 const SearchResultRow = pick(neutralLook.SearchResultRow, indxLook.SearchResultRow);
 const SearchResultsSkeleton = pick(neutralLook.SearchResultsSkeleton, indxLook.SearchResultsSkeleton);
 const Highlight = pick(neutralLook.Highlight, indxLook.Highlight);
+const Snippet = pick(neutralLook.Snippet, indxLook.Snippet);
 
 
 const results = [
@@ -89,12 +90,14 @@ export default function SearchResultPage() {
               <SearchResult>
                 <SearchResultRow variant="title"><Highlight result={matched} field="name" /></SearchResultRow>
                 <SearchResultRow><Highlight result={matched} field="description" /></SearchResultRow>
+                <SearchResultRow><Snippet result={matched} field="description" words={6} /></SearchResultRow>
               </SearchResult>
             </Base>
           </MockSearchProvider>
           <p className={styles.desc}>
             Exact hits only: a word met whole or as the start of a longer one, in the field it was met in.
-            "bolders" was met within a typo and is not marked yet.
+            "bolders" was met within a typo and is not marked yet. The last row is a <code>Snippet</code> of six words:
+            the part of the description where the words are.
           </p>
         </div>
 

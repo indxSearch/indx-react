@@ -9,6 +9,8 @@ export type { LoadSearchStateOptions } from './serverState';
 export { initializeDataset } from './initializeDataset';
 export { planFilters, fieldLabel } from './filterPlan';
 export { highlightParts, wordsInField } from './highlight';
+export { snippetParts } from './snippet';
+export type { Snippet } from './snippet';
 export { appliesOf, arriving, applies, APPLIES_FROM, JUMP_FROM, ONE_VALUE_FROM } from './panelsApply';
 export type { Applies, AppliesRule } from './panelsApply';
 export type { HighlightPart, MatchedWord, WordMatchHow } from './highlight';

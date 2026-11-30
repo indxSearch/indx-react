@@ -50,7 +50,7 @@ export type { SearchResultsMessageProps } from '../components/SearchResultsMessa
 export { SearchPagination } from '../components/SearchPagination';
 export type { SearchPaginationProps } from '../components/SearchPagination';
 export { SearchPerPage } from '../components/SearchPerPage';
-export { Highlight } from '../components/Highlight';
-export type { HighlightProps } from '../components/Highlight';
-export { useHighlight } from '../hooks/useHighlight';
+export { Highlight, Snippet } from '../components/Highlight';
+export type { HighlightProps, SnippetProps } from '../components/Highlight';
+export { useHighlight, useSnippet } from '../hooks/useHighlight';
 export type { SearchPerPageProps } from '../components/SearchPerPage';
