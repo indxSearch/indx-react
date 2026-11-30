@@ -97,6 +97,12 @@ describe('AutoFilters: panels that arrive', () => {
     expect(drawn.filter(d => d.field === 'shoe_size').at(-1)!.startCollapsed).toBe(false);
   });
 
+  it('arrives from the share the panel says: at 50%, shoe sizes on 40% of Nike wait', () => {
+    const to = show({ display: { shoe_size: { appliesFrom: 50 } } });
+    act(() => to(NIKE));
+    expect(column()).toEqual(['category', 'brand', 'clothing_size']);
+  });
+
   it('is always there when the page or the owner says so', () => {
     show({ display: { shoe_size: { when: 'always' } } });
     expect(column()).toEqual(['category', 'brand', 'shoe_size']);

@@ -5,7 +5,8 @@
 // from the records on the page, which are a page and not the results. Nothing is hidden: a panel that
 // arrived stays where it landed (the mockup at indx-react-ui-mockups /smart-panels).
 
-/** Arrives when at least this share of the results have a value in the field. */
+/** Arrives when at least this share of the results have a value in the field, unless a panel's
+ *  display says otherwise (`appliesFrom`, a percentage). */
 export const APPLIES_FROM = 0.3;
 /** No use filtering by a field one value holds at least this share of. */
 export const ONE_VALUE_FROM = 0.95;
@@ -33,17 +34,19 @@ export function appliesOf(facet: { key: string; value: number | null }[] | undef
   return { coverage, splits };
 }
 
-export const applies = (a: Applies) => a.coverage >= APPLIES_FROM && a.splits;
+/** Whether it applies, from this share of the results (0 to 1). */
+export const applies = (a: Applies, from = APPLIES_FROM) => a.coverage >= from && a.splits;
 
 /**
  * The panels that arrive now: the candidates (in the column's own order) that apply and have not
  * arrived, the most covered first, the column's order on a tie. They go after the ones already there.
  */
-export function arriving(candidates: string[], arrived: string[], measure: (field: string) => Applies): string[] {
+export function arriving(candidates: string[], arrived: string[], measure: (field: string) => Applies,
+  from: (field: string) => number = () => APPLIES_FROM): string[] {
   return candidates
     .filter(f => !arrived.includes(f))
     .map((f, i) => ({ f, i, a: measure(f) }))
-    .filter(x => applies(x.a))
+    .filter(x => applies(x.a, from(x.f)))
     .sort((x, y) => y.a.coverage - x.a.coverage || x.i - y.i)
     .map(x => x.f);
 }

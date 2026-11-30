@@ -100,7 +100,9 @@ export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, sta
   };
   const resolved = plan.map((filter, i) => {
     const d = displayOf(filter);
-    return { filter, i, d, when: whenOf(filter, d), arrive: d.arrive ?? 'appear' };
+    // From the panel's own percentage, else the default; kept within 1 to 100.
+    const from = d.appliesFrom != null ? Math.min(100, Math.max(1, d.appliesFrom)) / 100 : APPLIES_FROM;
+    return { filter, i, d, when: whenOf(filter, d), arrive: d.arrive ?? 'appear', from };
   });
 
   // The records the facets were counted over: the counted set, or in a fallback the records shown.
@@ -118,7 +120,7 @@ export const AutoFilters: React.FC<AutoFiltersProps> = ({ render, openFirst, sta
     if (!state.facets) return;
     const decide = () => setArrived(prev => {
       const ticked = candidates.filter(f => !prev.includes(f) && touched(f));
-      const come = arriving(candidates, [...prev, ...ticked], measure);
+      const come = arriving(candidates, [...prev, ...ticked], measure, f => resolved.find(r => r.filter.field === f)?.from ?? APPLIES_FROM);
       return ticked.length + come.length ? [...prev, ...ticked, ...come] : prev;
     });
     const typed = typedFor.current !== state.query;

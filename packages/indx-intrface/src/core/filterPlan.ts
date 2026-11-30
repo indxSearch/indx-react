@@ -54,6 +54,9 @@ export interface FilterDisplay {
   /** How a panel that applies arrives: it 'appear's at the bottom of the column (default), or it is
    *  there from the start, folded, and 'unfold's in its place. */
   arrive?: 'appear' | 'unfold';
+  /** A panel that applies arrives when this percentage of the results have a value in its field.
+   *  Default 30. */
+  appliesFrom?: number;
 }
 
 export interface PlannedFilter {
