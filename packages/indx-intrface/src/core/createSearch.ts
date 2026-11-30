@@ -26,6 +26,7 @@ import {
   type FacetValueHit,
   type FilterDescription,
   type NumericRange,
+  type PositionFilter,
   type SearchResult,
   type SearchSettings,
   type SearchState,
@@ -142,6 +143,10 @@ export interface SearchController {
    *  description away. Never searches. */
   describeFilter(field: string, description: FilterDescription | undefined): void;
   setRangeFilter(field: string, min: number, max: number): void;
+  /** Records within a distance of a point on a field of latitude and longitude; null takes it away. */
+  setPositionFilter(field: string, position: PositionFilter | null): void;
+  /** A field's facet counted without its own range filter (on), as a histogram shows the bars beside its pick. */
+  setOwnRangeCounting(field: string, on: boolean): void;
   resetFilters(): void;
   resetSingleFilter(field: string, value: string, isUserAction?: boolean): void;
   resetRangeFilter(field: string, isUserAction?: boolean): void;
@@ -273,6 +278,7 @@ export function createSearch(options: SearchOptions): SearchController {
     valueMatch: {},
     rangeFilters: {},
     bucketFilters: {},
+    positionFilters: {},
     filterRevision: 0,
     fieldsSeeded: false,
     distinctBy: options.distinct == null ? undefined : [options.distinct].flat().filter(f => f.length > 0),
@@ -482,7 +488,7 @@ export function createSearch(options: SearchOptions): SearchController {
       //    and every level below it left out, so the menu keeps the level's siblings (the other
       //    categories beside the one chosen), and the level below the path comes from the main
       //    search, the chosen category's children.
-      const sides: { field: string; filters: Record<string, string[]>; buckets: Record<string, NumericRange[]> }[] = [];
+      const sides: { field: string; filters: Record<string, string[]>; buckets: Record<string, NumericRange[]>; ranges?: Record<string, NumericRange> }[] = [];
       if (enableFacets) {
         const orFields = new Set([
           ...Object.keys(s.filters).filter(field => s.valueMatch[field] === 'any' && (s.filters[field]?.length ?? 0) > 0),
@@ -501,11 +507,18 @@ export function createSearch(options: SearchOptions): SearchController {
             sides.push({ field: levels[i], filters, buckets: s.bucketFilters });
           }
         }
+        // A histogram's field counted without its own range: the bars beside the one picked.
+        for (const field of s.ownRangeFields ?? []) {
+          if (!s.rangeFilters[field] || orFields.has(field)) continue;
+          const ranges = { ...s.rangeFilters };
+          delete ranges[field];
+          sides.push({ field, filters: s.filters, buckets: s.bucketFilters, ranges });
+        }
       }
       const [filterProxy, ...sideProxies] = await Promise.all([
-        buildFilterProxy(s.filters, s.rangeFilters, url, team, dataset, authenticatedFetch, s.valueMatch, s.bucketFilters, s.fieldTypes),
+        buildFilterProxy(s.filters, s.rangeFilters, url, team, dataset, authenticatedFetch, s.valueMatch, s.bucketFilters, s.fieldTypes, s.positionFilters),
         ...sides.map(side =>
-          buildFilterProxy(side.filters, s.rangeFilters, url, team, dataset, authenticatedFetch, s.valueMatch, side.buckets, s.fieldTypes)
+          buildFilterProxy(side.filters, side.ranges ?? s.rangeFilters, url, team, dataset, authenticatedFetch, s.valueMatch, side.buckets, s.fieldTypes, s.positionFilters)
         ),
       ]);
 
@@ -1059,7 +1072,7 @@ export function createSearch(options: SearchOptions): SearchController {
     // Counted as the field's facet would be: a field whose ticks are ORed is counted without its own
     // ticks, so the visitor can add another; its ANDed ticks narrow its counts as they narrow the search.
     const filters = s.valueMatch[field] === 'any' ? { ...s.filters, [field]: [] } : s.filters;
-    const filter = await buildFilterProxy(filters, s.rangeFilters, url, team, dataset, authenticatedFetch, s.valueMatch, s.bucketFilters, s.fieldTypes);
+    const filter = await buildFilterProxy(filters, s.rangeFilters, url, team, dataset, authenticatedFetch, s.valueMatch, s.bucketFilters, s.fieldTypes, s.positionFilters);
     const search = {
       text: textOf(s.query), mode: settings.mode, match: settings.match, candidates: settings.candidates, ranking: settings.ranking,
       ...(filter ? { filter } : {}),
@@ -1266,7 +1279,23 @@ export function createSearch(options: SearchOptions): SearchController {
       }));
     },
     resetFilters() {
-      setState(prev => ({ ...prev, filters: {}, rangeFilters: {}, bucketFilters: {}, filterRevision: prev.filterRevision + 1 }));
+      setState(prev => ({ ...prev, filters: {}, rangeFilters: {}, bucketFilters: {}, positionFilters: {}, filterRevision: prev.filterRevision + 1 }));
+    },
+    setPositionFilter(field, position) {
+      setState(prev => {
+        const positionFilters = { ...(prev.positionFilters ?? {}) };
+        if (position) positionFilters[field] = position;
+        else if (field in positionFilters) delete positionFilters[field];
+        else return prev;
+        return { ...prev, positionFilters, filterRevision: prev.filterRevision + 1 };
+      });
+    },
+    setOwnRangeCounting(field, on) {
+      setState(prev => {
+        const held = prev.ownRangeFields ?? [];
+        if (held.includes(field) === on) return prev;
+        return { ...prev, ownRangeFields: on ? [...held, field] : held.filter(f => f !== field) };
+      });
     },
     resetSingleFilter(field, value, isUserAction = true) {
       setState(prev => {

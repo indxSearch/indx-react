@@ -13,6 +13,7 @@ import type {
   SearchSettings,
   SearchState,
   ValueMatch,
+  PositionFilter,
 } from '../core/types';
 
 // The search's types live in core/types.ts since 25 Nov 2026; they are exported from here as before.
@@ -48,6 +49,8 @@ export interface SearchContextType {
   resetFilters: () => void; // Clears all active filters and range filters
   resetSingleFilter: (field: string, value: string, isUserAction?: boolean) => void; // Removes a specific value from a value filter
   resetRangeFilter: (field: string, isUserAction?: boolean) => void; // Removes a range filter for a field
+  setPositionFilter?: (field: string, position: PositionFilter | null) => void; // Records within a distance of a point (NearFilterPanel); null takes it away
+  setOwnRangeCounting?: (field: string, on: boolean) => void; // A field's facet counted without its own range (HistogramFilterPanel)
   toggleBucketFilter: (field: string, range: NumericRange, exclusive?: boolean) => void; // Selects or deselects one bucket on a field. `exclusive` makes it single-select
   resetBucketFilter: (field: string, range?: NumericRange, isUserAction?: boolean) => void; // Removes one bucket, or every bucket on the field when no range is given
   setSort: (field: string | null, ascending: boolean) => void; // Sets the sort field and direction
@@ -238,6 +241,8 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
     resetFilters: controller.resetFilters,
     resetSingleFilter: controller.resetSingleFilter,
     resetRangeFilter: controller.resetRangeFilter,
+    setPositionFilter: controller.setPositionFilter,
+    setOwnRangeCounting: controller.setOwnRangeCounting,
     toggleBucketFilter: controller.toggleBucketFilter,
     resetBucketFilter: controller.resetBucketFilter,
     setSort: controller.setSort,

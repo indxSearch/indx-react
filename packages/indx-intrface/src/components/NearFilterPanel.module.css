@@ -1,0 +1,9 @@
+/* In systm's cascade layer with the systm components it draws on (see SearchResults.module.css). */
+@layer systm {
+.panel { display: flex; flex-direction: column; gap: 8px; }
+.active { background: var(--lv1); }
+.from { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.note { font: var(--indx-text-xs); color: var(--lv5); }
+.error { font: var(--indx-text-xs); color: var(--lv7); }
+}

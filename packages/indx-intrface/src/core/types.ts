@@ -60,6 +60,8 @@ export interface SearchState {
   onDemandFields?: string[]; // Fields whose values are asked for by their panel as needed, never counted in the page's searches: a cast of tens of thousands (29 Nov 2026). Registered by ValueFilterPanel's `valuesOnDemand`
   valueMatch: Record<string, ValueMatch>; // Per field: 'all' (AND the selected values, default) or 'any' (OR them). Registered by ValueFilterPanel's `match` prop
   rangeFilters: Record<string, { min: number; max: number }>; // Current active range filters, mapping field names to min/max values
+  positionFilters?: Record<string, PositionFilter>; // Per field, records within a distance of a point (NearFilterPanel, 30 Nov 2026). Kept when the text changes: where the visitor is does not depend on what they typed
+  ownRangeFields?: string[]; // Fields whose facet is counted without their own range filter, so a panel can show the bars beside its pick (HistogramFilterPanel)
   bucketFilters: Record<string, NumericRange[]>; // Selected buckets per field (BucketFilterPanel). Disjoint ranges, ORed within the field
   fieldsSeeded: boolean; // True once the field lists and initial bounds from initialisation have been copied into this state. isFetchingInitial stays true until then, so no panel validates a field against an empty list for the one render in between
   filterRevision: number; // Bumped in the same state update as every user-initiated filter change; the search trigger keys on it, so a programmatic change (isUserAction false) never searches and a user change always searches with its own state
@@ -186,6 +188,9 @@ export const MAX_PAGEABLE = 5000;
  *  else (the fallback, Bm25f mode) what it ranked, up to MAX_PAGEABLE. 0 before a search. */
 /** How many results the list holds, and in what: with distinct the groups when counted (a floor when
  *  at least), else the records. For a page's own line ("312 products", "1,000+ products"). */
+/** A position filter: within `meters` of a point, on a field that holds `latitude` and `longitude`. */
+export interface PositionFilter { latitude: number; longitude: number; meters: number; /** What the point is called ("you", "Oslo"). */ label?: string }
+
 export function resultCount(state: Pick<SearchState, 'countedTotal' | 'ranked' | 'results' | 'distinctBy' | 'distinctTotal' | 'distinctTotalAtLeast'>):
   { count: number | undefined; atLeast: boolean; of: 'groups' | 'records' } {
   if (state.distinctBy?.length) return { count: state.distinctTotal, atLeast: !!state.distinctTotalAtLeast, of: 'groups' };

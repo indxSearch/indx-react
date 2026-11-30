@@ -26,6 +26,23 @@ const numericFacets = {
   ],
 };
 
+// Sheet music by year, 1700 to 2026, few before 1900 and most after 1950: the histogram's demo.
+const yearFacet = Array.from({ length: 327 }, (_, i) => 1700 + i).map(y => {
+  const base = y < 1800 ? 0.4 : y < 1900 ? 2 : y < 1950 ? 9 : y < 2000 ? 18 : 6;
+  const n = Math.round(base * (0.6 + 0.8 * Math.abs(Math.sin(y * 12.9898) * 43758.5453 % 1)));
+  return { key: String(y), value: n };
+}).filter(f => f.value > 0);
+
+/** Made-up shops around Oslo, with a point each, for the near filter and the distances. */
+export const MOCK_SHOPS = [
+  ['Sentrum Sykkel', 59.9127, 10.7461], ['Grünerløkka Bike', 59.9233, 10.7590], ['Majorstuen Hjul', 59.9295, 10.7155],
+  ['Bjørvika Cycles', 59.9076, 10.7580], ['Nydalen Bike Lab', 59.9490, 10.7650], ['Lysaker Cycle', 59.9130, 10.6380],
+  ['Sandvika Sykkelsenter', 59.8890, 10.5240], ['Lillestrøm Hjul', 59.9560, 11.0500], ['Drammen Sykkel', 59.7440, 10.2040],
+].map(([name, latitude, longitude], i) => ({
+  documentKey: i, score: 1, position: i + 1,
+  document: { name: name as string, location: { latitude: latitude as number, longitude: longitude as number } },
+}));
+
 const categoryFacets = {
   type: [
     { key: 'water', value: 45 }, { key: 'fire', value: 32 }, { key: 'grass', value: 28 },
@@ -41,6 +58,7 @@ const categoryFacets = {
 };
 
 const rangeBounds = {
+  year:   { min: 1700, max: 2026 },
   hp:     { min: 10, max: 250 },
   attack: { min: 5,  max: 190 },
   defense:{ min: 5,  max: 230 },
@@ -73,6 +91,8 @@ export interface MockSearchProviderProps {
   /** Override the field roles, to show a panel on a field that lacks one. */
   filterableFields?: string[];
   facetableFields?: string[];
+  /** Answers SearchSections' search for the text typed, as the server's search/groups would. */
+  answerSections?: (sections: Parameters<NonNullable<SearchContextType['searchSections']>>[0], text: string) => ReturnType<NonNullable<SearchContextType['searchSections']>>;
   /** The page's placeholder. intrface's own default is 'Type to search', which SearchInput turns
    *  into 'Search or ask' while asking is on. */
   placeholderText?: string;
@@ -95,8 +115,9 @@ export function MockSearchProvider({
   authErrorInfo,
   resultsSuppressed,
   allowEmptySearch = true,
-  filterableFields = ['type', 'rarity', 'is_legendary', 'hp', 'attack', 'defense', 'speed'],
-  facetableFields = ['type', 'rarity', 'is_legendary', 'hp', 'attack', 'defense', 'speed'],
+  filterableFields = ['type', 'rarity', 'is_legendary', 'hp', 'attack', 'defense', 'speed', 'year', 'location.latitude', 'location.longitude'],
+  facetableFields = ['type', 'rarity', 'is_legendary', 'hp', 'attack', 'defense', 'speed', 'year'],
+  answerSections,
   authenticatedFetch = noopFetch,
   pageSetsNothing = false,
   placeholderText = 'Search…',
@@ -105,6 +126,12 @@ export function MockSearchProvider({
   const [filters, setFilters] = useState<Record<string, string[]>>(initialFilters);
   const [rangeFilters, setRangeFiltersState] = useState<Record<string, { min: number; max: number }>>(initialRangeFilters);
   const [bucketFilters, setBucketFilters] = useState<Record<string, NumericRange[]>>({});
+  const [positionFilters, setPositionFilters] = useState<NonNullable<SearchContextType['state']['positionFilters']>>({});
+  const setPositionFilter: NonNullable<SearchContextType['setPositionFilter']> = (field, position) => setPositionFilters(prev => {
+    const next = { ...prev };
+    if (position) next[field] = position; else delete next[field];
+    return next;
+  });
   // What the panels say about their fields, as the core keeps it: ActiveFiltersPanel names its chips by it.
   const [filterDescriptions, setFilterDescriptions] = useState<NonNullable<SearchContextType['state']['filterDescriptions']>>({});
   const describeFilter: SearchContextType['describeFilter'] = (field, description) => {
@@ -154,7 +181,7 @@ export function MockSearchProvider({
     });
   };
 
-  const resetFilters = () => { setFilters({}); setRangeFiltersState({}); setBucketFilters({}); };
+  const resetFilters = () => { setFilters({}); setRangeFiltersState({}); setBucketFilters({}); setPositionFilters({}); };
   // The assistant's picks, with the field's text they were for, as SearchProvider keeps them.
   const [picked, setPicked] = useState<{ picks: NonNullable<SearchContextType['picks']>; query: string } | null>(null);
 
@@ -175,13 +202,14 @@ export function MockSearchProvider({
       fieldTypes: {},
       rangeFilters,
       bucketFilters,
+      positionFilters,
       filterDescriptions,
       // A size set through setSearchSettings (SearchPerPage) is the visitor's choice.
       pageSize: settings.maxNumberOfRecordsToReturn,
       filterRevision: 0,
       fieldsSeeded: true,
       rangeBounds,
-      facets: { ...categoryFacets, ...numericFacets },
+      facets: { ...categoryFacets, ...numericFacets, year: yearFacet },
       facetStats: {
         hp:     { min: 10, max: 250 },
         attack: { min: 5,  max: 190 },
@@ -224,6 +252,9 @@ export function MockSearchProvider({
     resetRangeFilter,
     toggleBucketFilter,
     resetBucketFilter,
+    setPositionFilter,
+    setOwnRangeCounting: () => {},
+    searchSections: answerSections ? sections => answerSections(sections, query) : undefined,
     resetFilters,
     resetSingleFilter: (field, value) => {
       if (value !== undefined) toggleFilter(field, value);

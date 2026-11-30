@@ -1,0 +1,22 @@
+/* The histogram in the neutral look; the variables are neutral.module.css's (the panel sets them). */
+@layer intrface {
+  .panel { display: flex; flex-direction: column; gap: 6px; }
+  .trail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-size: 0.75rem; }
+  .crumb { display: inline-flex; align-items: center; gap: 6px; }
+  .sep { color: var(--_muted-fg); }
+  .rows { display: flex; flex-direction: column; }
+  .row {
+    all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(64px, auto) 1fr auto;
+    align-items: center; gap: 8px; padding: 3px 4px; border-radius: var(--_radius-sm); font-size: 0.75rem;
+  }
+  .row:hover { background: var(--_accent); }
+  .row:focus-visible { outline: 2px solid var(--_focus); outline-offset: 1px; }
+  .rowLabel { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .track { height: 8px; display: block; }
+  .fill { display: block; height: 100%; border-radius: 1px; background: color-mix(in oklab, currentColor 22%, transparent); }
+  .row[data-selected] .fill { background: var(--primary, currentColor); }
+  .row[data-dim] { color: var(--_muted-fg); }
+  .row[data-dim] .fill { background: color-mix(in oklab, currentColor 10%, transparent); }
+  .inputs { display: flex; align-items: center; gap: 6px; }
+  .inputs input { flex: 1; min-width: 0; }
+}

@@ -1,0 +1,29 @@
+/* In systm's cascade layer with the systm components it draws on (see SearchResults.module.css). */
+@layer systm {
+.panel { display: flex; flex-direction: column; gap: 6px; }
+.active { background: var(--lv1); }
+.trail { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; }
+.crumb { display: inline-flex; align-items: center; gap: 2px; }
+.sep { color: var(--lv4); font: var(--indx-text-xs); }
+.here { font: var(--indx-text-xs); color: var(--lv8); padding: 0 6px; }
+.rows { display: flex; flex-direction: column; }
+/* One bar a row: its label, the bar, its count. The bar is the lightest tone; a single value picked is ink. */
+.row {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(64px, auto) 1fr auto;
+  align-items: center; gap: 8px; padding: 3px 4px; border-radius: var(--indx-radius); font: var(--indx-text-xs); color: var(--lv7);
+}
+.row:hover { background: var(--lv1); }
+.row:focus-visible { outline: 2px solid var(--lv6); outline-offset: 1px; }
+.rowLabel { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.track { height: 8px; display: block; }
+.fill { display: block; height: 100%; border-radius: 1px; background: var(--lv3); }
+.row:hover .fill { background: var(--lv4); }
+.row[data-selected] { color: var(--lv8); }
+.row[data-selected] .fill { background: var(--lv8); }
+.row[data-dim] { color: var(--lv5); }
+.row[data-dim] .fill { background: var(--lv2); }
+.rowCount { color: var(--lv5); font-variant-numeric: tabular-nums; text-align: right; min-width: 3ch; }
+.inputs { display: flex; align-items: center; gap: 6px; }
+.inputs > :not(.to) { flex: 1; min-width: 0; }
+.to { font: var(--indx-text-xs); color: var(--lv5); }
+}

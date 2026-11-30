@@ -84,7 +84,8 @@ export async function buildFilterProxy(
   authenticatedFetch: AuthenticatedFetch,
   valueMatch: Record<string, ValueMatch> = {},
   bucketFilters: Record<string, NumericRange[]> = {},
-  fieldTypes: Record<string, string> = {}
+  fieldTypes: Record<string, string> = {},
+  positionFilters: Record<string, { latitude: number; longitude: number; meters: number }> = {}
 ): Promise<any> {
   const filterEntries = Object.entries(filters ?? {}).filter(([, values]) => values.length > 0);
   const rangeFilterEntries = Object.entries(rangeFilters ?? {});
@@ -105,7 +106,11 @@ export async function buildFilterProxy(
       : postFilter('value', { fieldName: field, value }, `Value filter '${field}'`, url, team, dataset, authenticatedFetch);
   };
 
-  const [perFieldProxies, rangeFilterProxies, bucketProxies] = await Promise.all([
+  const positionProxies = Promise.all(Object.entries(positionFilters ?? {}).map(([field, p]) =>
+    postFilter('position', { fieldName: field, latitude: p.latitude, longitude: p.longitude, withinMeter: p.meters },
+      `Position filter '${field}'`, url, team, dataset, authenticatedFetch)));
+
+  const [perFieldProxies, rangeFilterProxies, bucketProxies, nearProxies] = await Promise.all([
     Promise.all(
       filterEntries.map(async ([field, values]) => {
         const valueProxies = await Promise.all(values.map(value => valueProxy(field, value)));
@@ -120,7 +125,8 @@ export async function buildFilterProxy(
         return combineAll(proxies, 'or', url, team, dataset, authenticatedFetch);
       })
     ),
+    positionProxies,
   ]);
 
-  return combineAll([...perFieldProxies, ...rangeFilterProxies, ...bucketProxies], 'and', url, team, dataset, authenticatedFetch);
+  return combineAll([...perFieldProxies, ...rangeFilterProxies, ...bucketProxies, ...nearProxies], 'and', url, team, dataset, authenticatedFetch);
 }
