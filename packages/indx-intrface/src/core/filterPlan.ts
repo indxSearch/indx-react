@@ -47,6 +47,13 @@ export interface FilterDisplay {
    *  a field that holds a list (genres, where each tick narrows), 'any' on one that holds one value
    *  per record (a decade, a country), where 'all' of two would find nothing (29 Nov 2026). */
   match?: 'all' | 'any';
+  /** Whether the panel is always there, or arrives when it applies: when a good share of the results
+   *  have a value in its field and the field splits them (30 Nov 2026). Default: 'applies' for a field
+   *  few records of the dataset have (under 30%), else 'always'. A panel that arrived stays. */
+  when?: 'always' | 'applies';
+  /** How a panel that applies arrives: it 'appear's at the bottom of the column (default), or it is
+   *  there from the start, folded, and 'unfold's in its place. */
+  arrive?: 'appear' | 'unfold';
 }
 
 export interface PlannedFilter {

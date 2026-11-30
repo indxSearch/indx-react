@@ -99,6 +99,8 @@ describe('AutoFilters', () => {
     let searches = 0;
     if (plan) server.use(http.get(`${DS}/filter-setup`, () => HttpResponse.json(plan)));
     server.use(
+      // As many records as the facets count, so colour is on every record and always shown (30 Nov 2026).
+      http.get(`${DS}/status`, () => HttpResponse.json({ systemState: 'Ready', documentCount: 5 })),
       http.get(`${DS}/fields/filterable`, () => HttpResponse.json(['colour', 'in_stock', 'sku'])),
       http.get(`${DS}/fields/facetable`, () => HttpResponse.json(['colour', 'in_stock', 'sku'])),
       http.get(`${DS}/fields/configuration`, () => HttpResponse.json([

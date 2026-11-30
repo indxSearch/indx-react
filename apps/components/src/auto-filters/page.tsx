@@ -61,6 +61,14 @@ export default function AutoFiltersPage() {
               display={{ type: { sort: 'alphabetical', match: 'any' }, rarity: { sort: 'count', keepOrder: true } }} />
           </div>
           <div className={styles.demo}>
+            <h2 className={styles.heading}>Panels that arrive when they apply: <code>when</code>, <code>arrive</code></h2>
+            {/* A panel for a field few records have arrives when a good share of the results have it; with
+                unfold it is there folded until then. The mock's counts do not follow the filters, so here
+                it is there or not from the start. */}
+            <AutoFilters fields={['type', 'rarity', 'is_legendary']} kinds={{ is_legendary: 'values' }}
+              display={{ rarity: { when: 'applies', arrive: 'unfold' }, is_legendary: { when: 'applies' } }} />
+          </div>
+          <div className={styles.demo}>
             <h2 className={styles.heading}>Some panels folded: <code>{"startCollapsed={['rarity', 'hp']}"}</code></h2>
             <AutoFilters fields={['type', 'rarity', 'hp']} labels={{ hp: 'HP' }} kinds={{ hp: 'range' }} startCollapsed={['rarity', 'hp']} />
           </div>
