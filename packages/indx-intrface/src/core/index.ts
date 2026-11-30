@@ -12,7 +12,7 @@ export { highlightParts, wordsInField } from './highlight';
 export { snippetParts } from './snippet';
 export { barsOf, pathFor, stepFor, wholeSpan, unitOf } from './histogram';
 export type { Span, Bar } from './histogram';
-export { distanceKm, formatDistance, pointOf } from './geo';
+export { distanceKm, formatDistance, pointOf, circleView, worldPixel, metresPerPixel } from './geo';
 export type { GeoPoint } from './geo';
 export type { Snippet } from './snippet';
 export { appliesOf, arriving, applies, APPLIES_FROM, JUMP_FROM, ONE_VALUE_FROM } from './panelsApply';

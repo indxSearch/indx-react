@@ -40,7 +40,7 @@ export default function NearFilterPanelPage() {
   const { look, switcher } = useLook();
   return (
     <LookContext.Provider value={look}>
-    <MockSearchProvider>
+    <MockSearchProvider results={MOCK_SHOPS}>
       <main className={styles.main}>
         <div className={styles.section}>
           <h1 className={styles.title}>NearFilterPanel</h1>
@@ -52,8 +52,10 @@ export default function NearFilterPanelPage() {
           </p>
           {switcher}
           <p className={styles.note}>
-            The mock provider runs no search: the list below is filtered on the page, nearest first. A real list over many
-            pages cannot be sorted by distance yet.
+            The mock provider runs no search: the list below is filtered on the page, nearest first, and the drawing's dots
+            are the page's shops. A real list over many pages cannot be sorted by distance yet. The drawing has no map unless
+            the page gives <code>tiles</code>, another service's, with the attribution its terms ask for; the last demo uses
+            OpenStreetMap's.
           </p>
         </div>
 
@@ -71,6 +73,11 @@ export default function NearFilterPanelPage() {
           <div className={styles.demo}>
             <h2 className={styles.heading}>Places only, other distances</h2>
             <NearFilterPanel field="location" label="Near a store" places={PLACES} myLocation={false} distances={[3, 10, 30, 100]} collapsible={false} />
+          </div>
+          <div className={styles.demo}>
+            <h2 className={styles.heading}>With map tiles: <code>tiles</code></h2>
+            <NearFilterPanel field="location" label="Near" places={PLACES} myLocation={false} collapsible={false}
+              tiles={{ url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '© OpenStreetMap contributors' }} />
           </div>
           <MockSearchProvider filterableFields={[]}>
             <div className={styles.demo}>

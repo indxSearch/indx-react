@@ -77,6 +77,8 @@ export interface MockSearchProviderProps {
   initialQuery?: string;
   initialFilters?: Record<string, string[]>;
   initialRangeFilters?: Record<string, { min: number; max: number }>;
+  /** The results themselves, when a page needs records with content (the near filter's dots). */
+  results?: SearchContextType['state']['results'];
   /** Number of results the last search returned; null for no search yet. */
   resultCount?: number | null;
   /** As the server reports it (6.0): no record held every query word, so the list is the fallback. */
@@ -110,6 +112,7 @@ export function MockSearchProvider({
   initialFilters = {},
   initialRangeFilters = {},
   resultCount = null,
+  results: resultsOverride,
   isFallback,
   errorInfo,
   authErrorInfo,
@@ -188,7 +191,7 @@ export function MockSearchProvider({
   const value: SearchContextType = {
     state: {
       query,
-      results: resultCount === null ? null : Array.from({ length: resultCount }, (_, i) => ({ documentKey: i, score: 100 - i, position: i + 1, document: {} })),
+      results: resultsOverride !== undefined ? resultsOverride : resultCount === null ? null : Array.from({ length: resultCount }, (_, i) => ({ documentKey: i, score: 100 - i, position: i + 1, document: {} })),
       isFallback,
       error: errorInfo?.message,
       errorInfo,

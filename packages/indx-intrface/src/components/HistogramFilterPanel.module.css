@@ -6,10 +6,11 @@
 .crumb { display: inline-flex; align-items: center; gap: 2px; }
 .sep { color: var(--lv4); font: var(--indx-text-xs); }
 .here { font: var(--indx-text-xs); color: var(--lv8); padding: 0 6px; }
-.rows { display: flex; flex-direction: column; }
+/* One set of columns for every row (subgrid), so the bars start on one line whatever the labels' widths. */
+.rows { display: grid; grid-template-columns: auto 1fr auto; }
 /* One bar a row: its label, the bar, its count. The bar is the lightest tone; a single value picked is ink. */
 .row {
-  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(64px, auto) 1fr auto;
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-column: 1 / -1; grid-template-columns: subgrid;
   align-items: center; gap: 8px; padding: 3px 4px; border-radius: var(--indx-radius); font: var(--indx-text-xs); color: var(--lv7);
 }
 .row:hover { background: var(--lv1); }

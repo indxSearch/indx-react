@@ -1,0 +1,10 @@
+/* The near filter's drawing in the neutral look; the variables are neutral.module.css's. */
+@layer intrface {
+  .map { position: relative; border-radius: var(--_radius-md); overflow: hidden; background: var(--_muted); }
+  .map svg { display: block; width: 100%; height: auto; }
+  .ring { fill: color-mix(in oklab, currentColor 5%, transparent); stroke: color-mix(in oklab, currentColor 55%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
+  .dot { fill: color-mix(in oklab, currentColor 30%, transparent); }
+  .dotIn { fill: var(--primary, currentColor); }
+  .point { fill: var(--primary, currentColor); stroke: var(--background, Canvas); stroke-width: 2; }
+  .attribution { position: absolute; right: 4px; bottom: 2px; font-size: 9px; color: var(--_muted-fg); background: color-mix(in oklab, var(--background, Canvas) 70%, transparent); padding: 0 3px; border-radius: 2px; }
+}

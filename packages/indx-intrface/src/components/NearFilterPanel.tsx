@@ -6,13 +6,14 @@ import styles from './NearFilterPanel.module.css';
 import { FilterPanelSkeleton } from './FilterPanelSkeleton';
 import { FilterPanelNotice } from './FilterPanelNotice';
 import { useNearFilter, type NearFilterPanelProps } from '../hooks/useNearFilter';
+import { NearMap } from './NearMap';
 
 export type { NearFilterPanelProps, NearPlace } from '../hooks/useNearFilter';
 
 const km = (n: number) => `${n.toLocaleString()} km`;
 
 export const NearFilterPanel: React.FC<NearFilterPanelProps> = (props) => {
-  const { field, label, showActivePanel = false, collapsible = true, startCollapsed = false } = props;
+  const { field, label, showActivePanel = false, collapsible = true, startCollapsed = false, showMap = true, tiles } = props;
   const model = useNearFilter(props);
 
   if (model.status === 'hidden') return null;
@@ -24,6 +25,7 @@ export const NearFilterPanel: React.FC<NearFilterPanelProps> = (props) => {
     <FilterPanelBase title={label} collapsible={collapsible} collapsed={collapsible ? startCollapsed : false}
       className={showActivePanel && from ? styles.active : undefined}>
       <div data-slot="near-filter" className={styles.panel}>
+        {showMap && <NearMap field={field} tiles={tiles} classes={{ root: styles.map, dot: styles.dot, dotIn: styles.dotIn, ring: styles.ring, point: styles.point, attribution: styles.attribution }} />}
         <div className={styles.from}>
           {model.myLocation && (
             <Button size="micro" variant={from && model.places.every(p => p.label !== from.label) ? 'secondary' : 'ghost'}

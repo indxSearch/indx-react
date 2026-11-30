@@ -20,6 +20,10 @@ export interface NearFilterPanelProps {
   myLocation?: boolean;
   /** Places to measure from (a city's areas, a chain's stores), offered beside Near me. */
   places?: NearPlace[];
+  /** The drawing of the circle, with the page's results as dots, once a point is chosen. Default on. */
+  showMap?: boolean;
+  /** Map tiles under the drawing: another service's, so off unless given (a URL template and its attribution). */
+  tiles?: { url: string; attribution: string };
   /** How "Near me" reads once chosen. Default "you". */
   youLabel?: string;
   showActivePanel?: boolean;
