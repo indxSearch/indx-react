@@ -1,5 +1,24 @@
 # Changelog
 
+## 4.0.0-beta.9
+
+### Minor Changes
+
+- 066555d: One result per product. `<SearchProvider distinct="group_id">` shows the best match of each value of a field, so a shoe in ten sizes is one card rather than ten, or a book in four editions is one title. The order is the search's own, and pages never repeat a group. The field needs a role in the dataset (filterable, facetable, sortable or searched) and one value per record. Make it facetable too, and intrface counts the products beside each search, without slowing the results: the page numbers and Load more then go by products, with no empty pages at the end, and `resultCount(state)` gives a page its own line ("312 products", or "1,000+" past a thousand). The filter counts still count every record.
+- a4e7247: Two new filter panels.
+
+  `HistogramFilterPanel` shows a number field as at most ten bars with their counts. A click on a bar filters to it and splits it into bars again: 50 years, then 5, then single years. A trail leads back up, and two boxes take a range typed by hand. The levels come from the numbers, so there is nothing to set up. Set `order="descending"` for newest first, `format` for its own words, `most` for fewer bars. The field must be filterable and facetable.
+
+  `NearFilterPanel` keeps the records within a distance of a point: the visitor's own location ("Near me", asked for only when clicked) or one of the page's `places`, with a choice of `distances`. The field holds a `latitude` and a `longitude`, both filterable. The filter stays while the visitor types. Once a point is chosen the panel draws the circle with the page's results as dots, those inside it filled. Give it an `outline` of your area, the water as rings of coordinates and a few place names, and it draws that underneath. `useDistance(result, field)` and `formatDistance` show how far each result is.
+
+- e4e2c78: AutoFilters shows a filter when it applies. In a shop of many kinds of things, shoe size is noise on an empty search and the first thing a visitor wants once the results are running shoes. A panel for a field few records have arrives when a good share of the results come to have it (30% by default, `appliesFrom`), or when it becomes far more common in the results than in the whole dataset (3 times by default, `jumpFrom`), as cleat mounts do once the search is about shoes. It is worked out from the search's own counts with no rules to set, and stays where it landed: it appears at the bottom of the column, so nothing on screen moves, or, with `arrive: 'unfold'`, it is there folded from the start and unfolds in its place. When the results no longer have its field it stays, quiet, in its place. While the visitor types, the column changes only once typing pauses (`settleMs`, 350 by default), so a word half typed does not flash panels past; a tick changes it at once. Set `when: 'always'` or `when: 'applies'` per field in `display`, or in the console's Filter panels.
+- 31def5c: Sections: one search field over several kinds of records. Put `<SearchSection>` parts inside `<SearchSections>`, each with a name, a heading and a filter that makes it (`type = "guide"`), and every keystroke asks all of them in one request. Each section lists its few best with its count, and shows "See all" when it holds more. A section with nothing steps aside, and `empty` shows when none has anything. Results sit as rows, a grid of cards (`layout="grid"`) or chips (`layout="chips"`), and the arrow keys move through every section's results. The page's own search stays the visitor's search in the statistics. In both looks, with `useSearchSection` for a page that draws its own.
+- 752a067: Snippets of long texts. `<Snippet result={result} field="description" />` shows about 30 words of a long field, cut where the search's words sit closest together, with them marked as `Highlight` marks them and "…" where the text is cut. It starts at a sentence when one starts nearby, and shows the text's beginning when nothing in it matched. `words` sets the length. In both looks, with `useSnippet` for a page that draws its own, and `snippetParts` in `/core`.
+
+### Patch Changes
+
+- bd39ebd: A search the server refuses, such as one asking for distinct on a field the dataset cannot use, now shows as an error with the server's reason instead of an empty "No results".
+
 ## 4.0.0-beta.8
 
 ### Minor Changes
