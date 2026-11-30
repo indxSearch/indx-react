@@ -7,7 +7,8 @@
 .note { font: var(--indx-text-xs); color: var(--lv5); }
 .error { font: var(--indx-text-xs); color: var(--lv7); }
 }
-/* The drawing: the panel's base, the circle dashed, the results as dots, those inside in the ink. */
+/* The drawing: land the panel's base, water a step deeper, the circle dashed, the results as squares,
+   those inside in the ink. */
 @layer systm {
 .map { position: relative; border-radius: var(--indx-radius); overflow: hidden; background: var(--lv1); }
 .map svg { display: block; width: 100%; height: auto; }
@@ -15,5 +16,6 @@
 .dot { fill: var(--lv4); }
 .dotIn { fill: var(--lv8); stroke: var(--lv0); stroke-width: 1; }
 .point { fill: var(--lv8); stroke: var(--lv0); stroke-width: 2; }
-.attribution { position: absolute; right: 4px; bottom: 2px; font: var(--indx-text-xs); font-size: 9px; color: var(--lv6); background: color-mix(in oklab, var(--lv0) 70%, transparent); padding: 0 3px; border-radius: 2px; }
+.water { fill: var(--lv3); }
+.label { font-family: var(--font-family); font-size: 8px; fill: var(--lv5); }
 }

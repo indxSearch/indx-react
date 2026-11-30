@@ -1,23 +1,22 @@
 // The near filter's drawing (30 Nov 2026): the circle the filter takes in, the point it is measured
-// from, and the results on the page as dots, those inside in the ink. No map by default: a map is
-// another service's tiles, which a page turns on with `tiles` (a URL template with {z}, {x} and {y},
-// and the attribution its terms ask for). Drawn in Web Mercator, as tiles are, so they line up.
+// from, and the results on the page as squares, those inside in the ink. Under it, if the page gives
+// one, an outline of its area: the water as shapes from coordinates and a few place names, the page's
+// own silhouette rather than another service's map. Drawn in Web Mercator.
 import React from 'react';
 import { useSearchContext } from '../context/SearchContext';
 import { circleView, distanceKm, pointOf } from '../core/geo';
 
-export interface NearMapTiles {
-  /** A tile URL with {z}, {x} and {y}: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'. */
-  url: string;
-  /** What the tiles' terms ask to be shown: '© OpenStreetMap contributors'. */
-  attribution: string;
+/** An area's silhouette: the water as rings of [latitude, longitude], and places to name. */
+export interface NearOutline {
+  water?: [number, number][][];
+  labels?: { text: string; latitude: number; longitude: number }[];
 }
 
-export interface NearMapClasses { root?: string; dot?: string; dotIn?: string; ring?: string; point?: string; attribution?: string }
+export interface NearMapClasses { root?: string; dot?: string; dotIn?: string; ring?: string; point?: string; water?: string; label?: string }
 
 const W = 240, H = 160;
 
-export function NearMap({ field, tiles, classes }: { field: string; tiles?: NearMapTiles; classes: NearMapClasses }) {
+export function NearMap({ field, outline, classes }: { field: string; outline?: NearOutline; classes: NearMapClasses }) {
   const { state: { positionFilters, results } } = useSearchContext();
   const held = positionFilters?.[field];
   if (!held) return null;
@@ -33,15 +32,16 @@ export function NearMap({ field, tiles, classes }: { field: string; tiles?: Near
   return (
     <div data-slot="near-map" className={classes.root}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Within ${held.meters / 1000} km of ${held.label ?? 'the point'}`}>
-        {tiles && view.tiles.map(t => (
-          <image key={t.key} href={tiles.url.replace('{z}', String(t.z)).replace('{x}', String(t.tx)).replace('{y}', String(t.ty))}
-            x={t.x} y={t.y} width={256} height={256} preserveAspectRatio="none" />
+        {outline?.water?.map((ring, i) => (
+          <path key={i} className={classes.water}
+            d={ring.map(([la, lo], j) => { const a = view.at({ latitude: la, longitude: lo }); return `${j ? 'L' : 'M'}${a.x.toFixed(1)},${a.y.toFixed(1)}`; }).join(' ') + ' Z'} />
         ))}
+        {outline?.labels?.map(l => { const a = view.at(l); return <text key={l.text} x={a.x} y={a.y} textAnchor="middle" className={classes.label}>{l.text}</text>; })}
         <circle cx={centre.x} cy={centre.y} r={view.radius} className={classes.ring} />
-        {dots.map(d => <circle key={d.key} cx={d.x} cy={d.y} r={3} className={d.inside ? classes.dotIn : classes.dot} />)}
-        <circle cx={centre.x} cy={centre.y} r={4} className={classes.point} />
+        {/* Squares, as systm draws a point: no rounding. */}
+        {dots.map(d => <rect key={d.key} x={d.x - 2.5} y={d.y - 2.5} width={5} height={5} className={d.inside ? classes.dotIn : classes.dot} />)}
+        <rect x={centre.x - 3.5} y={centre.y - 3.5} width={7} height={7} className={classes.point} />
       </svg>
-      {tiles && <span className={classes.attribution}>{tiles.attribution}</span>}
     </div>
   );
 }

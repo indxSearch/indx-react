@@ -22,8 +22,9 @@ export interface NearFilterPanelProps {
   places?: NearPlace[];
   /** The drawing of the circle, with the page's results as dots, once a point is chosen. Default on. */
   showMap?: boolean;
-  /** Map tiles under the drawing: another service's, so off unless given (a URL template and its attribution). */
-  tiles?: { url: string; attribution: string };
+  /** An outline of the area under the drawing: the water as rings of [latitude, longitude], and place
+   *  names. The page's own; none by default. */
+  outline?: { water?: [number, number][][]; labels?: { text: string; latitude: number; longitude: number }[] };
   /** How "Near me" reads once chosen. Default "you". */
   youLabel?: string;
   showActivePanel?: boolean;

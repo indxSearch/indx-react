@@ -9,6 +9,23 @@ import styles from './page.module.css';
 
 const NearFilterPanel = pick(neutralLook.NearFilterPanel, indxLook.NearFilterPanel);
 
+/** The Oslofjord and the Drammensfjord, roughly, from a few coordinates: the page's own silhouette,
+ *  as in the near filter mockup. */
+const OSLOFJORD = {
+  water: [
+    [[59.910, 10.735], [59.905, 10.700], [59.895, 10.660], [59.915, 10.630], [59.895, 10.560], [59.885, 10.520],
+     [59.850, 10.500], [59.820, 10.460], [59.770, 10.480], [59.720, 10.520], [59.680, 10.560], [59.650, 10.590], [59.500, 10.600],
+     [59.500, 10.660], [59.660, 10.640], [59.700, 10.620], [59.780, 10.600], [59.850, 10.640], [59.870, 10.660], [59.850, 10.690],
+     [59.800, 10.690], [59.760, 10.720], [59.790, 10.760], [59.850, 10.770], [59.890, 10.780], [59.905, 10.760]],
+    [[59.500, 10.430], [59.660, 10.390], [59.700, 10.330], [59.735, 10.240], [59.742, 10.205],
+     [59.732, 10.222], [59.690, 10.320], [59.650, 10.380], [59.500, 10.410]],
+  ] as [number, number][][],
+  labels: [
+    { text: 'Oslo', latitude: 59.925, longitude: 10.75 }, { text: 'Drammen', latitude: 59.755, longitude: 10.21 },
+    { text: 'Lillestrøm', latitude: 59.968, longitude: 11.05 }, { text: 'Sandvika', latitude: 59.9, longitude: 10.51 },
+  ],
+};
+
 const PLACES = [
   { label: 'Oslo sentrum', latitude: 59.9127, longitude: 10.7461 },
   { label: 'Sandvika', latitude: 59.889, longitude: 10.524 },
@@ -53,9 +70,8 @@ export default function NearFilterPanelPage() {
           {switcher}
           <p className={styles.note}>
             The mock provider runs no search: the list below is filtered on the page, nearest first, and the drawing's dots
-            are the page's shops. A real list over many pages cannot be sorted by distance yet. The drawing has no map unless
-            the page gives <code>tiles</code>, another service's, with the attribution its terms ask for; the last demo uses
-            OpenStreetMap's.
+            are the page's shops. A real list over many pages cannot be sorted by distance yet. Under the drawing, the page's own
+            <code>outline</code>: the water as rings of coordinates and a few names, here the Oslofjord drawn by hand.
           </p>
         </div>
 
@@ -64,7 +80,7 @@ export default function NearFilterPanelPage() {
         <div className={styles.grid}>
           <div className={styles.demo}>
             <h2 className={styles.heading}>Near me, or a place</h2>
-            <NearFilterPanel field="location" label="Near" places={PLACES} collapsible={false} />
+            <NearFilterPanel field="location" label="Near" places={PLACES} outline={OSLOFJORD} collapsible={false} />
           </div>
           <div className={styles.demo}>
             <h2 className={styles.heading}>The shops it leaves</h2>
@@ -75,9 +91,8 @@ export default function NearFilterPanelPage() {
             <NearFilterPanel field="location" label="Near a store" places={PLACES} myLocation={false} distances={[3, 10, 30, 100]} collapsible={false} />
           </div>
           <div className={styles.demo}>
-            <h2 className={styles.heading}>With map tiles: <code>tiles</code></h2>
-            <NearFilterPanel field="location" label="Near" places={PLACES} myLocation={false} collapsible={false}
-              tiles={{ url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', attribution: '© OpenStreetMap contributors' }} />
+            <h2 className={styles.heading}>No outline: the circle and the squares alone</h2>
+            <NearFilterPanel field="location" label="Near" places={PLACES} myLocation={false} collapsible={false} />
           </div>
           <MockSearchProvider filterableFields={[]}>
             <div className={styles.demo}>
