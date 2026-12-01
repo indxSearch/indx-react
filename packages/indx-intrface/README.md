@@ -1100,6 +1100,11 @@ Selected buckets on a field are always ORed (they are disjoint ranges). Like `Va
 
 ### SortByPanel Props
 
+A sort the visitor picks, here, in `<SearchInput showSort />`, from the address or the ask flow, is
+the field's order: the search leaves the dataset's boost rules out (`ranking.boostRules: false`), so
+"Price: low to high" is by price and a campaign rule does not lead. Bury rules stay. For an order of
+the page's own that keeps the rules, pass `defaultSort` to `SearchProvider`.
+
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
 | `options` | `SortOption[]` | every sortable field | The choices to offer, in order, each `{ field, ascending, label }`. Without it the panel lists each sortable field by name, ascending and descending |
