@@ -13,7 +13,7 @@ Please review the license in each package directory before use.
 | @indxsearch/intrface/indx | intrface in Indx's own look, drawn with systm and pixl | systm's and pixl's licences | ✔ Allowed with Indx (see below) |
 | @indxsearch/systm | Indx design system, branded UI components, tokens | Indx Design System License 1.1 | ✔ Only in search interfaces that use Indx |
 | @indxsearch/types | TypeScript types for the Indx HTTP API | Apache License 2.0 | ✔ Allowed |
-| demo (app) | Example application using Indx UI | Apache License 2.0 | ✔ Allowed |
+| examples | Film searches with Vite and Next.js | Apache License 2.0 | ✔ Allowed |
 | components (app) | Component showcase application | Apache License 2.0 | ✔ Allowed |
 
 ## Important Notes

@@ -4,11 +4,11 @@
   "version": "0.1.0",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "examples/*"
   ],
   "scripts": {
-    "dev": "npm run build:packages && concurrently --names \"types,systm,intrface,demo,components\" -c \"blue,magenta,cyan,green,yellow\" \"npm run dev:types\" \"npm run dev:systm\" \"npm run dev:intrface\" \"sleep 2 && npm run dev:demo\" \"sleep 2 && npm run dev:components\"",
-    "dev:demo": "npm run dev --workspace=demo",
+    "dev": "npm run build:packages && concurrently --names \"types,systm,intrface,components\" -c \"blue,magenta,cyan,yellow\" \"npm run dev:types\" \"npm run dev:systm\" \"npm run dev:intrface\" \"sleep 2 && npm run dev:components\"",
     "dev:components": "npm run dev --workspace=components-viewer",
     "dev:packages": "concurrently \"npm run dev:types\" \"npm run dev:systm\" \"npm run dev:intrface\"",
     "dev:types": "npm run dev --workspace=@indxsearch/types",
@@ -20,11 +20,11 @@
     "test": "npm test --workspace=@indxsearch/intrface",
     "test:watch": "npm run test:watch --workspace=@indxsearch/intrface",
     "build:packages": "npm run build:types && npm run build:systm && npm run build:intrface",
-    "build:demo": "npm run build --workspace=demo",
     "build:components": "npm run build --workspace=components-viewer",
-    "build": "npm run build:packages && npm run build:demo && npm run build:components",
-    "start:demo": "npm run preview --workspace=demo",
-    "preview:demo": "npm run preview --workspace=demo"
+    "build": "npm run build:packages && npm run build:components",
+    "dev:example:vite": "npm run dev --workspace=example-vite-films",
+    "dev:example:next": "npm run dev --workspace=example-next-films",
+    "build:examples": "npm run build --workspace=example-vite-films && npm run build --workspace=example-next-films"
   },
   "engines": {
     "node": "^20.19.0 || >=22.12.0"

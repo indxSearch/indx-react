@@ -65,12 +65,6 @@
     "@indxsearch/pixl": {
       "optional": true
     },
-    "@ui-sdk/core": {
-      "optional": true
-    },
-    "@ui-sdk/react": {
-      "optional": true
-    },
     "react": {
       "optional": true
     },

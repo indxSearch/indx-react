@@ -1,0 +1,23 @@
+{
+  "name": "example-next-films",
+  "private": true,
+  "license": "Apache-2.0",
+  "description": "A film search with intrface and the Next.js App Router, the first search rendered on the server, over the films demo dataset that ships with Indx.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@indxsearch/intrface": "^4.0.0-beta.9",
+    "next": "^16.4.6",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^6.0.3"
+  }
+}

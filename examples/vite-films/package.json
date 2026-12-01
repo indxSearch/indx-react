@@ -1,20 +1,18 @@
 {
-  "name": "demo",
-  "version": "0.1.1-beta.1",
+  "name": "example-vite-films",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
+  "description": "A film search with intrface and Vite, over the films demo dataset that ships with Indx.",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@indxsearch/intrface": "^4.0.0-beta.9",
     "react": "^19.2.1",
-    "react-dom": "^19.2.1",
-    "@indxsearch/intrface": "^4.0.0-beta.6",
-    "@indxsearch/systm": "^3.0.0-beta.3",
-    "@indxsearch/pixl": "^1.5.0"
+    "react-dom": "^19.2.1"
   },
   "devDependencies": {
     "@types/react": "^19",

@@ -100,12 +100,14 @@ This repository uses **multiple licenses**:
 
 **See [LICENSES.md](./LICENSES.md) for full details.**
 
-## Demo Apps
+## Examples
 
-This repo includes demo applications:
+- **[`examples/vite-films`](./examples/vite-films)** - a film search in React with Vite
+- **[`examples/next-films`](./examples/next-films)** - the same in the Next.js App Router, rendered on the server
 
-- **`apps/components`** - Component showcase and examples
-- **`apps/demo`** - Full search interface demo
+Both search the films dataset that ships with Indx. See [examples/README.md](./examples/README.md).
+
+`apps/components` is the design workbench where every component is shown in both looks.
 
 Run locally:
 ```bash
