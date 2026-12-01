@@ -51,13 +51,37 @@
     "node": "^20.19.0 || >=22.12.0"
   },
   "peerDependencies": {
+    "@indxsearch/pixl": "^1.5.1",
+    "@indxsearch/systm": "^3.0.0-beta.3",
     "@ui-sdk/core": "0.1.0-beta.17",
     "@ui-sdk/react": "0.1.0-beta.17",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
+  "peerDependenciesMeta": {
+    "@indxsearch/systm": {
+      "optional": true
+    },
+    "@indxsearch/pixl": {
+      "optional": true
+    },
+    "@ui-sdk/core": {
+      "optional": true
+    },
+    "@ui-sdk/react": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@base-ui/react": "1.9.0",
+    "@indxsearch/pixl": "^1.5.1",
+    "@indxsearch/systm": "^3.0.0-beta.3",
     "@radix-ui/react-checkbox": "1.4.1",
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.0.0",
@@ -109,10 +133,7 @@
     "./styles.css": "./dist/intrface.css"
   },
   "dependencies": {
-    "@indxsearch/types": "^4.0.0-beta.3",
-    "@indxsearch/pixl": "^1.5.1",
-    "@indxsearch/systm": "^3.0.0-beta.3",
-    "react-range": "^1.10.0"
+    "@indxsearch/types": "^4.0.0-beta.3"
   },
   "publishConfig": {
     "access": "public"

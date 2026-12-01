@@ -26,10 +26,21 @@ A powerful, flexible React search UI library for Indx Search with [Indx](https:/
 ## Installation
 
 ```bash
+npm install @indxsearch/intrface
+```
+
+That is all the main entry needs: its components draw in a neutral look that takes your page's font and
+theme (shadcn's variables when they are there). The types for Indx come with it, as `@indxsearch/types`.
+
+For Indx's own look, `@indxsearch/intrface/indx`, add the design system and the icons:
+
+```bash
 npm install @indxsearch/intrface @indxsearch/systm @indxsearch/pixl
 ```
 
-> **Note:** TypeScript type definitions for Indx are automatically included via the `@indxsearch/types` dependency.
+**Licences.** intrface and its types are Apache-2.0. The Indx look is drawn with `@indxsearch/systm`,
+which is free for non-commercial use and, in a commercial site or app, for the search interface of
+anything that queries Indx; see its LICENSE, Section 2.
 
 ## Quick Start
 
