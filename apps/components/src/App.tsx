@@ -50,6 +50,7 @@ import HistogramFilterPanelPage from './histogram-filter-panel/page';
 import NearFilterPanelPage from './near-filter-panel/page';
 import SearchSectionsPage from './search-sections/page';
 import HierarchicalFilterPanelPage from './hierarchical-filter-panel/page';
+import BreadcrumbPage from './breadcrumb/page';
 import PaginationPage from './pagination/page';
 import SortableListPage from './sortable-list/page';
 import SearchPaginationPage from './search-pagination/page';
@@ -151,6 +152,7 @@ export default function App() {
         <Route path="/near-filter-panel" element={<NearFilterPanelPage />} />
         <Route path="/search-sections" element={<SearchSectionsPage />} />
         <Route path="/hierarchical-filter-panel" element={<HierarchicalFilterPanelPage />} />
+        <Route path="/breadcrumb" element={<BreadcrumbPage />} />
         <Route path="/pagination" element={<PaginationPage />} />
         <Route path="/sortable-list" element={<SortableListPage />} />
         <Route path="/search-pagination" element={<SearchPaginationPage />} />

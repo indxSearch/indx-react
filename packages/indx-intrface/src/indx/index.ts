@@ -37,6 +37,8 @@ export { SearchInput } from '../components/SearchInput';
 export type { SearchInputProps } from '../hooks/useSearchInput';
 export { HierarchicalFilterPanel } from '../components/HierarchicalFilterPanel';
 export type { HierarchicalFilterPanelProps } from '../hooks/useHierarchy';
+export { Breadcrumb } from '../components/Breadcrumb';
+export type { BreadcrumbProps } from '../hooks/useBreadcrumb';
 export { SearchResults } from '../components/SearchResults';
 export type { SearchResultsProps, SearchResultMeta } from '../hooks/useSearchResults';
 export { SearchResult } from '../components/SearchResult';

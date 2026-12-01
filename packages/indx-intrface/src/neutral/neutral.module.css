@@ -42,7 +42,7 @@
   /* One focus ring for every control: 3px of the ring colour at half strength, and a bordered control's
      border in the ring colour. An outline, never a box-shadow. */
   .control:focus-visible, .chip:focus-visible, .search:focus-visible, .select:focus-visible, .bar:focus-visible,
-  .number:focus-visible, .pageLink:focus-visible, .pageStep:focus-visible, .treeRow:focus-visible, .more:focus-visible,
+  .number:focus-visible, .pageLink:focus-visible, .pageStep:focus-visible, .treeRow:focus-visible, .crumbStep:focus-visible, .more:focus-visible,
   .header:focus-visible, .cite:focus-visible, .source:focus-visible, .tagButton:focus-visible, .offerLine:focus-visible,
   .thumb:has(:focus-visible), .field:focus-within, .composer:focus-within {
     outline: 3px solid var(--_focus);
@@ -566,4 +566,13 @@
   .skeleton { display: flex; flex-direction: column; gap: 10px; }
   .skeleton span { display: block; height: 10px; border-radius: 4px; background: var(--_muted); animation: pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.5; } }
+
+  /* The breadcrumb: the root and the chosen levels on one wrapping line, a slash between, the steps back
+     up in the muted colour, where the list is now in the text's own. */
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0; padding: 0; list-style: none; }
+  .crumb { display: inline-flex; align-items: center; min-width: 0; }
+  .crumb + .crumb::before { content: '/'; padding: 0 8px; color: var(--_muted-fg); opacity: 0.6; }
+  .crumbStep { padding: 2px 0; border: 0; border-radius: var(--_radius-sm); background: none; color: var(--_muted-fg); font: inherit; cursor: pointer; }
+  .crumbStep:hover { color: inherit; text-decoration: underline; }
+  .crumbCurrent { font-weight: 500; overflow-wrap: anywhere; }
 }

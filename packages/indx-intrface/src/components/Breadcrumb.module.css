@@ -1,0 +1,12 @@
+/* In systm's layer, with the Breadcrumbs it draws on. A step that goes back up is a button in a link's
+   place: the reset a button needs, and the hover and focus systm gives its links. */
+@layer systm {
+.step {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.step:hover { color: var(--lv8); }
+.step:focus-visible { outline: 2px solid var(--lv5); outline-offset: 2px; }
+}

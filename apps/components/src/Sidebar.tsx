@@ -103,6 +103,7 @@ export const navGroups: NavGroup[] = [
       { label: 'HistogramFilterPanel', path: '/histogram-filter-panel' },
       { label: 'NearFilterPanel', path: '/near-filter-panel' },
       { label: 'HierarchicalFilterPanel', path: '/hierarchical-filter-panel' },
+      { label: 'Breadcrumb', path: '/breadcrumb' },
       { label: 'SearchPagination', path: '/search-pagination' },
       { label: 'SearchPerPage', path: '/search-per-page' },
       { label: 'SortByPanel', path: '/sort-by-panel' },

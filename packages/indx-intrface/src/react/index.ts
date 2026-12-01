@@ -60,6 +60,8 @@ export { useSearchPages, useSearchPageSize } from '../hooks/useSearchPages';
 export type { SearchPagesModel, SearchPageSizeModel } from '../hooks/useSearchPages';
 export { useSearchErrorRetry } from '../hooks/useSearchErrorRetry';
 export { useHierarchy } from '../hooks/useHierarchy';
+export { useBreadcrumb } from '../hooks/useBreadcrumb';
+export type { BreadcrumbProps, BreadcrumbStep } from '../hooks/useBreadcrumb';
 export { useSearchInput } from '../hooks/useSearchInput';
 export { useAskPanel, defaultFilterLabel } from '../hooks/useAskPanel';
 export type { AskPanelModel, AskPanelTurn, AskPanelProps } from '../hooks/useAskPanel';

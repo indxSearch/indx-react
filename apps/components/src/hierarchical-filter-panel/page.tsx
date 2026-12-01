@@ -10,6 +10,7 @@ import styles from './page.module.css';
 // The look the page's switch is on (Indx's or neutral), for every place it is drawn.
 const ActiveFiltersPanel = pick(neutralLook.ActiveFiltersPanel, indxLook.ActiveFiltersPanel);
 const HierarchicalFilterPanel = pick(neutralLook.HierarchicalFilterPanel, indxLook.HierarchicalFilterPanel);
+const Breadcrumb = pick(neutralLook.Breadcrumb, indxLook.Breadcrumb);
 
 // A small catalogue with three category levels, each level holding its own name (a supplier's
 // kat1, kat2, kat3), and the same with whole paths (Algolia's lvl0, lvl1, lvl2).
@@ -30,8 +31,8 @@ const ROWS: [string, string, string, string][] = [
   ['Day pack', 'Outdoor', 'Bags', 'Backpacks'],
   ['Duffel', 'Outdoor', 'Bags', 'Travel'],
 ];
-const NAMES = ['kat1', 'kat2', 'kat3'];
-const PATHS = ['lvl0', 'lvl1', 'lvl2'];
+export const NAMES = ['kat1', 'kat2', 'kat3'];
+export const PATHS = ['lvl0', 'lvl1', 'lvl2'];
 const CATALOGUE = ROWS.map(([title, a, b, c]) => ({
   title, kat1: a, kat2: b, kat3: c, lvl0: a, lvl1: `${a} > ${b}`, lvl2: `${a} > ${b} > ${c}`,
 })) as Record<string, string>[];
@@ -41,7 +42,7 @@ const CATALOGUE = ROWS.map(([title, a, b, c]) => ({
  * search does (a chosen level's siblings counted without it and the levels below it), so the menu
  * moves as it does against a server. The mock alone holds fixed facets.
  */
-function Catalogue({ children }: { children: ReactNode }) {
+export function Catalogue({ children }: { children: ReactNode }) {
   const base = useSearchContext();
   const filters = base.state.filters;
   const value = useMemo(() => {
@@ -82,7 +83,7 @@ function Catalogue({ children }: { children: ReactNode }) {
   return <SearchContext.Provider value={value}>{children}</SearchContext.Provider>;
 }
 
-function Results() {
+export function Results() {
   const { state } = useSearchContext();
   return (
     <ol className={styles.results}>
@@ -92,13 +93,14 @@ function Results() {
 }
 
 /** One demo: its own search over the catalogue, so one menu's choice does not narrow another's. */
-function Demo({ heading, children }: { heading: ReactNode; children: ReactNode }) {
+function Demo({ heading, trail, children }: { heading: ReactNode; trail: string[]; children: ReactNode }) {
   return (
     <MockSearchProvider>
       <Catalogue>
         <div className={styles.demo}>
           <h2 className={styles.heading}>{heading}</h2>
           {children}
+          <Breadcrumb fields={trail} separator=" > " />
           <ActiveFiltersPanel />
           <Results />
         </div>
@@ -118,6 +120,7 @@ export default function HierarchicalFilterPanelPage() {
           A category menu over one field per level, from the top: <code>fields={'{[\'kat1\', \'kat2\', \'kat3\']}'}</code>.
           Choosing a category filters to it and opens its children; choosing it again goes back to its parent.
           Each level along the way keeps its other categories with their counts, so the visitor can move sideways.
+          The trail over the results is <code>Breadcrumb</code> with the same fields.
         </p>
         {switcher}
         <p className={styles.note}>
@@ -126,13 +129,13 @@ export default function HierarchicalFilterPanelPage() {
       </div>
 
       <div className={styles.grid}>
-        <Demo heading="Each level its own name">
+        <Demo heading="Each level its own name" trail={NAMES}>
           <HierarchicalFilterPanel label="Category" fields={NAMES} />
         </Demo>
-        <Demo heading={<>Whole paths: <code>separator=" &gt; "</code>, by name</>}>
+        <Demo trail={PATHS} heading={<>Whole paths: <code>separator=" &gt; "</code>, by name</>}>
           <HierarchicalFilterPanel label="Category" fields={PATHS} separator=" > " sortBy="name" />
         </Demo>
-        <Demo heading="Three at a level, without counts">
+        <Demo heading="Three at a level, without counts" trail={NAMES}>
           <HierarchicalFilterPanel label="Category" fields={NAMES} limit={3} showCount={false} />
         </Demo>
       </div>

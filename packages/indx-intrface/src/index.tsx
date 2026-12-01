@@ -24,6 +24,8 @@ export { BucketFilterPanel } from './neutral/BucketFilterPanel';
 export type { BucketFilterPanelProps, BucketSpec } from './hooks/useBucketFilter';
 export { HierarchicalFilterPanel } from './neutral/HierarchicalFilterPanel';
 export type { HierarchicalFilterPanelProps } from './hooks/useHierarchy';
+export { Breadcrumb } from './neutral/Breadcrumb';
+export type { BreadcrumbProps } from './hooks/useBreadcrumb';
 export { SearchPagination } from './neutral/SearchPagination';
 export type { SearchPaginationProps } from './neutral/SearchPagination';
 export { SearchPerPage } from './neutral/SearchPerPage';
