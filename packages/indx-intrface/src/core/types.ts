@@ -1,8 +1,8 @@
 // The search's types, with no framework in them: the controller (createSearch) and every adapter
 // (the React SearchProvider today) share them. Moved here from SearchContext.tsx and useAsk.ts on
 // 25 Nov 2026, which re-export them, so no import outside changes.
-import { SearchMode } from '@indxsearch/indx-types';
-import type { MatchSetup, CandidateSetup, RankingProxy, ToleranceCounts, PageFill, Tolerance } from '@indxsearch/indx-types';
+import { SearchMode } from '@indxsearch/types';
+import type { MatchSetup, CandidateSetup, RankingProxy, ToleranceCounts, PageFill, Tolerance } from '@indxsearch/types';
 import type { SearchErrorInfo } from '../context/searchError';
 import type { ValueMatch, NumericRange } from '../context/buildFilterProxy';
 

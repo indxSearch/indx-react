@@ -5,7 +5,7 @@
  * (JevProbe/Replay/Typing.cs and Panel.cs); keep them in step.
  */
 
-import { Tolerance } from '@indxsearch/indx-types';
+import { Tolerance } from '@indxsearch/types';
 
 export type Offer = 'none' | 'invite' | 'strong';
 

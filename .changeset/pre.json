@@ -6,7 +6,7 @@
     "demo": "0.1.0",
     "@indxsearch/intrface": "3.15.1",
     "@indxsearch/systm": "2.24.0",
-    "@indxsearch/indx-types": "3.1.0",
+    "@indxsearch/types": "3.1.0",
     "vanilla": "0.0.0"
   },
   "changesets": [

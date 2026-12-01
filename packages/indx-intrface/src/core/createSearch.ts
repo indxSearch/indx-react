@@ -8,8 +8,8 @@
 // The flush compares what a search depends on with what it saw last, in the order the hooks' effects
 // ran (setup, text, filters, sort, settings), so several changes made together search once, with all
 // of them, as a React commit did.
-import type { SearchMode } from '@indxsearch/indx-types';
-import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/indx-types';
+import type { SearchMode } from '@indxsearch/types';
+import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/types';
 import { buildFilterProxy } from '../context/buildFilterProxy';
 import { IndxApiError } from '../context/IndxApiError';
 import { describeSearchError, SearchSetupError, type SearchErrorInfo } from '../context/searchError';

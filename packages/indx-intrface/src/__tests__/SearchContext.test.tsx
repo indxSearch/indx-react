@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { http, HttpResponse, delay } from 'msw';
 import { SearchProvider, useSearchContext } from '../context/SearchContext';
-import { SearchMode } from '@indxsearch/indx-types';
+import { SearchMode } from '@indxsearch/types';
 import { server } from './mocks/server';
 import { DOCUMENTS, SEARCH_RESPONSE } from './mocks/fixtures';
 

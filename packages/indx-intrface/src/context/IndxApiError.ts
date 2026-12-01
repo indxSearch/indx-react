@@ -1,4 +1,4 @@
-import type { IndxProblem, IndxProblemCode } from '@indxsearch/indx-types';
+import type { IndxProblem, IndxProblemCode } from '@indxsearch/types';
 
 /**
  * A failed Indx request, carrying the server's RFC 9457 problem document so a caller

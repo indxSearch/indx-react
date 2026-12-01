@@ -1,5 +1,5 @@
 ---
-"@indxsearch/indx-types": major
+"@indxsearch/types": major
 "@indxsearch/intrface": minor
 ---
 

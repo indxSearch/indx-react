@@ -29,7 +29,7 @@ A powerful, flexible React search UI library for Indx Search with [Indx](https:/
 npm install @indxsearch/intrface @indxsearch/systm @indxsearch/pixl
 ```
 
-> **Note:** TypeScript type definitions for Indx are automatically included via the `@indxsearch/indx-types` dependency.
+> **Note:** TypeScript type definitions for Indx are automatically included via the `@indxsearch/types` dependency.
 
 ## Quick Start
 

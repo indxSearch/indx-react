@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import type { SearchMode } from '@indxsearch/indx-types';
-import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/indx-types';
+import type { SearchMode } from '@indxsearch/types';
+import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/types';
 import type { SearchErrorInfo } from './searchError';
 import { createSearch, type SearchController, type SearchServerState, type SectionQuery, type SectionAnswer } from '../core/createSearch';
 import { connectRouting, type RoutingOptions, type SearchRoute } from '../core/routing';

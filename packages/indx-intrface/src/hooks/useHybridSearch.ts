@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchContext } from '../context/SearchContext';
-import type { FilterProxy } from '@indxsearch/indx-types';
+import type { FilterProxy } from '@indxsearch/types';
 import { IndxApiError } from '../context/IndxApiError';
 import type { EmbeddingResult } from './useVectorSearch';
 import { recordKey } from '../utils/keys';

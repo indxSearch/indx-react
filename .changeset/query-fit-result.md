@@ -1,5 +1,5 @@
 ---
-"@indxsearch/indx-types": minor
+"@indxsearch/types": minor
 ---
 
 `QueryProxy.measureFit` and `QueryFitResult`: a search can also say how well its results explain the

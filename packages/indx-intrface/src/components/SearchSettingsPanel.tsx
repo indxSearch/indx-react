@@ -4,8 +4,8 @@ import { useSearchContext } from '../context/SearchContext';
 import { FilterPanelBase } from '@indxsearch/systm';
 import { InputField, ToggleSwitch, Button, Slider, Select } from '@indxsearch/systm';
 import { ArrowRight, ArrowDown } from "@indxsearch/pixl";
-import { SearchMode, Tolerance, Rungs } from '@indxsearch/indx-types';
-import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/indx-types';
+import { SearchMode, Tolerance, Rungs } from '@indxsearch/types';
+import type { MatchSetup, CandidateSetup, RankingProxy } from '@indxsearch/types';
 
 /** The server's defaults, shown where a part leaves a member out (6.0). */
 const MATCH_DEFAULTS: Required<Omit<MatchSetup, 'cursorAt'>> = {

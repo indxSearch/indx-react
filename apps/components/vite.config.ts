@@ -13,7 +13,7 @@ export default defineConfig({
     preserveSymlinks: false,
   },
   optimizeDeps: {
-    exclude: ['@indxsearch/systm', '@indxsearch/intrface', '@indxsearch/pixl', '@indxsearch/indx-types'],
+    exclude: ['@indxsearch/systm', '@indxsearch/intrface', '@indxsearch/pixl', '@indxsearch/types'],
     // The excluded workspace packages import these lazily (only discovered when the
     // browser first requests them), which makes the optimizer re-run mid-session and
     // bump the ?v= hash — immutable-cached chunks from the earlier wave then 404 on

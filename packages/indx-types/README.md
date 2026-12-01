@@ -1,11 +1,11 @@
-# @indxsearch/indx-types
+# @indxsearch/types
 
 TypeScript type definitions for **Indx v2.0**. This package provides complete, strongly-typed interfaces for search queries, filters, boosts, results, and system status.
 
 ## Installation
 
 ```bash
-npm install @indxsearch/indx-types
+npm install @indxsearch/types
 ```
 
 ## Features
@@ -18,14 +18,14 @@ npm install @indxsearch/indx-types
 
 ## Version Compatibility
 
-This package (`@indxsearch/indx-types` 3.x) provides types for **Indx v2.0** (IndxSearchLib v5). The shapes are generated from and verified against the live v5 OpenAPI spec.
+This package (`@indxsearch/types` 3.x) provides types for **Indx v2.0** (IndxSearchLib v5). The shapes are generated from and verified against the live v5 OpenAPI spec.
 
 ## Usage
 
 ### Basic Query
 
 ```typescript
-import type { QueryProxy, Result } from '@indxsearch/indx-types';
+import type { QueryProxy, Result } from '@indxsearch/types';
 
 const query: QueryProxy = {
   text: 'search term',
@@ -43,7 +43,7 @@ import type {
   RangeFilterProxy,
   ValueFilterProxy,
   CombinedFilterProxy
-} from '@indxsearch/indx-types';
+} from '@indxsearch/types';
 
 // Range filter
 const rangeFilter: RangeFilterProxy = {
@@ -68,7 +68,7 @@ const combinedFilter: CombinedFilterProxy = {
 ### Boosts
 
 ```typescript
-import type { BoostProxy, BoostStrength } from '@indxsearch/indx-types';
+import type { BoostProxy, BoostStrength } from '@indxsearch/types';
 
 const boost: BoostProxy = {
   boostStrength: BoostStrength.High,
@@ -86,8 +86,8 @@ const query: QueryProxy = {
 ### Match, Candidates and Ranking
 
 ```typescript
-import { SearchMode, Tolerance } from '@indxsearch/indx-types';
-import type { QueryProxy } from '@indxsearch/indx-types';
+import { SearchMode, Tolerance } from '@indxsearch/types';
+import type { QueryProxy } from '@indxsearch/types';
 
 const query: QueryProxy = {
   text: 'search term',
@@ -101,7 +101,7 @@ const query: QueryProxy = {
 ### System Status
 
 ```typescript
-import type { SystemStatus, SystemState } from '@indxsearch/indx-types';
+import type { SystemStatus, SystemState } from '@indxsearch/types';
 
 const status: SystemStatus = await apiClient.getStatus();
 
@@ -200,7 +200,7 @@ This package is designed to work seamlessly with TypeScript. Add it to your `tsc
 ```json
 {
   "compilerOptions": {
-    "types": ["@indxsearch/indx-types"]
+    "types": ["@indxsearch/types"]
   }
 }
 ```
@@ -211,7 +211,7 @@ For monorepo development with path mapping:
 {
   "compilerOptions": {
     "paths": {
-      "@indxsearch/indx-types": ["../indx-types/src"]
+      "@indxsearch/types": ["../indx-types/src"]
     }
   }
 }

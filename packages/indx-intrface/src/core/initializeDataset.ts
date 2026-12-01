@@ -1,4 +1,4 @@
-import { SystemState } from '@indxsearch/indx-types';
+import { SystemState } from '@indxsearch/types';
 import { IndxApiError } from '../context/IndxApiError';
 import { SearchSetupError } from '../context/searchError';
 

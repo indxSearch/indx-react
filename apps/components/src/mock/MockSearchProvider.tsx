@@ -2,7 +2,7 @@
 import React, { useState, ReactNode } from 'react';
 import { SearchContext } from '@indxsearch/intrface';
 import type { SearchContextType, NumericRange, SearchErrorInfo } from '@indxsearch/intrface';
-import { SearchMode } from '@indxsearch/indx-types';
+import { SearchMode } from '@indxsearch/types';
 
 // Numeric facets for range filter / histogram demos
 const numericFacets = {

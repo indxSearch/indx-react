@@ -1,5 +1,5 @@
 ---
-"@indxsearch/indx-types": major
+"@indxsearch/types": major
 ---
 
 The rest of the 6.0 server's requests and answers: `InFilterProxy`, `PositionFilterProxy`,
