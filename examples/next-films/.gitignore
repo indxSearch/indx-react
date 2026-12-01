@@ -3,3 +3,7 @@ node_modules
 next-env.d.ts
 .env.local
 .env.*.local
+# A local development certificate exported for Node, and its key if it came along
+*.pem
+*.key
+*.tsbuildinfo

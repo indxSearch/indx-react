@@ -16,7 +16,7 @@ export interface SearchResultMeta {
   select: () => Promise<void>;
 }
 
-export interface SearchResultsProps {
+export interface SearchResultsProps<T extends object = Record<string, any>> {
   fields?: string[];
   /** Rows shown, and added by each Load more. Default 30. With `loadMore` off, a page size the
    *  visitor chose (SearchPerPage) takes its place. */
@@ -34,8 +34,11 @@ export interface SearchResultsProps {
    * Renders one result. The second argument is the result itself (key, score, 1-based position)
    * and `select`, which reports that the visitor chose it: call it from the click that opens the
    * result, so the dataset's statistics get click-through and click position.
+   *
+   * The item is the record's fields as `Record<string, any>`, or your own type: `<SearchResults<Film>>`.
+   * The type is your word for what the dataset holds; nothing checks it at runtime.
    */
-  children: (item: Record<string, any>, meta: SearchResultMeta) => React.ReactNode;
+  children: (item: T, meta: SearchResultMeta) => React.ReactNode;
   /**
    * The offer, when the page runs `useSearchOrAsk`: under the full offer to a question whose
    * answer the judge reads as not in the results (`notFound`), the list is dimmed with a line

@@ -60,9 +60,9 @@ export function App() {
 
         <main className="results">
           <ActiveFiltersPanel />
-          <SearchResults fields={['title', 'originalTitle', 'year', 'description', 'directors', 'cast', 'genres', 'durationMinutes']}
+          <SearchResults<Film> fields={['title', 'originalTitle', 'year', 'description', 'directors', 'cast', 'genres', 'durationMinutes']}
                          resultsPerPage={PAGE} loadMore={false}>
-            {(item, { result, select }) => { const film = item as Film; return (
+            {(film, { result, select }) => (
               <article className="film">
                 <h2>
                   <a href={`https://www.wikidata.org/wiki/Q${film.id}`} target="_blank" rel="noreferrer" onClick={() => select()}>
@@ -76,7 +76,7 @@ export function App() {
                   {[film.genres?.join(', '), film.durationMinutes && `${film.durationMinutes} min`].filter(Boolean).join('  /  ')}
                 </p>
               </article>
-            ); }}
+            )}
           </SearchResults>
           <SearchPagination onPageChange={() => window.scrollTo({ top: 0 })} />
         </main>

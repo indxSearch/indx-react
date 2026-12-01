@@ -39,12 +39,15 @@ npm run dev
 ## A local server's certificate
 
 An Indx server on your own machine answers on `https://localhost:5001` with the .NET development
-certificate. Your browser trusts it once `dotnet dev-certs https --trust` has run, but Node does not
-read that trust, so the Next.js example's server-side search fails with a certificate error. For local
-development only:
+certificate. Your browser trusts it once `dotnet dev-certs https --trust` has run, but Node keeps its
+own list, so the Next.js example's server-side search fails with a certificate error. Hand Node the
+certificate:
 
 ```bash
-NODE_TLS_REJECT_UNAUTHORIZED=0 npm run dev
+cd next-films
+dotnet dev-certs https --export-path ./localhost-dev-cert.pem --format Pem --no-password
+rm localhost-dev-cert.key   # the private key comes along; Node needs only the certificate
+NODE_EXTRA_CA_CERTS=./localhost-dev-cert.pem npm run dev
 ```
 
 The Vite example searches from the browser alone and needs nothing extra.

@@ -16,7 +16,10 @@ export { parseArrayString } from '../hooks/useSearchResults';
  * `useSearchResults`'s, shared with the neutral recipe; this file is only the drawing, the same markup
  * as before (27 Nov 2026).
  */
-export const SearchResults: React.FC<SearchResultsProps> = ({ children, ...props }) => {
+/** The result list; `SearchResults<Film>` types the item each row's template gets. */
+export function SearchResults<T extends object = Record<string, any>>({ children: render, ...props }: SearchResultsProps<T>): React.ReactElement | null {
+  // The rows hold the record's fields as the server sent them; T is the page's word for their shape.
+  const children = render as unknown as SearchResultsProps['children'];
   const model = useSearchResults(props);
 
   switch (model.status) {
@@ -81,4 +84,4 @@ export const SearchResults: React.FC<SearchResultsProps> = ({ children, ...props
       )}
     </>
   );
-};
+}
