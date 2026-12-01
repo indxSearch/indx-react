@@ -128,7 +128,7 @@ export function HistogramRange({ values, value, onChange, maxBars = 30, step, di
   return (
     <div className={`${styles.histrange} ${disabled ? styles.disabled : ''} ${className}`}>
       {bars.length > 0 && (
-        <div ref={ref} className={styles.bars} aria-hidden="true"
+        <div ref={ref} className={`${styles.bars} ${disabled ? '' : 'cursor-crosshair'}`} aria-hidden="true"
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           {bars.map((bar, i) => (
             <div key={i} className={`${styles.bar} ${inRange(bar, i) ? styles.barIn : ''}`}

@@ -12,6 +12,8 @@
   align-items: flex-end;
   gap: 1px;
   height: 20px;
+  /* With the indx cursors on, every element's cursor is theirs (!important): the bars carry the
+     cursor-crosshair class too, which they draw as their crosshair. */
   cursor: crosshair;
   user-select: none;
   touch-action: none;
@@ -26,6 +28,16 @@
 
 .barIn {
   background: var(--lv8);
+}
+
+/* The bar under the pointer, a step quieter than the next level: a third of the way to lv4, or from
+   lv8 a quarter of the way to lv5. No transition: systm moves only while waiting. */
+.histrange:not(.disabled) .bar:hover {
+  background: color-mix(in srgb, var(--lv3), var(--lv4) 30%);
+}
+
+.histrange:not(.disabled) .barIn:hover {
+  background: color-mix(in srgb, var(--lv8), var(--lv5) 25%);
 }
 
 .ends {
