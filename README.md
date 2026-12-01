@@ -78,25 +78,19 @@ This is a monorepo containing multiple packages:
 | Package | Description | License | npm |
 |---------|-------------|---------|-----|
 | **[@indxsearch/intrface](./packages/indx-intrface)** | Search UI components (featured above) | Apache-2.0 | `npm i @indxsearch/intrface` |
-| **[@indxsearch/systm](./packages/indx-systm)** | Design system with tokens, UI components, patterns, cursors | [Custom¹](#licensing) | `npm i @indxsearch/systm` |
+| **[@indxsearch/systm](./packages/indx-systm)** | Design system with tokens, UI components, patterns, cursors | Apache-2.0 | `npm i @indxsearch/systm` |
 | **[@indxsearch/types](./packages/indx-types)** | TypeScript types for Indx v2 | Apache-2.0 | `npm i @indxsearch/types` |
-| **[@indxsearch/pixl](https://www.npmjs.com/package/@indxsearch/pixl)** | Icon library (separate package) | Custom | `npm i @indxsearch/pixl` |
+| **[@indxsearch/pixl](https://www.npmjs.com/package/@indxsearch/pixl)** | Icon library (separate package) | MIT¹ | `npm i @indxsearch/pixl` |
 
-**¹ See [Licensing](#licensing) below**
+**¹ The Indx and Observr marks excepted. See [Licensing](#licensing) below.**
 
 ## Licensing
 
-This repository uses **multiple licenses**:
+intrface, systm and the types are open source under the **Apache License 2.0**: free to use, change
+and style as your own, in commercial work too. The pixl icons are MIT.
 
-- **@indxsearch/intrface** - Apache License 2.0
-  - ✅ Free for commercial use
-  - ✅ Modify and redistribute
-  - ✅ Use in your products
-
-- **@indxsearch/systm** - Indx Design System License
-  - ✅ Free for non-commercial use
-  - ✅ Personal projects, education, open source
-  - ❌ Cannot resell or use in competing commercial products
+The licences cover the code, not the Indx brand: the Indx name, logo and marks stay Indx's. See
+[TRADEMARKS.md](./TRADEMARKS.md) for what that means in practice.
 
 **See [LICENSES.md](./LICENSES.md) for full details.**
 

@@ -38,9 +38,9 @@ For Indx's own look, `@indxsearch/intrface/indx`, add the design system and the 
 npm install @indxsearch/intrface @indxsearch/systm @indxsearch/pixl
 ```
 
-**Licences.** intrface and its types are Apache-2.0. The Indx look is drawn with `@indxsearch/systm`,
-which is free for non-commercial use and, in a commercial site or app, for the search interface of
-anything that queries Indx; see its LICENSE, Section 2.
+**Licences.** intrface, its types and systm are Apache-2.0, the pixl icons MIT: use them, change them and
+style them as your own, in commercial work too. The Indx name and marks stay Indx's; see the repository's
+TRADEMARKS.md.
 
 ## Quick Start
 

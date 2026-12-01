@@ -19,7 +19,7 @@
     "react-components"
   ],
   "author": "Indx Search",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/indxSearch/intrface.git",
@@ -32,7 +32,8 @@
   "files": [
     "dist",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "sideEffects": true,
   "scripts": {
