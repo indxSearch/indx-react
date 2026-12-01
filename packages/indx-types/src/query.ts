@@ -61,6 +61,11 @@ export interface RankingProxy {
   /** A list that is not empty is on; the dataset's boost rules apply to every search beside them. */
   boosts?: BoostProxy[] | null;
   buries?: BuryProxy[] | null;
+  /** false leaves the dataset's stored boost rules out of this search; left out, they apply. The
+   * search's own `boosts` apply either way. For a sort the visitor chose. */
+  boostRules?: boolean | null;
+  /** false leaves the dataset's stored bury rules out of this search; left out, they apply. */
+  buryRules?: boolean | null;
 }
 
 /** A search, as `POST .../search` takes it (6.0). */

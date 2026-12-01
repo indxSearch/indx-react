@@ -124,6 +124,10 @@ export interface SearchProviderProps {
   match?: MatchSetup; // Until 6.0 parts of initialCoverageSetup
   candidates?: CandidateSetup; // Until 6.0 coverageDepth (now maxCandidates) and includePatternMatches (now fallback)
   ranking?: RankingProxy;
+  /** The page's own order, within relevance: the reranker and the boost rules first, the field
+   *  breaking their ties. Sent while the visitor has chosen none (setSort), which is the field's
+   *  order alone. Read when the search is made (1 Dec 2026). */
+  defaultSort?: { field: string; ascending: boolean };
   enableDebugLogs?: boolean;
   preAuthenticatedToken?: string; // Bearer token used for all requests
   source?: string; // Names this search surface in the statistics: a search box, an app ("header", "app")
@@ -170,6 +174,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
   match,
   candidates,
   ranking,
+  defaultSort,
   enableDebugLogs = false,
   preAuthenticatedToken,
   source,
@@ -181,7 +186,7 @@ export const SearchProvider: React.FC<SearchProviderProps> = ({
   distinct,
 }) => {
   const live = { allowEmptySearch, facetDebounceDelayMillis, facetTiming, enableDebugLogs, preAuthenticatedToken, source, locale, count, searchTextOf };
-  const make = () => createSearch({ url, team, dataset, maxResults, enableFacets, mode, match, candidates, ranking, serverState, distinct, ...live });
+  const make = () => createSearch({ url, team, dataset, maxResults, enableFacets, mode, match, candidates, ranking, defaultSort, serverState, distinct, ...live });
   const [search, setSearch] = useState<SearchController>(make);
   let controller = search;
   if (controller.url !== url || controller.team !== team || controller.dataset !== dataset) {

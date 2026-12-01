@@ -70,6 +70,11 @@ export interface SearchOptions extends LiveSearchOptions {
   match?: MatchSetup;
   candidates?: CandidateSetup;
   ranking?: RankingProxy;
+  /** The page's own order, a field and a direction: within relevance, the reranker and the
+   *  dataset's boost rules deciding first and the field breaking their ties. Sent while the visitor
+   *  has chosen no order of their own (setSort), and not shown as one. Fixed for the search's life
+   *  (1 Dec 2026). */
+  defaultSort?: { field: string; ascending: boolean };
   /** The search as the server left it (loadSearchState, 29 Nov 2026): the page starts from it, with
    *  its results, facets and fields, and asks the server nothing until the visitor changes something.
    *  Needs `preAuthenticatedToken`. */
@@ -152,6 +157,10 @@ export interface SearchController {
   resetRangeFilter(field: string, isUserAction?: boolean): void;
   toggleBucketFilter(field: string, range: NumericRange, exclusive?: boolean): void;
   resetBucketFilter(field: string, range?: NumericRange, isUserAction?: boolean): void;
+  /** The order the visitor chose ("Price: low to high"), null for none: the matching records by the
+   *  field, the nearest typo level first. The reranker and the dataset's boost rules are left out
+   *  while it holds (ranking.rerank and ranking.boostRules false), since they would order the list
+   *  before the field; the bury rules stay. A page's own order is `defaultSort` (1 Dec 2026). */
   setSort(field: string | null, ascending: boolean): void;
   /** Chooses a path in a hierarchy (`fields`, its levels from the top): each level is filtered to
    *  its value and the levels below it cleared. An empty path clears the hierarchy. */
@@ -262,6 +271,7 @@ export function createSearch(options: SearchOptions): SearchController {
   // ---- State -----------------------------------------------------------------------------------
 
   const maxResults = options.maxResults ?? 10;
+  const defaultSort = options.defaultSort;
   /** How many Highlights are on the page: the report is asked for while there is one. */
   let highlightCount = 0;
   let state: SearchState = {
@@ -528,12 +538,19 @@ export function createSearch(options: SearchOptions): SearchController {
       // A numbered page starts after the pages before it, each of the page size the visitor chose
       // (load more grows the rows from there).
       const offset = shouldFetchResults ? ((s.page ?? 1) - 1) * pageSize : 0;
+      // The visitor's order is the field's (1 Dec 2026): no reranker and no boost rules, which
+      // would order the list before it. In Bm25f mode without the reranker only the page asked for
+      // is sorted, so the reranker stays there. The page's own order is a tie-break, sent as it is.
+      const chosen = !!s.sortBy;
+      const sort = chosen ? { field: s.sortBy!, ascending: !!s.sortAscending } : defaultSort;
       const commonBody = {
         text: query,
         mode: settings.mode,
         match: settings.match,
         candidates: settings.candidates,
-        ranking: settings.ranking,
+        ranking: chosen
+          ? { ...settings.ranking, ...((settings.mode as string | undefined) === 'Bm25f' ? {} : { rerank: false }), boostRules: false }
+          : settings.ranking,
       };
       const searchBody = {
         ...commonBody,
@@ -550,8 +567,7 @@ export function createSearch(options: SearchOptions): SearchController {
         // keystroke instead of a search and a documents/lookup. An older server ignores it.
         ...(shouldFetchResults ? { includeDocuments: true } : {}),
         ...(filterProxy ? { filter: filterProxy } : {}),
-        ...(s.sortBy ? { sortBy: s.sortBy } : {}),
-        ...(s.sortAscending !== undefined ? { sortAscending: s.sortAscending } : {}),
+        ...(sort ? { sortBy: sort.field, sortAscending: sort.ascending } : {}),
       };
 
       if (enableDebugLogs) {

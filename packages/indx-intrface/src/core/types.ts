@@ -67,7 +67,7 @@ export interface SearchState {
   filterRevision: number; // Bumped in the same state update as every user-initiated filter change; the search trigger keys on it, so a programmatic change (isUserAction false) never searches and a user change always searches with its own state
   facetStats?: Record<string, { min: number; max: number }>; // Current facet statistics (min/max values) for numeric fields, updated with each search
   rangeBounds: Record<string, { min: number; max: number }>; // Range bounds for numeric fields, updated when query or auth data changes
-  sortBy?: string; // The field currently being used to sort results
+  sortBy?: string; // The field the visitor chose to sort by (setSort); the page's own order (defaultSort) is not here
   sortAscending?: boolean; // Whether the current sort is ascending (true) or descending (false)
   searchSettings: SearchSettings;
   distinctBy?: string[]; // The fields distinct keeps one result per value of; undefined without distinct (30 Nov 2026)

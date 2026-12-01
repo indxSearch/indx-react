@@ -70,6 +70,69 @@ describe('createSearch, without a framework', () => {
     }
   });
 
+  // A sort the visitor chose is the field's order: no reranker and no boost rules, which would
+  // order the list before it; the bury rules stay. The page's own order (defaultSort) is a
+  // tie-break within relevance and leaves both on (1 Dec 2026).
+  it("the visitor's sort leaves the reranker and the boost rules out", async () => {
+    const sent = recordSearches();
+    const search = open({ enableFacets: false, ranking: { share: 0.3 } });
+    search.start();
+    await until(search, () => !search.getSnapshot().isFetchingInitial);
+    search.setQuery('shoe');
+    await until(search, () => search.getSnapshot().state.results !== null);
+    expect(sent.at(-1).ranking).toEqual({ share: 0.3 });
+    expect(sent.at(-1).sortBy).toBeUndefined();
+
+    sent.length = 0;
+    search.setSort('price', true);
+    await until(search, () => !search.getSnapshot().state.isLoading && sent.length > 0);
+    const body = sent.at(-1);
+    expect(body.sortBy).toBe('price');
+    expect(body.sortAscending).toBe(true);
+    expect(body.ranking).toEqual({ share: 0.3, rerank: false, boostRules: false });
+    expect(body.ranking.buryRules).toBeUndefined();
+
+    sent.length = 0;
+    search.setSort(null, true);
+    await until(search, () => !search.getSnapshot().state.isLoading && sent.length > 0);
+    expect(sent.at(-1).sortBy).toBeUndefined();
+    expect(sent.at(-1).ranking).toEqual({ share: 0.3 });
+  });
+
+  it("the page's own order is sent within relevance, until the visitor chooses one", async () => {
+    const sent = recordSearches();
+    const search = open({ enableFacets: false, defaultSort: { field: 'price', ascending: false } });
+    search.start();
+    await until(search, () => !search.getSnapshot().isFetchingInitial);
+    search.setQuery('shoe');
+    await until(search, () => search.getSnapshot().state.results !== null);
+    const page = sent.at(-1);
+    expect(page.sortBy).toBe('price');
+    expect(page.sortAscending).toBe(false);
+    expect(page.ranking?.rerank).toBeUndefined();
+    expect(page.ranking?.boostRules).toBeUndefined();
+    expect(search.getSnapshot().state.sortBy).toBeUndefined(); // not shown as the visitor's
+
+    sent.length = 0;
+    search.setSort('price', true);
+    await until(search, () => !search.getSnapshot().state.isLoading && sent.length > 0);
+    expect(sent.at(-1).sortAscending).toBe(true);
+    expect(sent.at(-1).ranking).toMatchObject({ rerank: false, boostRules: false });
+  });
+
+  it("in Bm25f mode the visitor's sort keeps the reranker, which sorts every candidate", async () => {
+    const sent = recordSearches();
+    const search = open({ enableFacets: false, mode: 'Bm25f' as any });
+    search.start();
+    await until(search, () => !search.getSnapshot().isFetchingInitial);
+    search.setQuery('shoe');
+    search.setSort('price', true);
+    await until(search, () => !search.getSnapshot().state.isLoading && sent.some(b => b.sortBy === 'price'));
+    const body = sent.filter(b => b.sortBy === 'price').at(-1);
+    expect(body.ranking.rerank).toBeUndefined();
+    expect(body.ranking.boostRules).toBe(false);
+  });
+
   it('a cleared field drops what is on its way and suppresses the results', async () => {
     const search = open({ enableFacets: false });
     search.start();
