@@ -1,27 +1,30 @@
 # @indxsearch/intrface
 
-A powerful, flexible React search UI library for Indx Search with [Indx](https://github.com/indxSearch/Indx).
+Search interfaces for [Indx](https://github.com/indxSearch/Indx): search as you type with typo tolerance,
+filters whose counts follow every keystroke, and the first page rendered on the server, in components that
+take your own look.
 
 ## Features
 
-- 🔍 **Full-text search** with fuzzy matching and typo tolerance
-- 🎯 **Faceted filtering** - Value filters (exact match) and range filters (numeric)
-- 📊 **Real-time facet counts** - Dynamic aggregations that update with search
-- 📱 **Mobile-responsive** - Built-in responsive design
-- ⚡ **Debounced searches** - Optimized performance
-- 🎨 **Customizable rendering** - Full control over result display
-- 🔒 **Secure authentication** - Bearer-token authentication
+- **Search as you type**: every keystroke searches, typos included, and the facet counts follow
+- **Filters**: values, ranges with histograms, buckets, a histogram that zooms, distance from a place,
+  category menus with a breadcrumb
+- **Results**: highlights and snippets of the words found, numbered pages or Load more, typed records
+- **Your look or Indx's**: a neutral look that takes your page's font and theme, Indx's own at
+  `@indxsearch/intrface/indx`, or hooks to draw your own
+- **Server rendering**: the first search in Next.js, Remix or any server with one call
+- **Several kinds of records** in one search field, each in its own section
+- **Search or ask**, an assistant over your records, and **agents** that operate the page
+- **The search in the address**: Back, reload and links keep it
+- **Statistics**: searches and clicks counted in your dataset's statistics in Indx
 
 ## Compatibility
 
-| Package | Version |
-|---------|---------|
-| **Indx** | `2.0` |
-| **React** | `^19.0.0` |
-| **React DOM** | `^19.0.0` |
-| **Node.js** | `^20.19.0 \|\| >=22.12.0` |
-
-> **Note:** This library targets Indx v2.0 (powered by IndxSearchLib v5). Different API versions may have incompatible changes.
+| Needs | Version |
+|---|---|
+| Indx server | 2.0 or later |
+| React and React DOM | 19, for the components and hooks (`@indxsearch/intrface/core` needs no React) |
+| Node.js | `^20.19.0 \|\| >=22.12.0` |
 
 ## Installation
 
@@ -291,6 +294,60 @@ A level may hold its own name ("Shoes") or the whole path ("Clothing > Shoes"); 
 and `showCount` work as on `ValueFilterPanel`. Without React: `search.setHierarchy(fields, path)`
 from `@indxsearch/intrface/core`.
 
+### Breadcrumb
+
+Where the visitor is in the category tree, over the results: "All / Clothing / Shoes", each step a way
+back up to it, the first clearing the category.
+
+```tsx
+import { Breadcrumb } from '@indxsearch/intrface';
+
+<Breadcrumb fields={['category.lvl0', 'category.lvl1', 'category.lvl2']} />
+```
+
+Give it the same `fields` as the menu. It follows the menu, the address and an agent alike, and works
+without a menu on the page. It is hidden while nothing is chosen; `showEmpty` keeps the first step in
+place. `rootLabel` names the first step ("All"), and `separator` works as on the menu. `useBreadcrumb`
+gives the steps for a trail of your own.
+
+### Histogram Filters (Numbers by Level)
+
+Rows of bars over a Number field, each with its count. A click on a bar filters to it and opens it into
+finer bars: years by fifty, then by five, then one by one.
+
+```tsx
+import { HistogramFilterPanel } from '@indxsearch/intrface';
+
+<HistogramFilterPanel field="year" label="Year" order="descending" />
+<HistogramFilterPanel field="price" label="Price" unit={10} format={v => `${v} kr`} />
+```
+
+`most` sets how many bars a level shows (10), `unit` the smallest step, and `showInputs` the from and to
+boxes under the bars. The filter is an ordinary range filter. The counts come from the field's values, so
+a field with very many distinct numbers (prices to the cent, timestamps) counts only the values the server
+returns.
+
+### Near Filters (Distance from a Place)
+
+Records within a distance of a point: the visitor's own location ("Near me", asked for only on a click)
+or places you offer.
+
+```tsx
+import { NearFilterPanel, useDistance, formatDistance } from '@indxsearch/intrface';
+
+<NearFilterPanel
+  field="location"
+  label="Near"
+  distances={[1, 5, 25]}
+  places={[{ label: 'Oslo S', latitude: 59.911, longitude: 10.753 }]}
+/>
+```
+
+The field is an object holding `latitude` and `longitude`, both Filterable. The panel draws the circle with
+the page's results as dots; `outline` adds water and place names under it. In a result,
+`useDistance(result, 'location')` gives the distance from the chosen point in kilometres, and
+`formatDistance` writes it ("850 m", "3.2 km").
+
 ### Filters from the Dataset
 
 ```typescript
@@ -355,6 +412,113 @@ With `routing`, the search lives in the page's address: the text, the filters, t
 `routing={{ prefix: 's1.' }}` keeps two searches on one page apart, and `routing={{ history: 'replace' }}` updates the address without adding steps, so Back leaves the page.
 
 With a router of your own (Next.js, Vue Router), use the parts instead: `routeOf(state)` and `routeToParams(route)` to write the address, `routeFromParams(params)` and the search's `applyRoute(route)` to read it.
+
+### Rendering on the Server
+
+`loadSearchState` runs the search a page's address asks for on the server, and `SearchProvider`'s
+`serverState` starts from its answer. The page arrives with its results, filters and counts, which is
+what search engines read and what the visitor sees first, and the browser asks for nothing until the
+visitor changes something.
+
+In the Next.js App Router:
+
+```tsx
+// app/page.tsx, a server component
+import { loadSearchState, routeFromParams } from '@indxsearch/intrface/core';
+import { FilmSearch } from './FilmSearch';
+import { search } from './search';   // { url, preAuthenticatedToken, team, dataset, allowEmptySearch }, shared with the page
+
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams))
+    for (const v of [value ?? []].flat()) params.append(key, v);
+  const serverState = await loadSearchState({ ...search, route: routeFromParams(params), highlight: true });
+  return <FilmSearch serverState={serverState} />;
+}
+```
+
+```tsx
+// app/FilmSearch.tsx
+'use client';
+import { SearchProvider, SearchInput, SearchResults, type SearchServerState } from '@indxsearch/intrface';
+import { search } from './search';
+
+export function FilmSearch({ serverState }: { serverState: SearchServerState }) {
+  return (
+    <SearchProvider {...search} serverState={serverState} routing>
+      <SearchInput />
+      <SearchResults fields={['title']}>{film => <h3>{film.title}</h3>}</SearchResults>
+    </SearchProvider>
+  );
+}
+```
+
+`loadSearchState` takes the provider's options, plus `route` (the search to run), `highlight` (when the
+page shows Highlights) and `timeoutMs` (10 000). It needs no React and no browser, so it runs in Remix,
+Astro, Express or a worker as well. It rejects when the dataset cannot be opened or the search fails, so
+the page can answer as it would to any failed call. [`examples/next-films`](https://github.com/indxSearch/intrface/tree/main/examples/next-films)
+is a whole page.
+
+### Highlights and Snippets
+
+```tsx
+import { Highlight, Snippet } from '@indxsearch/intrface';
+
+<SearchResults fields={['title', 'description']}>
+  {(item, { result }) => (
+    <>
+      <h3><Highlight result={result} field="title" /></h3>
+      <p><Snippet result={result} field="description" words={30} /></p>
+    </>
+  )}
+</SearchResults>
+```
+
+`Highlight` shows a field with the search's words marked: each a `<mark data-slot="highlight">`, where a
+word was found whole or as the start of a longer word. `Snippet` shows a short window of a long field,
+where the words sit closest together, with "…" where it is cut. A page with either asks the server for
+the positions; a page with neither asks for nothing. Words found through a typo, a synonym or as part of a
+compound are not marked yet.
+
+### Typed Results
+
+`SearchResults` takes the shape of your records, so the template gets your type:
+
+```tsx
+interface Film { title: string; year?: number; genres?: string[] }
+
+<SearchResults<Film> fields={['title', 'year', 'genres']}>
+  {film => <h3>{film.title} ({film.year})</h3>}
+</SearchResults>
+```
+
+The type is your word for what the dataset holds; nothing checks it at runtime.
+
+### Several Kinds of Records: SearchSections
+
+One search field over products, guides and stores, each in its own section with its own count, in one
+request.
+
+```tsx
+import { SearchSections, SearchSection } from '@indxsearch/intrface';
+
+<SearchProvider /* ... */>
+  <SearchInput />
+  <SearchSections empty={<p>Nothing found.</p>}>
+    <SearchSection name="products" heading="Products" filter='type = "product"' rows={4} seeAll="/products">
+      {result => <ProductRow product={result.document} />}
+    </SearchSection>
+    <SearchSection name="guides" heading="Guides" filter='type = "guide"' layout="grid">
+      {result => <GuideCard guide={result.document} />}
+    </SearchSection>
+  </SearchSections>
+</SearchProvider>
+```
+
+A section is a filter expression over the dataset; `countFilter` counts by another (list what is in
+stock, count it all). `layout` is `rows`, `grid` or `chips`; `seeAll` a link or a function, shown when the
+section holds more than it lists. A section with nothing to show leaves, unless `emptyText` or `fallback`
+(the closest records) keeps it.
 
 ## Full Example with Filters
 
@@ -844,7 +1008,9 @@ Two optional `SearchProvider` props shape what the statistics see:
 | `maxResults` | `number` | ❌ | `10` | Max results per search |
 | `facetTiming` | `'inFlight' \| 'debounce'` | ❌ | `'inFlight'` | How the facet counts follow typing. `inFlight`: one counts-only search always on its way, the next sent as soon as it lands, so the counts move with the typing. `debounce`: one search with facets once typing pauses |
 | `facetDebounceDelayMillis` | `number` | ❌ | `500` | The pause before the facet search with `facetTiming="debounce"`, and the range sliders' delay (ms) |
-| `mode` | `SearchMode` | ❌ | `Coverage` | `Coverage`, `EditDistance` or `Bm25f` (ranking alone, no word lookup) |
+| `mode` | `SearchMode` | ❌ | the dataset's | `EditDistance` (typo-tolerant, the default), `Exact` (every word as written) or `Bm25f` (ranking alone, no word lookup) |
+| `defaultSort` | `{ field, ascending }` | ❌ | - | The page's own order within relevance: the field breaks ties until the visitor picks a sort |
+| `serverState` | `SearchServerState` | ❌ | - | The first search, run on the server by `loadSearchState` |
 | `match` | `MatchSetup` | ❌ | `{}` | What counts as a hit: `tolerance`, `rungs`, the word being typed. A member left out is the server's default |
 | `candidates` | `CandidateSetup` | ❌ | `{}` | Who comes in: `candidatesPerRow`, `maxCandidates`, `fallback` |
 | `ranking` | `RankingProxy` | ❌ | `{}` | The order: the blend, field weights and boosts, `boosts`, `buries` |
@@ -909,7 +1075,7 @@ Different fields and range filters always narrow the result set (ANDed). With `c
 | `step` | `number` | ❌ | Slider step. Derived from the precision of the field's values if omitted (1 for integers, 0.1 for one decimal, …) |
 | `stepMarks` | `'below' \| 'inline'` | ❌ | Draw a small bar at every slider step: `'below'` in a row under the track, `'inline'` across it. Drawn only at 50 steps or fewer, so pair it with a coarse `step` |
 | `showHistogram` | `boolean` | ❌ | Show a histogram above the slider; clicking a bar filters on that bucket, clicking it again returns to the full range (requires the field to be facetable; default `false`) |
-| `resolution` | `number` | ❌ | Value-range per histogram bucket (e.g. `200` → 5 bars over 0–1000). Auto-derived (~20 bars) if omitted |
+| `resolution` | `number` | ❌ | Value-range per histogram bucket (e.g. `200` → 5 bars over 0 to 1000). Auto-derived (~20 bars) if omitted |
 | `collapsible` | `boolean` | ❌ | Whether the panel can collapse (default `true`) |
 | `startCollapsed` | `boolean` | ❌ | Start collapsed (default `false`) |
 
@@ -1013,7 +1179,7 @@ These components are also exported and can be used for custom layouts:
 - `SearchResultRow`: a lightweight row wrapper with `'title' | 'default'` variants for laying out result fields.
 - `SearchResultsSkeleton`: placeholder rows shown while results load (`rows` prop).
 - `FilterPanelSkeleton`: placeholder for a filter panel while facets load (`list` or `slider` variant).
-- `SearchSettingsPanel`: a ready-made panel for editing `searchSettings` (max results, coverage depth, placeholder text, coverage setup, etc.).
+- `SearchSettingsPanel` (`@indxsearch/intrface/indx`): a panel for trying the search's settings on a page while you tune it.
 
 ## Troubleshooting
 

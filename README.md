@@ -1,119 +1,91 @@
 # intrface
 
-**Search interfaces for Indx.** Everything you need to add full-text search, faceted filtering, and dynamic results to your React application.
+**Search interfaces for Indx.** Search as you type with typo tolerance, filters whose counts follow every
+keystroke, and the first page rendered on the server, in components that take your own look.
 
- **[View live demo here](https://www.indx.co)** and **[View all components here](https://indx-components.vercel.app)**
+[Documentation](https://docs.indx.co), [examples](./examples) and [intrface on npm](https://www.npmjs.com/package/@indxsearch/intrface).
 
 ![A film search built with intrface: a misspelled title still finds the film, then a search is narrowed by genre and release years](docs/images/intrface-demo.gif)
 
-<sub>23,000 films from [TMDB](https://www.themoviedb.org), searched with the components below. Film data and posters from TMDB; this demo uses TMDB data but is not endorsed or certified by TMDB.</sub>
+<sub>Films from [TMDB](https://www.themoviedb.org). This demo uses TMDB data but is not endorsed or certified by TMDB.</sub>
 
-```typescript
-<SearchProvider url={url} preAuthenticatedToken={token} team="my-team" dataset="products">
+```tsx
+import { SearchProvider, SearchInput, ValueFilterPanel, RangeFilterPanel, SearchResults, Highlight } from '@indxsearch/intrface';
+import '@indxsearch/intrface/styles.css';
+
+<SearchProvider url={url} preAuthenticatedToken={searchKey} team="my-team" dataset="films" allowEmptySearch>
   <SearchInput />
-
-  <ValueFilterPanel field="category" label="Category" />
-  <RangeFilterPanel field="price" label="Price" expectedMin={0} expectedMax={1000} />
-
-  <SearchResults fields={['name', 'price']} resultsPerPage={20}>
-    {(item) => <ProductCard {...item} />}
+  <ValueFilterPanel field="genres" label="Genre" />
+  <RangeFilterPanel field="year" label="Year" control="slider" />
+  <SearchResults<Film> fields={['title', 'year']}>
+    {(film, { result }) => <h3><Highlight result={result} field="title" /> {film.year}</h3>}
   </SearchResults>
 </SearchProvider>
 ```
 
-## Why intrface?
+## Why intrface
 
-- **Just Works** - Drop in components, connect to your Indx server, done
-- **Real-time Facets** - Dynamic filter counts that update as users search
-- **Fuzzy Search** - Handles typos and finds relevant results automatically
-- **Fully Customizable** - Use our styles or bring your own
-- **Type Safe** - Built with TypeScript for great DX
+- **Every keystroke searches.** Results and facet counts follow the visitor as they type, typos included,
+  with no debounce to wait for.
+- **Your look, or ours.** The components draw in a neutral look that takes your page's font and theme
+  (shadcn's variables when they are there). Import from `@indxsearch/intrface/indx` for Indx's own look,
+  or use the hooks and draw everything yourself.
+- **Rendered on the server.** One call, `loadSearchState`, runs the first search in Next.js, Remix or any
+  server, and the page arrives with its results.
+- **The filters a catalogue needs.** Values, ranges with histograms, buckets, category menus with a
+  breadcrumb, distance from a place, and several kinds of records in one search.
+- **Search or ask.** A question typed into the search field can be answered by an assistant over your
+  records, with its picks shown as the list.
+- **Ready for agents.** AI agents can read and operate the search page through `@indxsearch/intrface/agent`.
+- **Statistics built in.** Every search reaches your dataset's statistics in Indx, and a click is one call
+  (`select()`) in your result template.
+- **No framework required.** `@indxsearch/intrface/core` is the search with no React at all.
 
-## Features
+## Packages
 
-### Core Search
-- Full-text search with typo tolerance
-- Debounced search (optimized performance)
-- Empty search support (browse all results)
-- Custom result rendering
+| Package | What it is | Licence |
+|---|---|---|
+| [`@indxsearch/intrface`](./packages/indx-intrface) | The search interface: components, hooks and a framework-free core | Apache-2.0 |
+| [`@indxsearch/types`](./packages/indx-types) | TypeScript types for the Indx HTTP API | Apache-2.0 |
+| [`@indxsearch/systm`](./packages/indx-systm) | Indx's design system, which draws intrface's Indx look | Apache-2.0 |
+| [`@indxsearch/pixl`](https://www.npmjs.com/package/@indxsearch/pixl) | Pixel icons (its own repository) | MIT, marks excepted |
 
-![A film search for "intersetllar", two letters swapped: Interstellar is the first result, with its poster, year, rating, genres and cast](docs/images/intrface-fuzzy.png)
+```bash
+npm install @indxsearch/intrface                                         # the neutral look
+npm install @indxsearch/intrface @indxsearch/systm @indxsearch/pixl      # with Indx's look
+```
 
-### Filtering
-- **Value Filters** - Checkbox or button-style facets with counts
-- **Range Filters** - Numeric sliders for prices, dates, etc.
-- **Active Filters** - Chip-based display of applied filters
-- **Sort Options** - Configurable sorting with radio or dropdown
-
-![The search "space" narrowed to Science Fiction from 1970 to 1999: both filters shown as chips under Active filters, genre buttons with counts for what is left, and an Actors filter with checkboxes](docs/images/intrface-filters.png)
-
-### Developer Experience
-- Bearer-token authentication
-- Comprehensive error messages with fix suggestions
-- TypeScript support with full type safety
-- React 19 compatible
-
----
-
-**📖 [README →](./packages/indx-intrface/README.md)**
-
-Complete API reference, examples, authentication methods, troubleshooting, and more.
-
----
-
-## Part of the Indx Search Ecosystem
-
-This library is designed to work with the **Indx Search** platform:
-
-- **[Indx](https://github.com/indxSearch/Indx)** - Fast search server with fuzzy matching, facets, and aggregations
-- **[IndxSearchLib](https://www.nuget.org/packages/IndxSearchLib)** - The embedded C# search engine the server is built on
-- **intrface** (this repo) - search interfaces: React components, hooks and a framework-free core, with the systm design system and the API types
-
-**Compatibility:** This version targets **Indx v2** (powered by **IndxSearchLib v5**).
-
-## Repository Structure
-
-This is a monorepo containing multiple packages:
-
-| Package | Description | License | npm |
-|---------|-------------|---------|-----|
-| **[@indxsearch/intrface](./packages/indx-intrface)** | Search UI components (featured above) | Apache-2.0 | `npm i @indxsearch/intrface` |
-| **[@indxsearch/systm](./packages/indx-systm)** | Design system with tokens, UI components, patterns, cursors | Apache-2.0 | `npm i @indxsearch/systm` |
-| **[@indxsearch/types](./packages/indx-types)** | TypeScript types for Indx v2 | Apache-2.0 | `npm i @indxsearch/types` |
-| **[@indxsearch/pixl](https://www.npmjs.com/package/@indxsearch/pixl)** | Icon library (separate package) | MIT¹ | `npm i @indxsearch/pixl` |
-
-**¹ The Indx and Observr marks excepted. See [Licensing](#licensing) below.**
-
-## Licensing
-
-intrface, systm and the types are open source under the **Apache License 2.0**: free to use, change
-and style as your own, in commercial work too. The pixl icons are MIT.
-
-The licences cover the code, not the Indx brand: the Indx name, logo and marks stay Indx's. See
-[TRADEMARKS.md](./TRADEMARKS.md) for what that means in practice.
-
-**See [LICENSES.md](./LICENSES.md) for full details.**
+intrface needs React 19 for its components, and an Indx server, 2.0 or later. The
+[intrface README](./packages/indx-intrface/README.md) is the full guide: setup, every component, server
+rendering, the looks, Search or ask, agents, and the API reference.
 
 ## Examples
 
-- **[`examples/vite-films`](./examples/vite-films)** - a film search in React with Vite
-- **[`examples/next-films`](./examples/next-films)** - the same in the Next.js App Router, rendered on the server
+- [`examples/vite-films`](./examples/vite-films): a film search in React with Vite
+- [`examples/next-films`](./examples/next-films): the same in the Next.js App Router, with the first
+  search on the server
 
-Both search the films dataset that ships with Indx. See [examples/README.md](./examples/README.md).
+Both search the films dataset that ships with Indx, 25,000 films from Wikidata. See
+[examples/README.md](./examples/README.md) to run them.
 
-`apps/components` is the design workbench where every component is shown in both looks.
+## Licensing
 
-Run locally:
+intrface, systm and the types are open source under the Apache License 2.0: use them, change them and
+style them as your own, in commercial work too. The licences cover the code, not the Indx name and
+marks; see [TRADEMARKS.md](./TRADEMARKS.md). [LICENSES.md](./LICENSES.md) has the details per package.
+
+## Working on intrface
+
 ```bash
 npm install
-npm run dev
+npm run dev          # builds the packages on change, and runs the component workbench
 ```
 
-## Additional Resources
-
-- **[Getting Started Guide](./GETTING_STARTED.md)** - Step-by-step tutorial for first-time setup
-- **[API Guide](./INDX_API_GUIDE.md)** - Indx server API documentation
+- `packages/`: the three packages
+- `examples/`: the two film searches
+- `apps/components`: the workbench, every component in both looks over a mock server
+- `apps/vanilla`: a search page on `@indxsearch/intrface/core` alone, the check that it needs no React
 
 ---
 
-**Built by [Indx Search](https://indx.co)** • [Documentation](https://docs.indx.co) • [GitHub](https://github.com/indxSearch)
+Built by [Indx](https://indx.co)

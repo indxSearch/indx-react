@@ -42,7 +42,10 @@ export enum SearchMode {
   /** BM25F: no word lookup, no count. Reranked, its best up to the bound are reranked. */
   Bm25f = 'Bm25f',
   /** The records holding every query word within the tolerance, ordered by rung. The default. */
-  EditDistance = 'EditDistance'
+  EditDistance = 'EditDistance',
+  /** Every word as it is written, the word being typed also by its start: no typos, synonyms or
+   *  fallback. The count and facets as EditDistance's. */
+  Exact = 'Exact'
 }
 
 /** The rungs a query word is met on: as typed, within one edit, within two, within three. */

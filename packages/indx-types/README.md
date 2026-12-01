@@ -1,6 +1,6 @@
 # @indxsearch/types
 
-TypeScript type definitions for **Indx v2.0**. This package provides complete, strongly-typed interfaces for search queries, filters, boosts, results, and system status.
+TypeScript type definitions for the **Indx** HTTP API, server 2.0 and later. This package provides complete, strongly-typed interfaces for search queries, filters, boosts, results, and system status.
 
 ## Installation
 
@@ -10,15 +10,15 @@ npm install @indxsearch/types
 
 ## Features
 
-- Complete TypeScript type definitions for Indx v2.0
+- Complete TypeScript type definitions for the Indx HTTP API
 - Zero runtime dependencies (types-only package)
-- Matches official Swagger API specification exactly
+- Matches the server's OpenAPI specification
 - Full IntelliSense support in VS Code and other IDEs
 - Supports both ESM and CommonJS
 
 ## Version Compatibility
 
-This package (`@indxsearch/types` 3.x) provides types for **Indx v2.0** (IndxSearchLib v5). The shapes are generated from and verified against the live v5 OpenAPI spec.
+`@indxsearch/types` 4.x describes the API of **Indx 2.0** and later (IndxSearchLib 6). It was `@indxsearch/indx-types` until 4.0; the types are the same, only the name changed.
 
 ## Usage
 
@@ -91,7 +91,7 @@ import type { QueryProxy } from '@indxsearch/types';
 
 const query: QueryProxy = {
   text: 'search term',
-  mode: SearchMode.Coverage,
+  mode: SearchMode.EditDistance,              // or Bm25f, or Exact
   match: { tolerance: Tolerance.OneEdit },  // what counts as a hit
   candidates: { maxCandidates: 200 },       // who comes in
   ranking: { share: 0.2 }                   // the order
@@ -219,14 +219,13 @@ For monorepo development with path mapping:
 
 ## Related Packages
 
-- [@indxsearch/intrface](https://www.npmjs.com/package/@indxsearch/intrface) - React search UI components
-- [@indxsearch/systm](https://www.npmjs.com/package/@indxsearch/systm) - Core search system
-- [@indxsearch/pixl](https://www.npmjs.com/package/@indxsearch/pixl) - UI component library
+- [@indxsearch/intrface](https://www.npmjs.com/package/@indxsearch/intrface): the search interface, built on these types
+- [@indxsearch/systm](https://www.npmjs.com/package/@indxsearch/systm): Indx's design system
 
 ## Documentation
 
-- [Swagger API Specification](https://cloud.indx.co/swagger/v1/swagger.json)
-- [Indx Documentation](https://cloud.indx.co/swagger)
+- [Indx documentation](https://docs.indx.co), the HTTP API included
+- Your own server's specification, at `/swagger` on the server
 
 ## License
 
