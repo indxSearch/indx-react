@@ -16,7 +16,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/indxSearch/indx-react.git",
+    "url": "https://github.com/indxSearch/intrface.git",
     "directory": "packages/indx-types"
   },
   "type": "module",

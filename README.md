@@ -1,10 +1,10 @@
-# Indx React
+# intrface
 
-**A complete React UI kit for building search interfaces with Indx.** Everything you need to add full-text search, faceted filtering, and dynamic results to your React application.
+**Search interfaces for Indx.** Everything you need to add full-text search, faceted filtering, and dynamic results to your React application.
 
  **[View live demo here](https://www.indx.co)** and **[View all components here](https://indx-components.vercel.app)**
 
-![A film search built with Indx React: a misspelled title still finds the film, then a search is narrowed by genre and release years](docs/images/intrface-demo.gif)
+![A film search built with intrface: a misspelled title still finds the film, then a search is narrowed by genre and release years](docs/images/intrface-demo.gif)
 
 <sub>23,000 films from [TMDB](https://www.themoviedb.org), searched with the components below. Film data and posters from TMDB; this demo uses TMDB data but is not endorsed or certified by TMDB.</sub>
 
@@ -21,7 +21,7 @@
 </SearchProvider>
 ```
 
-## Why Indx React?
+## Why intrface?
 
 - **Just Works** - Drop in components, connect to your Indx server, done
 - **Real-time Facets** - Dynamic filter counts that update as users search
@@ -67,7 +67,7 @@ This library is designed to work with the **Indx Search** platform:
 
 - **[Indx](https://github.com/indxSearch/Indx)** - Fast search server with fuzzy matching, facets, and aggregations
 - **[IndxSearchLib](https://www.nuget.org/packages/IndxSearchLib)** - The embedded C# search engine the server is built on
-- **indx-react** (this repo) - React UI components for building search interfaces
+- **intrface** (this repo) - search interfaces: React components, hooks and a framework-free core, with the systm design system and the API types
 
 **Compatibility:** This version targets **Indx v2** (powered by **IndxSearchLib v5**).
 

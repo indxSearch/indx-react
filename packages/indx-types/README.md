@@ -234,4 +234,4 @@ Apache-2.0
 
 ## Contributing
 
-This package is part of the [indx-react](https://github.com/indxSearch/indx-react) monorepo. See the main repository for contribution guidelines.
+This package is part of the [intrface](https://github.com/indxSearch/intrface) monorepo. See the main repository for contribution guidelines.
