@@ -70,10 +70,10 @@ describe('createSearch, without a framework', () => {
     }
   });
 
-  // A sort the visitor chose is the field's order: no reranker and no boost rules, which would
-  // order the list before it; the bury rules stay. The page's own order (defaultSort) is a
-  // tie-break within relevance and leaves both on (1 Dec 2026).
-  it("the visitor's sort leaves the reranker and the boost rules out", async () => {
+  // A sort the visitor chose leaves the dataset's boost rules out, which would order the list
+  // before the field; the reranker and the bury rules stay (without the reranker a Bm25f search
+  // sorts only the page). The page's own order (defaultSort) leaves the rules on (1 Dec 2026).
+  it("the visitor's sort leaves the boost rules out", async () => {
     const sent = recordSearches();
     const search = open({ enableFacets: false, ranking: { share: 0.3 } });
     search.start();
@@ -89,7 +89,7 @@ describe('createSearch, without a framework', () => {
     const body = sent.at(-1);
     expect(body.sortBy).toBe('price');
     expect(body.sortAscending).toBe(true);
-    expect(body.ranking).toEqual({ share: 0.3, rerank: false, boostRules: false });
+    expect(body.ranking).toEqual({ share: 0.3, boostRules: false });
     expect(body.ranking.buryRules).toBeUndefined();
 
     sent.length = 0;
@@ -117,20 +117,7 @@ describe('createSearch, without a framework', () => {
     search.setSort('price', true);
     await until(search, () => !search.getSnapshot().state.isLoading && sent.length > 0);
     expect(sent.at(-1).sortAscending).toBe(true);
-    expect(sent.at(-1).ranking).toMatchObject({ rerank: false, boostRules: false });
-  });
-
-  it("in Bm25f mode the visitor's sort keeps the reranker, which sorts every candidate", async () => {
-    const sent = recordSearches();
-    const search = open({ enableFacets: false, mode: 'Bm25f' as any });
-    search.start();
-    await until(search, () => !search.getSnapshot().isFetchingInitial);
-    search.setQuery('shoe');
-    search.setSort('price', true);
-    await until(search, () => !search.getSnapshot().state.isLoading && sent.some(b => b.sortBy === 'price'));
-    const body = sent.filter(b => b.sortBy === 'price').at(-1);
-    expect(body.ranking.rerank).toBeUndefined();
-    expect(body.ranking.boostRules).toBe(false);
+    expect(sent.at(-1).ranking).toEqual({ boostRules: false });
   });
 
   it('a cleared field drops what is on its way and suppresses the results', async () => {

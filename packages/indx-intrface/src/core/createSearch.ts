@@ -158,9 +158,9 @@ export interface SearchController {
   toggleBucketFilter(field: string, range: NumericRange, exclusive?: boolean): void;
   resetBucketFilter(field: string, range?: NumericRange, isUserAction?: boolean): void;
   /** The order the visitor chose ("Price: low to high"), null for none: the matching records by the
-   *  field, the nearest typo level first. The reranker and the dataset's boost rules are left out
-   *  while it holds (ranking.rerank and ranking.boostRules false), since they would order the list
-   *  before the field; the bury rules stay. A page's own order is `defaultSort` (1 Dec 2026). */
+   *  field, the nearest typo level and the closest matches first. The dataset's boost rules are left
+   *  out while it holds (ranking.boostRules false), since they would order the list before the
+   *  field; the bury rules stay. A page's own order is `defaultSort` (1 Dec 2026). */
   setSort(field: string | null, ascending: boolean): void;
   /** Chooses a path in a hierarchy (`fields`, its levels from the top): each level is filtered to
    *  its value and the levels below it cleared. An empty path clears the hierarchy. */
@@ -538,9 +538,10 @@ export function createSearch(options: SearchOptions): SearchController {
       // A numbered page starts after the pages before it, each of the page size the visitor chose
       // (load more grows the rows from there).
       const offset = shouldFetchResults ? ((s.page ?? 1) - 1) * pageSize : 0;
-      // The visitor's order is the field's (1 Dec 2026): no reranker and no boost rules, which
-      // would order the list before it. In Bm25f mode without the reranker only the page asked for
-      // is sorted, so the reranker stays there. The page's own order is a tie-break, sent as it is.
+      // The visitor's order leaves the dataset's boost rules out (1 Dec 2026), which would order the
+      // list before the field. The reranker stays: without it a Bm25f search (the dataset's mode, or
+      // fields with no word lookup, neither known here) sorts only the page, by score first. The
+      // page's own order is a tie-break, sent as it is.
       const chosen = !!s.sortBy;
       const sort = chosen ? { field: s.sortBy!, ascending: !!s.sortAscending } : defaultSort;
       const commonBody = {
@@ -548,9 +549,7 @@ export function createSearch(options: SearchOptions): SearchController {
         mode: settings.mode,
         match: settings.match,
         candidates: settings.candidates,
-        ranking: chosen
-          ? { ...settings.ranking, ...((settings.mode as string | undefined) === 'Bm25f' ? {} : { rerank: false }), boostRules: false }
-          : settings.ranking,
+        ranking: chosen ? { ...settings.ranking, boostRules: false } : settings.ranking,
       };
       const searchBody = {
         ...commonBody,
