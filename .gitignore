@@ -13,6 +13,8 @@ coverage/
 
 # Environment
 .env*
+# An example's settings with placeholders, never a real key.
+!.env.example
 
 # Misc
 .DS_Store
