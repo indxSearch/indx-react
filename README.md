@@ -3,7 +3,7 @@
 **Search interfaces for Indx.** Search as you type with typo tolerance, filters whose counts follow every
 keystroke, and the first page rendered on the server, in components that take your own look.
 
-[Documentation](https://docs.indx.co), [examples](./examples) and [intrface on npm](https://www.npmjs.com/package/@indxsearch/intrface).
+[Documentation](https://v6.docs.indx.co), [examples](./examples) and [intrface on npm](https://www.npmjs.com/package/@indxsearch/intrface).
 
 ![A film search built with intrface: a misspelled title still finds the film, then a search is narrowed by genre and release years](docs/images/intrface-demo.gif)
 

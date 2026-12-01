@@ -11,7 +11,7 @@ import styles from './page.module.css';
  * The Chat family: ChatPanel, UserMessage / AssistantMessage, Composer, CitationRef /
  * CitationList, StreamStatus, Suggestions, AnswerActions, ToolStep / ToolSteps. Shown part by part, then assembled
  * as the docs assistant's Ask tab, one conversation state by state. Nothing here is wired to
- * a model; the live one is the Ask tab on docs.indx.co.
+ * a model; the live one is the Ask tab on v6.docs.indx.co.
  */
 
 type Stage = 'empty' | 'searching' | 'streaming' | 'answered' | 'error' | 'limited';

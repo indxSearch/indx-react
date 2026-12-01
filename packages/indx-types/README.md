@@ -224,7 +224,7 @@ For monorepo development with path mapping:
 
 ## Documentation
 
-- [Indx documentation](https://docs.indx.co), the HTTP API included
+- [Indx documentation](https://v6.docs.indx.co), the HTTP API included
 - Your own server's specification, at `/swagger` on the server
 
 ## License

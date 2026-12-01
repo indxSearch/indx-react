@@ -49,22 +49,19 @@ TRADEMARKS.md.
 
 ### 1. Set Up Environment Variables
 
-Create a `.env.local` file in your project root:
+intrface talks to your own Indx server. Run one on your machine ([Indx on GitHub](https://github.com/indxSearch/Indx)),
+and create a `.env.local` file in your project root:
 
 ```bash
-VITE_INDX_URL=https://your-indx-server.com
-VITE_INDX_TOKEN=your-bearer-token-here
+VITE_INDX_URL=https://localhost:5001
+VITE_INDX_TOKEN=your-search-key
 ```
+
+In production, the URL is where you host your Indx server.
 
 The token is an API key from the Indx console (Account → API keys). **Create it with the access level "Search only"**, limited to the team and the datasets this front-end searches. The key is sent from the browser, so anyone can read it; a Search key can search those datasets and nothing else, which is exactly what `SearchProvider` needs. Never use a Read or Full access key in a front-end. It would let anyone who opens the browser's network tab export or change your data.
 
 > Only the server URL and token come from the environment. Your **team** and **dataset** identify *what* you're searching, so they're passed directly as props on `SearchProvider` (shown below), not as env vars.
-
-**For local development:**
-```bash
-VITE_INDX_URL=https://localhost:5001
-VITE_INDX_TOKEN=your-bearer-token-here
-```
 
 **Security Notes:**
 - The key is visible to every visitor. Use a **Search only** key, limited to the datasets the page searches. Search keys need Indx server with API key access levels.
@@ -130,8 +127,8 @@ Authentication uses a **pre-issued bearer token**. Create and monitor tokens on 
 
 **Environment setup:**
 ```bash
-VITE_INDX_URL=https://your-indx-server.com
-VITE_INDX_TOKEN=your-bearer-token-here
+VITE_INDX_URL=https://localhost:5001
+VITE_INDX_TOKEN=your-search-key
 ```
 
 **Usage:**
@@ -883,7 +880,7 @@ snapshot, call the actions. This entry imports no React and no styles.
 import { createSearch } from '@indxsearch/intrface/core';
 
 const search = createSearch({
-  url: 'https://your-indx-server',
+  url: 'https://localhost:5001',
   team: 'your-team',
   dataset: 'products',
   preAuthenticatedToken: token,
