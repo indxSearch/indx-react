@@ -1,6 +1,6 @@
 {
   "name": "vanilla",
-  "version": "0.0.1-beta.0",
+  "version": "0.0.1",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -12,8 +12,8 @@
     "check:no-react": "vite build && node scripts/no-react.mjs"
   },
   "dependencies": {
-    "@indxsearch/intrface": "^4.0.0-beta.6",
-    "@indxsearch/systm": "^3.0.0-beta.3"
+    "@indxsearch/intrface": "^4.0.0",
+    "@indxsearch/systm": "^3.0.0"
   },
   "devDependencies": {
     "jsdom": "^29.1.1",

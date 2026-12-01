@@ -1,29 +1,105 @@
 # Changelog
 
-## 4.0.0-beta.9
+## 4.0.0
+
+### Major Changes
+
+- 1d26629: Search or ask searches what the visitor types. The Ask phrases are gone: the list is no longer rewritten while a question is typed, and the invitation comes from the judge, which reads a question from its first word in any language. `stripAskPhrases` and the `AskPhrases` type are no longer exported.
+- 14cca8a: A page sends only what it sets, so a dataset's query parameters decide the rest (Indx 2.0). The provider's
+  `mode` is left out unless the page sets it (the dataset's mode, else EditDistance), and
+  `setSearchSettings({ match: undefined })` (or `candidates`, `ranking`) hands a whole part back to the
+  dataset. The settings panel shows the dataset's values where the page sets none, from
+  `query-parameters`' `effective`. While the offer to ask is strong, the page's searches take
+  `STRICT_MATCH` (`tolerance: Exact`, `typingPrefixFrom: 0`, `joinedWords: false`; was
+  `STRICT_COVERAGE`), and `visibleResults` takes the count of records counted where it took the
+  truncation index.
+- ec67818: The search field, the filter panels, the result list with its pages, and Search or ask's answer and offer now fit your site out of the box. From the main entry each takes your page's font and text colour, and on a page with a shadcn theme its colours and radius too, with nothing to set up; its styles sit in a layer of their own, so your styles always win. Indx's own look is one import away: `import { ValueFilterPanel } from '@indxsearch/intrface/indx'`, with the same props and behaviour. New `@indxsearch/intrface/parts` gives them as unstyled parts with `useFacetList`, `useSortChoice`, `useActiveFilters`, `useRangeFilter` and `useBucketFilter`, to compose with your own components or Tailwind; each part has a `data-slot` and its state as data attributes, and AI agents can operate it through UI SDK's bridge. `@ui-sdk/core` and `@ui-sdk/react` are now required peer dependencies. With shadcn/ui, draw the list with your own components: each value carries `selected`, `disabled`, `count` and `toggle`, and `useFacetListModel()` gives Show more and the search field; it works with shadcn's Base UI and Radix checkboxes alike. Radios, in the facet list and the sort menu alike, are now one tab stop with the arrow keys choosing, as a radio group should be. `Load more` no longer offers a range that ends before it starts ("Load results 4-3 of 240") when the next batch has yet to be fetched. The compositions (`SearchLayout`, `SearchPage`, `SearchOrAsk`, `AskChat`, `AutoFilters`), `SearchSettingsPanel` and `FilterPanelSkeleton` now come from `@indxsearch/intrface/indx`: the main entry no longer loads systm's styles, which set `--radius` and `--spacing` on the page and changed a Tailwind or shadcn page's spacing and rounding.
+- 867e6a3: `removeDuplicates` is gone from `SearchProvider` and the search settings, and searches no longer send it: the server never acted on it. To show one row per title or per work, use the server's `collapseBy`.
+- c69363a: Installing `@indxsearch/intrface` now brings only what its main entry uses. `@indxsearch/systm` and `@indxsearch/pixl` are optional peers, needed only for Indx's own look (`@indxsearch/intrface/indx`): add them to your project when you use it. React is optional too, so a page built on `@indxsearch/intrface/core` alone needs no React. UI SDK, which the components are built on, is still installed with intrface.
+
+  systm is now open source under the Apache License 2.0, as intrface and the types are: use it, change it and style it as your own, in commercial work too. The Indx name and marks stay Indx's (TRADEMARKS.md).
+
+- a394c82: Indx 2.0's search: a query in three parts. `QueryProxy` takes `mode` (`SearchMode`: `EditDistance`,
+  the default, or `Bm25f`; whether the records are reranked by Coverage is `ranking.rerank`, on by
+  default) and three parts, `match` (`MatchSetup`: tolerance, rungs, the word being
+  typed), `candidates` (`CandidateSetup`: `candidatesPerRow`, `maxCandidates`, `fallback`, `rest`) and
+  `ranking` (`RankingProxy`: the blend, field weights and boosts, `boosts` and `buries`).
+  `enableCoverage`, `coverageDepth`, `coverageSetup` and the `CoverageSetup` and `CloudQuery` types are
+  gone. Enums are strings, by name, as the server now sends and reads them (`BoostStrength.Med`, was
+  `Medium`). `Result` loses `truncationIndex` and `truncationScore` and has `toleranceCounts`,
+  `countedTolerance`, `count`, `ranked`, `isFallback`, `reason` and `systemState` (`toleranceCounts.rest`
+  with `candidates.rest`). The provider's `countedTotal` is the result's `count`. `FieldProxy` follows the
+  server's: `wordMatching` in place of `searchable`, and `tolerance` (`Exact`, `OneEdit`,
+  `TwoEdits`) in place of `coverageStrictness`, whose `None` is a `rerankWeight` of 0; the
+  `CoverageStrictness` enum is gone. Coverage is called reranking: `enableMatchReport`,
+  `matchReport` (`MatchReport`) and a field's `rerankWeight` in place of `enableCoverageReport`,
+  `coverageReport` and `coverageWeight`.
+
+  The settings panel shows the mode and a rerank switch. The intrface provider takes `mode`, `match`, `candidates` and `ranking` in place of
+  `enableCoverage`, `coverageDepth` (now `candidates.maxCandidates`) and `initialCoverageSetup`;
+  `SearchSettings` holds the same, and `setSearchSettings` merges a part member by member. The state's
+  `truncationIndex` is `countedTotal`, the records the search counted, with `isFallback` beside it.
+  Needs Indx 2.0.
+
+- 3b0b1fd: Search or ask follows each of its five modes as Indx 2.0 defines them.
+
+  - The list under an offer is never cut. With the server's "strong matches only" gone, the cut emptied the list under most questions. `cutResults`, `cutRule`, `visibleResults`, `DEFAULT_CUT`, `CutRule` and `SCORE_SCALE` are removed.
+  - `SearchResults` dims the list, with a line above it, when the judge reads what is asked about as not in the results (`found` below `thresholds.found`). The hook's state has `found` and `notFound`; `notFoundLabel` words the line.
+  - While asking is held, nothing is offered in any mode: no Ask button in open, no hint in inviting, no answer starting in proactive, and Enter searches. That is when the model provider refuses answers (reason `paused`) or the dataset's calls for today are spent. The state says so as `held`.
+  - `AskPanel` tells a refusal apart: a proactive start the server refuses shows nothing, a spent budget says asking is back tomorrow, and asking that is not on here gets a sentence for the visitor rather than the server's text for the owner.
+  - An intent answering 404 (the dataset does not show Search or ask) turns the hook off, as a 409 does.
+  - `SearchOrAskMode` and `pageMode` are exported. The hook's `mode` doc now says what it does: a page's `proactive` is `inviting` where the dataset is not proactive.
+  - `setSearchRewrite`, the Ask phrases' hook into the provider, is gone; the provider's `searchTextOf` stays.
+  - `QuickAnswer` shows the plain Ask of open, inviting and proactive (a new `ask` quick state, `labels.ask`), so a page that puts the offer in a row of its own keeps the Ask that those modes always have. `SearchInput`'s chip reads the same state.
+
+- 75714b7: On a catalogue, the assistant's picks are the result list while the conversation is open, with nothing for the page to wire. The answer chooses the records that answer the visitor by reading them, best first, each with why. `AskPanel` puts them on the `SearchProvider` (`picks`, `showPicks`); `SearchResults` lists them in place of the search, numbered as the answer cites them, with the reason under each row, and a way back ("Show the search instead", or "Show all 45 found" when the picks came with a search); `SearchInput` drops its Nearest and No results chips, which are about the search. Typing, Clear, a new conversation or the panel going gives the list back. A proactive answer leaves the list alone. `AskPanel`'s `onPicks` reports them and `listPicks={false}` keeps them in the panel; `SearchResults` takes `picks` and `onShowSearch` to override. A pick opened is reported against the answer, and a follow-up sends the picks as what the last turn showed (`AskTurn.shown.picks`). New types `AskPick`, `AskPicks`.
 
 ### Minor Changes
 
+- 0b3925e: `filters/combine` takes a list. `CombinedFilterProxy` is `{ filters: FilterProxy[], useAndOperation }`
+  in place of `{ a, b, useAndOperation }`, and the server makes one filter of the whole list. The
+  intrface sends one combine per field and one for the whole selection, where it sent one per pair:
+  three values on one field were two requests and are one. Needs a server with the list form.
+- 16b76b2: `@indxsearch/intrface/indx` now also exports `SearchProvider` and the hooks, so a page changes look by changing one import path: `@indxsearch/intrface` for the neutral look, `@indxsearch/intrface/indx` for Indx's own.
+- df2e119: `ActiveFiltersPanel` names its chips as your filter panels do: "Type: water" rather than "type1: water", a bucket by its name ("Price: Under 50") and a toggle by its field alone ("In stock"). `labels` names a field no panel shows. `layout="row"` gives the chips alone, for a row above the results. A range reads "50 to 150", and the last button reads "Clear all" (`clearLabel`, `title` to change the words).
+- ef833bd: `<SearchAgent mark>` marks the searches an AI agent's changes cause as an agent's, so your dataset's statistics count them beside the totals and Observr tells them from your visitors' searches. Off by default; a person's change searches unmarked as before. Needs Indx 2.0.
+- c711a85: New, experimental: `@indxsearch/intrface/agent` makes your search page one AI agents can read and operate, built on UI SDK's agent bridge. Wrap the page in `SearchAgent` and its parts in `AgentSearchText`, `AgentFacet`, `AgentRange`, `AgentSort` and `AgentResults`: an agent then sees the search text, each facet's values with their counts, the order and the results as data, and changes them the way a person does. Hand it to your own assistant with `useSearchAgent()`, or to the visitor's browser agent with `browser`. `allow` decides what an agent may do. A page that does not import it loads none of it; UI SDK is an optional dependency.
+- b74e040: New `AskChat`: Search or ask as a support chat, for a help or docs site. A launcher in the page's corner opens a chat window over it, with an intro and example questions, then the conversation with follow-ups. The answer cites the articles it read, and `actions` adds your own ways on, such as "Talk to a person". Escape closes it, and the conversation is kept for when it opens again.
+- 4e13349: New `useAskFlow`: what happens on a search page around Search or ask's answer, in one hook. Asking turns the page to the answer, and the page waits for the assistant, then for your search with the filters it read, until the list has settled, so the question's own list does not flash first. Typing hands the field back to the search, a proactive start leaves the page as the visitor has it, and Clear takes off an order the assistant put on. Spread `inputProps` on `SearchInput` and `panelProps` on `AskPanel`. `SearchInput` gains `onClear`.
+- b1c0c4e: Search or ask's offer has two surfaces, each with one job. `SearchInput`'s Ask is the door: a quiet button wherever the dataset's mode allows asking, with the same words every time. The new `AskOffer`, a row for above the results, appears only when there is something to say: the sure offer, an early hint, or Thinking before a proactive answer. It no longer repeats what was typed, and the sure offer says what the judge read: a question, something not among the results, or a description to explore. Its words are yours through `words`, which is given what the row is about to say. Enter now asks on the sure offer only and otherwise searches, in every mode. `askOffer="door"` is for a page that draws `AskOffer`; `askOffer="below"` and `QuickAnswer` are deprecated.
+- 2017916: `useAsk()` gives each of the assistant's steps as its parts too, in `stepDetails`: what kind of step it is (`read`, `search` or `pick`), what a search searched with and how many it found, and how many records were picked. Show the steps in your page's own language and words, rather than the English sentence in `steps`.
+- 2f3a105: `AutoFilters` builds the filter column from the dataset: a list for text, a range for numbers, a switch for true and false, and the category menu for the levels you name. Fields that cannot be a useful filter (one value, or hundreds of titles) are left out, and names are made readable from the field names until you give your own with `labels`. The panels stay when a search comes back without facets. `planFilters` and `fieldLabel` in `@indxsearch/intrface/core` give the same plan to pages that draw their own panels. Where the dataset's owner has set its filters in the console (names, order, panels, what is shown), `AutoFilters` shows those instead.
+- 66cf603: AutoFilters lets you choose how each filter looks. A range is up to three layers: a histogram (now off unless you ask for it), the slider and the Min and Max inputs, so a range can be inputs only, a slider only, or a slider over its histogram. A list of values can be checkboxes, radio buttons or a grid of buttons, with how many are shown before "Show more", whether values stay listed when a search no longer holds them, a search field, and the counts. Set it per field with `display`, or for every range or list with `rangeDisplay` and `valueDisplay`. RangeFilterPanel takes `showInputs={false}` for a slider without Min and Max. `rangeControl="slider"` no longer adds the histogram: pass `rangeDisplay={{ histogram: true }}` to keep it.
+- 81c86e5: AutoFilters puts a list of numbers in their own order: decades read 1970, 1980, 1990 rather than by how many records each holds. Text lists still show the values with the most records first. On a field where each record holds one value, such as a decade or a country, ticking two values now finds records with either of them. A field that holds several values per record, such as genres, still finds records with every value ticked. Three new display settings change this per field, or for every list with `valueDisplay`: `sort` ('count', 'alphabetical' or 'numeric'), `match` ('all' or 'any') and `keepOrder`, which keeps the values in the order they first came in. The category menu takes `sort: 'alphabetical'`. A switch panel now starts folded when it is set to. The same settings are in the console's Filter panels tab.
+- 66cf603: AutoFilters takes `startCollapsed`: `true` starts every panel folded, or name the fields whose panels should start folded. It works beside `openFirst`.
+- 4625d04: New bindings for a search page built from components of your own: `useSearchTextBinding()`, `useFacetBinding(field)`, `useRangeBinding(field)`, `useSortBinding()` and `useResultsBinding(title)` each give a controlled component the search as a `value`, an `onValueChange` and its choices as `items`, so UI SDK's, Base UI's or Radix's components search, filter and sort as intrface's own parts do. With UI SDK's components inside `SearchAgent`, agents can use them too.
+- a08864d: `Breadcrumb` shows where the visitor is in a category hierarchy: "All / Clothing / Shoes", each step a way back up. Give it the same `fields` as `HierarchicalFilterPanel`. It follows the menu, the URL and an agent alike, and works without a menu on the page. In both looks, and as `useBreadcrumb` for a trail of your own.
+- 1e4c371: New `@indxsearch/intrface/core`: the search without React. `createSearch` holds what a search page holds, the text, the filters, the order and the results, and knows when to search and which answer to keep, so you can build an Indx search in Vue, Svelte or a plain page and get the same behaviour intrface's components have. Subscribe to it, render its snapshot, and call its actions. It imports no React and no styles. `SearchProvider` now runs on it, and nothing changes for a React page.
 - 066555d: One result per product. `<SearchProvider distinct="group_id">` shows the best match of each value of a field, so a shoe in ten sizes is one card rather than ten, or a book in four editions is one title. The order is the search's own, and pages never repeat a group. The field needs a role in the dataset (filterable, facetable, sortable or searched) and one value per record. Make it facetable too, and intrface counts the products beside each search, without slowing the results: the page numbers and Load more then go by products, with no empty pages at the end, and `resultCount(state)` gives a page its own line ("312 products", or "1,000+" past a thousand). The filter counts still count every record.
+- a6dcf78: A value ticked from a `ValueFilterPanel`'s own search field is now reported to the dataset's statistics with the search the tick makes: the field, the value and what was typed, and whether the value came from the closest matches rather than an exact one. Statistics show it as a step of the visit in Journeys. `toggleFilter` takes the pick as an optional fourth argument for panels of your own. Nothing is sent for what is typed into a facet without a pick. Needs Indx 2.0; an older server ignores it.
+- 6c1ae26: Facet counts now follow typing instead of waiting for a pause. While the visitor types, one search for the counts alone is always on its way, and the next goes as soon as it lands, so the filter panels move with the text a round trip behind. The results never wait for it. `facetTiming="debounce"` on `SearchProvider` keeps the earlier behaviour, one search with facets once typing pauses, for a page that wants fewer requests.
+- 1e4c371: New `HierarchicalFilterPanel`: a category menu over one field per level, like InstantSearch's hierarchical menu. Choosing a category filters the search to it and opens its children; choosing it again goes back to its parent. Every level along the way keeps its other categories with their counts, so visitors can move sideways as well as down. Each level can hold its own name, or the whole path with a `separator` such as `" > "`. Taking a level away in the active filters takes the levels below it too. The search behind it is in `@indxsearch/intrface/core` as `setHierarchy`, so it works without React as well.
+- 4f7e901: Results can show the words of the search marked. `<Highlight result={result} field="title" />` in a result template marks each word the search found whole, or as the start of a longer word, in the field it was found in: "Toy" in Toy Story, "Melk" in Melkesjokolade. Accents and letters such as æ and ø are matched as the search matches them. A page with a Highlight asks the server how each word was found; a page without one asks for nothing extra. Words found within a typo, as part of a compound or by a synonym are not marked yet. In both looks, and `useHighlight` gives the parts for a page that draws its own marks.
 - a4e7247: Two new filter panels.
 
   `HistogramFilterPanel` shows a number field as at most ten bars with their counts. A click on a bar filters to it and splits it into bars again: 50 years, then 5, then single years. A trail leads back up, and two boxes take a range typed by hand. The levels come from the numbers, so there is nothing to set up. Set `order="descending"` for newest first, `format` for its own words, `most` for fewer bars. The field must be filterable and facetable.
 
   `NearFilterPanel` keeps the records within a distance of a point: the visitor's own location ("Near me", asked for only when clicked) or one of the page's `places`, with a choice of `distances`. The field holds a `latitude` and a `longitude`, both filterable. The filter stays while the visitor types. Once a point is chosen the panel draws the circle with the page's results as dots, those inside it filled. Give it an `outline` of your area, the water as rings of coordinates and a few place names, and it draws that underneath. `useDistance(result, field)` and `formatDistance` show how far each result is.
 
+- 7c0f997: `useSearchOrAsk` says what each surface of Search or ask's offer should show, so a page drawing its own can follow the same rules: `door` (a quiet Ask in the field, wherever asking is allowed), `offerRow` (the row above the results, only when there is something to say: the early hint, the sure offer, or Thinking before a proactive answer), `offerKind` (what the sure offer can say: a question, what was asked about not being among the results, or a description to find matches for) and `enterAsks` (Enter asks on the sure offer only). `quick` and `askAnytime` are deprecated; the components move to the new fields in the next release.
+- 1e4c371: New `SearchPagination`: numbered pages for the result list. Each page fetches only its own records, so moving between pages is quick, and the count and filters stay as they are. A new search, filter or sort goes back to the first page. Pages stop at 5,000 results, and the last page says so when there are more. `SearchResults` takes `loadMore={false}` for pages that use numbered pages instead of Load more. Without React, `setPage` and `pageCount` are in `@indxsearch/intrface/core`. The number beside each result is now its place in the whole list, counted from 1, so page 3 of 20 starts at 41.
 - e4e2c78: AutoFilters shows a filter when it applies. In a shop of many kinds of things, shoe size is noise on an empty search and the first thing a visitor wants once the results are running shoes. A panel for a field few records have arrives when a good share of the results come to have it (30% by default, `appliesFrom`), or when it becomes far more common in the results than in the whole dataset (3 times by default, `jumpFrom`), as cleat mounts do once the search is about shoes. It is worked out from the search's own counts with no rules to set, and stays where it landed: it appears at the bottom of the column, so nothing on screen moves, or, with `arrive: 'unfold'`, it is there folded from the start and unfolds in its place. When the results no longer have its field it stays, quiet, in its place. While the visitor types, the column changes only once typing pauses (`settleMs`, 350 by default), so a word half typed does not flash panels past; a tick changes it at once. Set `when: 'always'` or `when: 'applies'` per field in `display`, or in the console's Filter panels.
+- 7ae377c: `SearchPerPage` lets visitors choose how many results a page holds (10, 20 or 50 by default, plus your own `maxResults`). A choice searches again from the first page, `SearchResults` with `loadMore={false}` shows a page at the chosen size, and with `routing` the address keeps it as `per=20`. Without React, `state.pageSize` holds the choice and `defaultPageSize` the search's own size.
+- ec67818: New `@indxsearch/intrface/react`: the provider, the hooks and the bindings without any components, for a React page that draws its own search. It brings no styles and does not load `@indxsearch/systm`, so nothing of intrface's look reaches your page. The main entry is unchanged and still has everything, and the package now tells bundlers which files have side effects, so components you do not use can be left out of your bundle.
+- 45c7cc5: The search in the address: with `routing` on `SearchProvider`, the text, filters, order and page are kept in the page's URL, as `?q=shoes&f.brand=Nike&r.price=50..150&sort=-rating&page=2`. Back and Forward step through searches, a reload keeps the visitor's place, and a link opens the same search. Typing is one step in the history, not one per letter, and the page's own parameters are left alone. Without React, `connectRouting(search)` does the same, and a page with its own router uses `routeOf`, `routeToParams`, `routeFromParams` and `applyRoute`.
+- 754ce42: New `SearchLayout`: put a search page together from intrface's parts, in one of three recipes. `component` for a search inside another page (on a systm Base, the filters on the right), `page` for a search page of its own (no background, the filters on the left) and `micro` for a search box in a site's header (its results in a panel under the field, with "See all"). Each area takes intrface's parts or your own, and each recipe draws filter panels and result rows for its ground. The filters fold behind a Filters button on narrow screens.
+- 1cabfa6: New `SearchOrAsk`: Search or ask as a search component. It holds the field with its quiet Ask, `AskOffer` above the results, and beside them a column that two buttons switch between your filters and the assistant, while the list becomes what the assistant found. The wait after asking, an empty assistant with example questions, and a narrow screen are handled. Set the words with `words` and `labels`.
+- 90b27a9: New `SearchPage`: Search or ask as a whole search page. A title, your filters on the left, and the search field and results on the right, with no background so it sits on your page as part of it. Asking switches the page to ask mode: the conversation takes the full width with the assistant's picks under it, and Back to search returns the page with the question in the field. `AskPanel` gets `showSearched`, to leave out what an answer searched with when the page shows it elsewhere.
+- 496a2dc: The search state keeps the rest of what an Indx 2.0 search says about itself: `toleranceCounts` (the
+  counted records by typo level, for "140 results, 45 with a typo"), `countedTolerance`, `ranked`,
+  `reranked` and `fill`, beside `countedTotal` and `isFallback`.
+- 4238951: `ValueFilterPanel` gets a search field at the top of the panel for a field with thousands of values: actors, authors, brands. What a visitor types is matched on the server with Indx's own matching, typos and word starts included, and the matching values are listed with their counts in the current search, the most first. Ticked values stay at the top, and when nothing in the results matches, the panel says whether other records hold it. `searchable` is `'auto'` by default, which shows the field from 50 values; set it to `true` or `false` to decide yourself, and `searchPlaceholder` to word it. Needs Indx 2.0 (`facets/{field}/search`); against an older server the field matches among the values the panel holds.
 - 31def5c: Sections: one search field over several kinds of records. Put `<SearchSection>` parts inside `<SearchSections>`, each with a name, a heading and a filter that makes it (`type = "guide"`), and every keystroke asks all of them in one request. Each section lists its few best with its count, and shows "See all" when it holds more. A section with nothing steps aside, and `empty` shows when none has anything. Results sit as rows, a grid of cards (`layout="grid"`) or chips (`layout="chips"`), and the arrow keys move through every section's results. The page's own search stays the visitor's search in the statistics. In both looks, with `useSearchSection` for a page that draws its own.
-- 752a067: Snippets of long texts. `<Snippet result={result} field="description" />` shows about 30 words of a long field, cut where the search's words sit closest together, with them marked as `Highlight` marks them and "…" where the text is cut. It starts at a sentence when one starts nearby, and shows the text's beginning when nothing in it matched. `words` sets the length. In both looks, with `useSnippet` for a page that draws its own, and `snippetParts` in `/core`.
-
-### Patch Changes
-
-- bd39ebd: A search the server refuses, such as one asking for distinct on a field the dataset cannot use, now shows as an error with the server's reason instead of an empty "No results".
-
-## 4.0.0-beta.8
-
-### Minor Changes
-
-- 4f7e901: Results can show the words of the search marked. `<Highlight result={result} field="title" />` in a result template marks each word the search found whole, or as the start of a longer word, in the field it was found in: "Toy" in Toy Story, "Melk" in Melkesjokolade. Accents and letters such as æ and ø are matched as the search matches them. A page with a Highlight asks the server how each word was found; a page without one asks for nothing extra. Words found within a typo, as part of a compound or by a synonym are not marked yet. In both looks, and `useHighlight` gives the parts for a page that draws its own marks.
 - 0559798: Search pages can render on the server. `loadSearchState` from `@indxsearch/intrface/core` opens the dataset and runs the search the page's address asks for, on any server that runs JavaScript: Next.js, Remix, Astro, Express or a worker. Hand its result to `<SearchProvider serverState={state}>`, and the first HTML already holds the results, the filters and their counts, which suits category pages and search engines. In the browser the page takes over without fetching anything again, until the visitor types or ticks. Pass `highlight: true` when the page shows Highlights, so their marks come with it.
 
   ```tsx
@@ -46,173 +122,53 @@
 
   The entries with components are marked as client modules, so Next.js's App Router can render them from a server component; `/core` is not, so the server can call it.
 
-## 4.0.0-beta.7
-
-### Minor Changes
-
-- 81c86e5: AutoFilters puts a list of numbers in their own order: decades read 1970, 1980, 1990 rather than by how many records each holds. Text lists still show the values with the most records first. On a field where each record holds one value, such as a decade or a country, ticking two values now finds records with either of them. A field that holds several values per record, such as genres, still finds records with every value ticked. Three new display settings change this per field, or for every list with `valueDisplay`: `sort` ('count', 'alphabetical' or 'numeric'), `match` ('all' or 'any') and `keepOrder`, which keeps the values in the order they first came in. The category menu takes `sort: 'alphabetical'`. A switch panel now starts folded when it is set to. The same settings are in the console's Filter panels tab.
+- 752a067: Snippets of long texts. `<Snippet result={result} field="description" />` shows about 30 words of a long field, cut where the search's words sit closest together, with them marked as `Highlight` marks them and "…" where the text is cut. It starts at a sentence when one starts nearby, and shows the text's beginning when nothing in it matched. `words` sets the length. In both looks, with `useSnippet` for a page that draws its own, and `snippetParts` in `/core`.
 - 6d7c2fc: The search field can hold the sort order. With `showSort`, a quiet button at the end of SearchInput says what the results are ordered by, "Relevance" or a field with its direction, and opens the choices: Relevance, then each sortable field from lowest or highest first. Pass `sortOptions` to offer your own choices with your own labels, such as "Newest first". It is in both looks, and it takes the place of a Sort by panel among the filters.
+- 1feb6a4: Records whose keys are text, such as SKUs or ISBNs, are looked up and reported by their key. Each result carries `key`, the key as the data writes it, beside `documentKey`, and selects, conversions and the assistant's picks are sent by it. `convertResult` takes the key as text as well as the number. A dataset with number keys works exactly as before. Needs Indx 2.0.
 - 41716f4: A filter over tens of thousands of values, such as a film's cast or a shop's brands, no longer slows every search. With `valuesOnDemand`, ValueFilterPanel's values are not counted in the page's searches: the panel asks the server for its own, the commonest few in the current search and whatever the visitor types in its search field, counted in that search. What is ticked stays at the top. AutoFilters turns this on by itself for a text field with more values than it lists. `limit={0}`, or `shown: 0` in a display setting, lists no values before the visitor types: the panel is its search field and what is ticked. The console's Filter panels tab offers the same, as 0 values listed.
+- 0240f2b: A sort the visitor picks now orders the list by that field. Choose "Price: low to high" and the matching products come cheapest first, with exact matches above those found with a typo. Your boost rules no longer decide the order before the field does; bury rules still apply, so sold-out items stay at the bottom.
 
-## 4.0.0-beta.6
+  For an order of your own that should stay inside relevance (among equally good matches, the newest first), pass `defaultSort={{ field, ascending }}` to `SearchProvider`. It is used until the visitor picks a sort and is not shown as their choice.
 
-### Major Changes
+  `RankingProxy` has `boostRules` and `buryRules`: send `false` to leave a dataset's stored rules out of one search.
 
-- ec67818: The search field, the filter panels, the result list with its pages, and Search or ask's answer and offer now fit your site out of the box. From the main entry each takes your page's font and text colour, and on a page with a shadcn theme its colours and radius too, with nothing to set up; its styles sit in a layer of their own, so your styles always win. Indx's own look is one import away: `import { ValueFilterPanel } from '@indxsearch/intrface/indx'`, with the same props and behaviour. New `@indxsearch/intrface/parts` gives them as unstyled parts with `useFacetList`, `useSortChoice`, `useActiveFilters`, `useRangeFilter` and `useBucketFilter`, to compose with your own components or Tailwind; each part has a `data-slot` and its state as data attributes, and AI agents can operate it through UI SDK's bridge. `@ui-sdk/core` and `@ui-sdk/react` are now required peer dependencies. With shadcn/ui, draw the list with your own components: each value carries `selected`, `disabled`, `count` and `toggle`, and `useFacetListModel()` gives Show more and the search field; it works with shadcn's Base UI and Radix checkboxes alike. Radios, in the facet list and the sort menu alike, are now one tab stop with the arrow keys choosing, as a radio group should be. `Load more` no longer offers a range that ends before it starts ("Load results 4-3 of 240") when the next batch has yet to be fetched. The compositions (`SearchLayout`, `SearchPage`, `SearchOrAsk`, `AskChat`, `AutoFilters`), `SearchSettingsPanel` and `FilterPanelSkeleton` now come from `@indxsearch/intrface/indx`: the main entry no longer loads systm's styles, which set `--radius` and `--spacing` on the page and changed a Tailwind or shadcn page's spacing and rounding.
-
-### Minor Changes
-
-- df2e119: `ActiveFiltersPanel` names its chips as your filter panels do: "Type: water" rather than "type1: water", a bucket by its name ("Price: Under 50") and a toggle by its field alone ("In stock"). `labels` names a field no panel shows. `layout="row"` gives the chips alone, for a row above the results. A range reads "50 to 150", and the last button reads "Clear all" (`clearLabel`, `title` to change the words).
-- 2f3a105: `AutoFilters` builds the filter column from the dataset: a list for text, a range for numbers, a switch for true and false, and the category menu for the levels you name. Fields that cannot be a useful filter (one value, or hundreds of titles) are left out, and names are made readable from the field names until you give your own with `labels`. The panels stay when a search comes back without facets. `planFilters` and `fieldLabel` in `@indxsearch/intrface/core` give the same plan to pages that draw their own panels. Where the dataset's owner has set its filters in the console (names, order, panels, what is shown), `AutoFilters` shows those instead.
-- 66cf603: AutoFilters lets you choose how each filter looks. A range is up to three layers: a histogram (now off unless you ask for it), the slider and the Min and Max inputs, so a range can be inputs only, a slider only, or a slider over its histogram. A list of values can be checkboxes, radio buttons or a grid of buttons, with how many are shown before "Show more", whether values stay listed when a search no longer holds them, a search field, and the counts. Set it per field with `display`, or for every range or list with `rangeDisplay` and `valueDisplay`. RangeFilterPanel takes `showInputs={false}` for a slider without Min and Max. `rangeControl="slider"` no longer adds the histogram: pass `rangeDisplay={{ histogram: true }}` to keep it.
-- 66cf603: AutoFilters takes `startCollapsed`: `true` starts every panel folded, or name the fields whose panels should start folded. It works beside `openFirst`.
-- 7ae377c: `SearchPerPage` lets visitors choose how many results a page holds (10, 20 or 50 by default, plus your own `maxResults`). A choice searches again from the first page, `SearchResults` with `loadMore={false}` shows a page at the chosen size, and with `routing` the address keeps it as `per=20`. Without React, `state.pageSize` holds the choice and `defaultPageSize` the search's own size.
-- ec67818: New `@indxsearch/intrface/react`: the provider, the hooks and the bindings without any components, for a React page that draws its own search. It brings no styles and does not load `@indxsearch/systm`, so nothing of intrface's look reaches your page. The main entry is unchanged and still has everything, and the package now tells bundlers which files have side effects, so components you do not use can be left out of your bundle.
-- 45c7cc5: The search in the address: with `routing` on `SearchProvider`, the text, filters, order and page are kept in the page's URL, as `?q=shoes&f.brand=Nike&r.price=50..150&sort=-rating&page=2`. Back and Forward step through searches, a reload keeps the visitor's place, and a link opens the same search. Typing is one step in the history, not one per letter, and the page's own parameters are left alone. Without React, `connectRouting(search)` does the same, and a page with its own router uses `routeOf`, `routeToParams`, `routeFromParams` and `applyRoute`.
+- 698efc7: `SearchResults` takes the shape of your records: `<SearchResults<Film> fields={...}>` gives each row's template a `Film` instead of `Record<string, any>`.
 
 ### Patch Changes
 
 - a127e45: Search or ask fits the page it is on. The number beside a result now sits just left of its text whatever padding the page gives the rows (`--result-row-padding`), where a page's own padding could put it under the text, and `SearchResults` takes `showIndex={false}` to leave it out. The assistant's column in `SearchOrAsk` follows the filter panels' look (`--filter-panel-background`, `--filter-panel-radius`, `--filter-panel-padding`), so on a page that restyles them it no longer shows as a dark block beside them. `SearchOrAsk`'s height for the assistant is `--search-or-ask-min-height` (600px by default), for a page that shows it smaller.
-- Updated dependencies [ca34bec]
-- Updated dependencies [a127e45]
-- Updated dependencies [ec67818]
-  - @indxsearch/systm@3.0.0-beta.3
-
-## 4.0.0-beta.5
-
-### Minor Changes
-
-- ef833bd: `<SearchAgent mark>` marks the searches an AI agent's changes cause as an agent's, so your dataset's statistics count them beside the totals and Observr tells them from your visitors' searches. Off by default; a person's change searches unmarked as before. Needs Indx server 6.0.
-- c711a85: New, experimental: `@indxsearch/intrface/agent` makes your search page one AI agents can read and operate, built on UI SDK's agent bridge. Wrap the page in `SearchAgent` and its parts in `AgentSearchText`, `AgentFacet`, `AgentRange`, `AgentSort` and `AgentResults`: an agent then sees the search text, each facet's values with their counts, the order and the results as data, and changes them the way a person does. Hand it to your own assistant with `useSearchAgent()`, or to the visitor's browser agent with `browser`. `allow` decides what an agent may do. A page that does not import it loads none of it; UI SDK is an optional dependency.
-- 4625d04: New bindings for a search page built from components of your own: `useSearchTextBinding()`, `useFacetBinding(field)`, `useRangeBinding(field)`, `useSortBinding()` and `useResultsBinding(title)` each give a controlled component the search as a `value`, an `onValueChange` and its choices as `items`, so UI SDK's, Base UI's or Radix's components search, filter and sort as intrface's own parts do. With UI SDK's components inside `SearchAgent`, agents can use them too.
-- 1e4c371: New `@indxsearch/intrface/core`: the search without React. `createSearch` holds what a search page holds, the text, the filters, the order and the results, and knows when to search and which answer to keep, so you can build an Indx search in Vue, Svelte or a plain page and get the same behaviour intrface's components have. Subscribe to it, render its snapshot, and call its actions. It imports no React and no styles. `SearchProvider` now runs on it, and nothing changes for a React page.
-- 1e4c371: New `HierarchicalFilterPanel`: a category menu over one field per level, like InstantSearch's hierarchical menu. Choosing a category filters the search to it and opens its children; choosing it again goes back to its parent. Every level along the way keeps its other categories with their counts, so visitors can move sideways as well as down. Each level can hold its own name, or the whole path with a `separator` such as `" > "`. Taking a level away in the active filters takes the levels below it too. The search behind it is in `@indxsearch/intrface/core` as `setHierarchy`, so it works without React as well.
-- 1e4c371: New `SearchPagination`: numbered pages for the result list. Each page fetches only its own records, so moving between pages is quick, and the count and filters stay as they are. A new search, filter or sort goes back to the first page. Pages stop at 5,000 results, and the last page says so when there are more. `SearchResults` takes `loadMore={false}` for pages that use numbered pages instead of Load more. Without React, `setPage` and `pageCount` are in `@indxsearch/intrface/core`. The number beside each result is now its place in the whole list, counted from 1, so page 3 of 20 starts at 41.
-- 754ce42: New `SearchLayout`: put a search page together from intrface's parts, in one of three recipes. `component` for a search inside another page (on a systm Base, the filters on the right), `page` for a search page of its own (no background, the filters on the left) and `micro` for a search box in a site's header (its results in a panel under the field, with "See all"). Each area takes intrface's parts or your own, and each recipe draws filter panels and result rows for its ground. The filters fold behind a Filters button on narrow screens.
-- 1feb6a4: Records whose keys are text, such as SKUs or ISBNs, are looked up and reported by their key. Each result carries `key`, the key as the data writes it, beside `documentKey`, and selects, conversions and the assistant's picks are sent by it. `convertResult` takes the key as text as well as the number. A dataset with number keys works exactly as before. Needs Indx server 6.0.
-
-### Patch Changes
-
-- 8ceb7ef: A result row takes its inset, its divider and its chips' background from CSS custom properties (`--result-row-padding`, `--result-row-divider`, `--result-chip-background`), so on a plain page the rows divide visibly and line up with the search field. Unset, they look as before.
-- Updated dependencies [8ceb7ef]
-- Updated dependencies [1e4c371]
-- Updated dependencies [1feb6a4]
-  - @indxsearch/systm@2.25.0-beta.2
-  - @indxsearch/indx-types@4.0.0-beta.3
-
-## 4.0.0-beta.4
-
-### Minor Changes
-
-- 6c1ae26: Facet counts now follow typing instead of waiting for a pause. While the visitor types, one search for the counts alone is always on its way, and the next goes as soon as it lands, so the filter panels move with the text a round trip behind. The results never wait for it. `facetTiming="debounce"` on `SearchProvider` keeps the earlier behaviour, one search with facets once typing pauses, for a page that wants fewer requests.
-
-## 4.0.0-beta.3
-
-### Minor Changes
-
-- b74e040: New `AskChat`: Search or ask as a support chat, for a help or docs site. A launcher in the page's corner opens a chat window over it, with an intro and example questions, then the conversation with follow-ups. The answer cites the articles it read, and `actions` adds your own ways on, such as "Talk to a person". Escape closes it, and the conversation is kept for when it opens again.
-- 4e13349: New `useAskFlow`: what happens on a search page around Search or ask's answer, in one hook. Asking turns the page to the answer, and the page waits for the assistant, then for your search with the filters it read, until the list has settled, so the question's own list does not flash first. Typing hands the field back to the search, a proactive start leaves the page as the visitor has it, and Clear takes off an order the assistant put on. Spread `inputProps` on `SearchInput` and `panelProps` on `AskPanel`. `SearchInput` gains `onClear`.
-- b1c0c4e: Search or ask's offer has two surfaces, each with one job. `SearchInput`'s Ask is the door: a quiet button wherever the dataset's mode allows asking, with the same words every time. The new `AskOffer`, a row for above the results, appears only when there is something to say: the sure offer, an early hint, or Thinking before a proactive answer. It no longer repeats what was typed, and the sure offer says what the judge read: a question, something not among the results, or a description to explore. Its words are yours through `words`, which is given what the row is about to say. Enter now asks on the sure offer only and otherwise searches, in every mode. `askOffer="door"` is for a page that draws `AskOffer`; `askOffer="below"` and `QuickAnswer` are deprecated.
-- a6dcf78: A value ticked from a `ValueFilterPanel`'s own search field is now reported to the dataset's statistics with the search the tick makes: the field, the value and what was typed, and whether the value came from the closest matches rather than an exact one. Statistics show it as a step of the visit in Journeys. `toggleFilter` takes the pick as an optional fourth argument for panels of your own. Nothing is sent for what is typed into a facet without a pick. Needs Indx server 6.0; an older server ignores it.
-- 7c0f997: `useSearchOrAsk` says what each surface of Search or ask's offer should show, so a page drawing its own can follow the same rules: `door` (a quiet Ask in the field, wherever asking is allowed), `offerRow` (the row above the results, only when there is something to say: the early hint, the sure offer, or Thinking before a proactive answer), `offerKind` (what the sure offer can say: a question, what was asked about not being among the results, or a description to find matches for) and `enterAsks` (Enter asks on the sure offer only). `quick` and `askAnytime` are deprecated, and the components use the new fields.
-- 1cabfa6: New `SearchOrAsk`: Search or ask as a search component. It holds the field with its quiet Ask, `AskOffer` above the results, and beside them a column that two buttons switch between your filters and the assistant, while the list becomes what the assistant found. The wait after asking, an empty assistant with example questions, and a narrow screen are handled. Set the words with `words` and `labels`.
-- 90b27a9: New `SearchPage`: Search or ask as a whole search page. A title, your filters on the left, and the search field and results on the right, with no background so it sits on your page as part of it. Asking switches the page to ask mode: the conversation takes the full width with the assistant's picks under it, and Back to search returns the page with the question in the field. `AskPanel` gets `showSearched`, to leave out what an answer searched with when the page shows it elsewhere.
-- 4238951: `ValueFilterPanel` gets a search field at the top of the panel for a field with thousands of values: actors, authors, brands. What a visitor types is matched on the server with Indx's own matching, typos and word starts included, and the matching values are listed with their counts in the current search, the most first. Ticked values stay at the top, and when nothing in the results matches, the panel says whether other records hold it. `searchable` is `'auto'` by default, which shows the field from 50 values; set it to `true` or `false` to decide yourself, and `searchPlaceholder` to word it. Needs Indx server 6.0 (`facets/{field}/search`); against an older server the field matches among the values the panel holds.
-
-### Patch Changes
-
 - d92d079: The search field at the top of a long facet is a plain micro search field again, without the filled background.
-- Updated dependencies [fff9a3e]
-- Updated dependencies [f231695]
-  - @indxsearch/systm@2.25.0-beta.1
-
-## 4.0.0-beta.2
-
-### Minor Changes
-
-- 2017916: `useAsk()` gives each of the assistant's steps as its parts too, in `stepDetails`: what kind of step it is (`read`, `search` or `pick`), what a search searched with and how many it found, and how many records were picked. Show the steps in your page's own language and words, rather than the English sentence in `steps`.
-
-## 4.0.0-beta.1
-
-### Major Changes
-
-- 867e6a3: `removeDuplicates` is gone from `SearchProvider` and the search settings, and searches no longer send it: the server never acted on it. To show one row per title or per work, use the server's `collapseBy`.
-
-## 4.0.0-beta.0
-
-### Major Changes
-
-- 1d26629: Search or ask searches what the visitor types. The Ask phrases are gone: the list is no longer rewritten while a question is typed, and the invitation comes from the judge, which reads a question from its first word in any language. `stripAskPhrases` and the `AskPhrases` type are no longer exported.
-- 14cca8a: A page sends only what it sets, so a dataset's query parameters decide the rest (6.0). The provider's
-  `mode` is left out unless the page sets it (the dataset's mode, else EditDistance), and
-  `setSearchSettings({ match: undefined })` (or `candidates`, `ranking`) hands a whole part back to the
-  dataset. The settings panel shows the dataset's values where the page sets none, from
-  `query-parameters`' `effective`. While the offer to ask is strong, the page's searches take
-  `STRICT_MATCH` (`tolerance: Exact`, `typingPrefixFrom: 0`, `joinedWords: false`; was
-  `STRICT_COVERAGE`), and `visibleResults` takes the count of records counted where it took the
-  truncation index.
-- a394c82: The 6.0 wire: a query in three parts. `QueryProxy` takes `mode` (`SearchMode`: `EditDistance`,
-  the default, or `Bm25f`; whether the records are reranked by Coverage is `ranking.rerank`, on by
-  default) and three parts, `match` (`MatchSetup`: tolerance, rungs, the word being
-  typed), `candidates` (`CandidateSetup`: `candidatesPerRow`, `maxCandidates`, `fallback`, `rest`) and
-  `ranking` (`RankingProxy`: the blend, field weights and boosts, `boosts` and `buries`).
-  `enableCoverage`, `coverageDepth`, `coverageSetup` and the `CoverageSetup` and `CloudQuery` types are
-  gone. Enums are strings, by name, as the server now sends and reads them (`BoostStrength.Med`, was
-  `Medium`). `Result` loses `truncationIndex` and `truncationScore` and has `toleranceCounts`,
-  `countedTolerance`, `count`, `ranked`, `isFallback`, `reason` and `systemState` (`toleranceCounts.rest`
-  with `candidates.rest`). The provider's `countedTotal` is the result's `count`. `FieldProxy` follows the
-  server's: `wordMatching` in place of `searchable`, and `tolerance` (`Exact`, `OneEdit`,
-  `TwoEdits`) in place of `coverageStrictness`, whose `None` is a `rerankWeight` of 0; the
-  `CoverageStrictness` enum is gone. Coverage is called reranking: `enableMatchReport`,
-  `matchReport` (`MatchReport`) and a field's `rerankWeight` in place of `enableCoverageReport`,
-  `coverageReport` and `coverageWeight`.
-
-  The settings panel shows the mode and a rerank switch. The intrface provider takes `mode`, `match`, `candidates` and `ranking` in place of
-  `enableCoverage`, `coverageDepth` (now `candidates.maxCandidates`) and `initialCoverageSetup`;
-  `SearchSettings` holds the same, and `setSearchSettings` merges a part member by member. The state's
-  `truncationIndex` is `countedTotal`, the records the search counted, with `isFallback` beside it.
-  Needs a 6.0 server.
-
-- 3b0b1fd: Search or ask follows each of its five modes as the 6.0 server defines them.
-
-  - The list under an offer is never cut. With the server's "strong matches only" gone, the cut emptied the list under most questions. `cutResults`, `cutRule`, `visibleResults`, `DEFAULT_CUT`, `CutRule` and `SCORE_SCALE` are removed.
-  - `SearchResults` dims the list, with a line above it, when the judge reads what is asked about as not in the results (`found` below `thresholds.found`). The hook's state has `found` and `notFound`; `notFoundLabel` words the line.
-  - While asking is held, nothing is offered in any mode: no Ask button in open, no hint in inviting, no answer starting in proactive, and Enter searches. That is when the model provider refuses answers (reason `paused`) or the dataset's calls for today are spent. The state says so as `held`.
-  - `AskPanel` tells a refusal apart: a proactive start the server refuses shows nothing, a spent budget says asking is back tomorrow, and asking that is not on here gets a sentence for the visitor rather than the server's text for the owner.
-  - An intent answering 404 (the dataset does not show Search or ask) turns the hook off, as a 409 does.
-  - `SearchOrAskMode` and `pageMode` are exported. The hook's `mode` doc now says what it does: a page's `proactive` is `inviting` where the dataset is not proactive.
-  - `setSearchRewrite`, the Ask phrases' hook into the provider, is gone; the provider's `searchTextOf` stays.
-  - `QuickAnswer` shows the plain Ask of open, inviting and proactive (a new `ask` quick state, `labels.ask`), so a page that puts the offer in a row of its own keeps the Ask that those modes always have. `SearchInput`'s chip reads the same state.
-
-- 75714b7: On a catalogue, the assistant's picks are the result list while the conversation is open, with nothing for the page to wire. The answer chooses the records that answer the visitor by reading them, best first, each with why. `AskPanel` puts them on the `SearchProvider` (`picks`, `showPicks`); `SearchResults` lists them in place of the search, numbered as the answer cites them, with the reason under each row, and a way back ("Show the search instead", or "Show all 45 found" when the picks came with a search); `SearchInput` drops its Nearest and No results chips, which are about the search. Typing, Clear, a new conversation or the panel going gives the list back. A proactive answer leaves the list alone. `AskPanel`'s `onPicks` reports them and `listPicks={false}` keeps them in the panel; `SearchResults` takes `picks` and `onShowSearch` to override. A pick opened is reported against the answer, and a follow-up sends the picks as what the last turn showed (`AskTurn.shown.picks`). New types `AskPick`, `AskPicks`.
-
-### Minor Changes
-
-- 0b3925e: `filters/combine` takes a list. `CombinedFilterProxy` is `{ filters: FilterProxy[], useAndOperation }`
-  in place of `{ a, b, useAndOperation }`, and the server makes one filter of the whole list. The
-  intrface sends one combine per field and one for the whole selection, where it sent one per pair:
-  three values on one field were two requests and are one. Needs a server with the list form.
-- 496a2dc: The search state keeps the rest of what a 6.0 search says about itself: `toleranceCounts` (the
-  counted records by typo level, for "140 results, 45 with a typo"), `countedTolerance`, `ranked`,
-  `reranked` and `fill`, beside `countedTotal` and `isFallback`.
-
-### Patch Changes
-
+- bd39ebd: A search the server refuses, such as one asking for distinct on a field the dataset cannot use, now shows as an error with the server's reason instead of an empty "No results".
+- 8ceb7ef: A result row takes its inset, its divider and its chips' background from CSS custom properties (`--result-row-padding`, `--result-row-divider`, `--result-chip-background`), so on a plain page the rows divide visibly and line up with the search field. Unset, they look as before.
 - 342e1a4: A search asks the server to send the records with its answer, so each search is one call instead of a search followed by a lookup. A server that does not send them yet is asked for them as before.
 - 2c89d15: Search or ask offers to answer once the question is whole. While a question is still being typed ("which school is"), the visitor sees the invitation, and the offer to answer follows when the rest is there.
-- Updated dependencies [c4f1ecb]
+- Updated dependencies [c53c26f]
 - Updated dependencies [0b3925e]
 - Updated dependencies [a880596]
-- Updated dependencies [c3d895c]
+- Updated dependencies [1a01c50]
+- Updated dependencies [c69363a]
 - Updated dependencies [9085f78]
 - Updated dependencies [a394c82]
 - Updated dependencies [1ba5cc7]
 - Updated dependencies [c4ff027]
-- Updated dependencies [9bd6669]
+- Updated dependencies [c53c26f]
+- Updated dependencies [0240f2b]
+- Updated dependencies [ca34bec]
 - Updated dependencies [4829cc7]
+- Updated dependencies [a127e45]
+- Updated dependencies [fff9a3e]
+- Updated dependencies [8ceb7ef]
+- Updated dependencies [1e4c371]
+- Updated dependencies [ec67818]
+- Updated dependencies [f231695]
+- Updated dependencies [4b9a6b0]
+- Updated dependencies [f289c8f]
+- Updated dependencies [be3b894]
+- Updated dependencies [3e4b1d4]
+- Updated dependencies [1feb6a4]
 - Updated dependencies [496a2dc]
-  - @indxsearch/systm@2.25.0-beta.0
-  - @indxsearch/indx-types@4.0.0-beta.0
+  - @indxsearch/systm@3.0.0
+  - @indxsearch/types@4.0.0
 
 ## 3.15.1
 

@@ -1,24 +1,6 @@
 # Changelog
 
-## 4.0.0-beta.3
-
-### Minor Changes
-
-- 1feb6a4: `key` on search results, match reports and vector results: the record's key as text, for datasets whose keys are text.
-
-## 4.0.0-beta.2
-
-### Minor Changes
-
-- Types for one search per keystroke: `GroupedSearchRequest`, `SearchGroup` and `GroupedSearchResult` for `search/groups` (one text answered in named sections, each with its own filter, rows and count), `MultiSearchQuery` for a `search/multi` search that says for itself whether it counts in the statistics, and `includeFields` on `QueryProxy` to get only the record fields a page shows. Also on `QueryProxy`: `collapseBy` (one record per value of a field, such as one row per title), `counts` (named counts in the same search, read from the result's `counts`), and `facetSelections` and `facetRanges` (facets that leave out their own selection, for OR within a facet group). `removeDuplicates` is gone: the server never acted on it.
-
-## 4.0.0-beta.1
-
-### Minor Changes
-
-- Loads in plain Node, Vitest and anything else that resolves by the ESM rules: the build now imports its own files with their extensions, so the enums (`SearchMode`, `Tolerance`, `SystemState` …) work at runtime, not only under a bundler. And the rest of the 6.0 server's search is typed: `offset`, `facetFields`, `facetValueLimit` and `includeDocuments` on `QueryProxy`; `documents` (typed with a generic, `Result<Book>`), `facetStats` and `cold` on `Result`; `MultiSearchAnswer` for `search/multi`; and cold storage's `ColdWrite`, `ColdBatchItem`, `ColdBatchOutcome` and `ColdView`.
-
-## 4.0.0-beta.0
+## 4.0.0
 
 ### Major Changes
 
@@ -26,7 +8,7 @@
   in place of `{ a, b, useAndOperation }`, and the server makes one filter of the whole list. The
   intrface sends one combine per field and one for the whole selection, where it sent one per pair:
   three values on one field were two requests and are one. Needs a server with the list form.
-- a394c82: The 6.0 wire: a query in three parts. `QueryProxy` takes `mode` (`SearchMode`: `EditDistance`,
+- a394c82: Indx 2.0's search: a query in three parts. `QueryProxy` takes `mode` (`SearchMode`: `EditDistance`,
   the default, or `Bm25f`; whether the records are reranked by Coverage is `ranking.rerank`, on by
   default) and three parts, `match` (`MatchSetup`: tolerance, rungs, the word being
   typed), `candidates` (`CandidateSetup`: `candidatesPerRow`, `maxCandidates`, `fallback`, `rest`) and
@@ -46,9 +28,10 @@
   `enableCoverage`, `coverageDepth` (now `candidates.maxCandidates`) and `initialCoverageSetup`;
   `SearchSettings` holds the same, and `setSearchSettings` merges a part member by member. The state's
   `truncationIndex` is `countedTotal`, the records the search counted, with `isFallback` beside it.
-  Needs a 6.0 server.
+  Needs Indx 2.0.
 
-- 496a2dc: The rest of the 6.0 server's requests and answers: `InFilterProxy`, `PositionFilterProxy`,
+- 3e4b1d4: The package is now `@indxsearch/types` (it was `@indxsearch/indx-types`), so the three packages share one naming pattern beside `@indxsearch/intrface` and `@indxsearch/systm`. Install `@indxsearch/types` and change your imports from `@indxsearch/indx-types` to `@indxsearch/types`; the types are the same.
+- 496a2dc: The rest of Indx 2.0's requests and answers: `InFilterProxy`, `PositionFilterProxy`,
   `FilterExpressionProxy` with `FilterExpressionResultProxy` and `FilterExpressionErrorDetail`, the
   saved `BoostRule` and `BuryRule` (`RuleCondition`), a dataset's `DatasetQueryParameters` and
   `QueryParametersResponse`, and field profiles (`FieldProfile`, `FieldProfileView`,
@@ -65,6 +48,16 @@
 - 9085f78: `QueryProxy.measureFit` and `QueryFitResult`: a search can also say how well its results explain the
   text (`explainedShare`, `unexplainedShare`, `explainedWords`, `unexplainedWords`), for telling a
   search from a question.
+- 0240f2b: A sort the visitor picks now orders the list by that field. Choose "Price: low to high" and the matching products come cheapest first, with exact matches above those found with a typo. Your boost rules no longer decide the order before the field does; bury rules still apply, so sold-out items stay at the bottom.
+
+  For an order of your own that should stay inside relevance (among equally good matches, the newest first), pass `defaultSort={{ field, ascending }}` to `SearchProvider`. It is used until the visitor picks a sort and is not shown as their choice.
+
+  `RankingProxy` has `boostRules` and `buryRules`: send `false` to leave a dataset's stored rules out of one search.
+
+- 4b9a6b0: `SearchMode.Exact`: every word as it is written, the word being typed also by its start, with no typos, synonyms or fallback.
+- f289c8f: Types for one search per keystroke: `GroupedSearchRequest`, `SearchGroup` and `GroupedSearchResult` for `search/groups` (one text answered in named sections, each with its own filter, rows and count), `MultiSearchQuery` for a `search/multi` search that says for itself whether it counts in the statistics, and `includeFields` on `QueryProxy` to get only the record fields a page shows. Also on `QueryProxy`: `collapseBy` (one record per value of a field, such as one row per title), `counts` (named counts in the same search, read from the result's `counts`), and `facetSelections` and `facetRanges` (facets that leave out their own selection, for OR within a facet group). `removeDuplicates` is gone: the server never acted on it.
+- be3b894: Loads in plain Node, Vitest and anything else that resolves by the ESM rules: the build now imports its own files with their extensions, so the enums (`SearchMode`, `Tolerance`, `SystemState` …) work at runtime, not only under a bundler. And the rest of Indx 2.0's search is typed: `offset`, `facetFields`, `facetValueLimit` and `includeDocuments` on `QueryProxy`; `documents` (typed with a generic, `Result<Book>`), `facetStats` and `cold` on `Result`; `MultiSearchAnswer` for `search/multi`; and cold storage's `ColdWrite`, `ColdBatchItem`, `ColdBatchOutcome` and `ColdView`.
+- 1feb6a4: `key` on search results, match reports and vector results: the record's key as text, for datasets whose keys are text.
 
 ## 3.1.0
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.0.0-beta.3
+## 3.0.0
 
 ### Major Changes
 
@@ -11,47 +11,30 @@
 
 ### Minor Changes
 
-- ca34bec: `SortableList`: a list people put in order by dragging each item by its grip, or with the grip and the arrow keys. A line shows where an item lands and the move cursor stays for the whole drag, with a mouse or a finger. The fields inside an item stay fields, since only the grip drags. `moveButtons` adds Move up and Move down after each item, and every move is read out to screen readers. `moveItem` gives the new order for lists kept elsewhere.
-
-### Patch Changes
-
-- a127e45: `ChatLauncher` with `contained` fits the box it is in: the launcher 12px in from its corner and the window above it taking the height that is left, at most 560px. A box less tall than the window cut off its top before.
-
-## 2.25.0-beta.2
-
-### Minor Changes
-
-- 1e4c371: New `Pagination`: previous, the first and last pages, the current page with its neighbours, and next. The current page is marked as a current tab is. Controlled with `page`, `pageCount` and `onPageChange`, in micro and default sizes.
-
-### Patch Changes
-
-- 8ceb7ef: `FilterPanelBase` takes its background, padding, radius, the gap below it and an optional divider from CSS custom properties (`--filter-panel-background`, `--filter-panel-padding`, `--filter-panel-radius`, `--filter-panel-gap`, `--filter-panel-divider`), so a layout can draw filter panels as sections on a plain page rather than cards. Unset, they look as before.
-
-## 2.25.0-beta.1
-
-### Minor Changes
-
-- fff9a3e: New `ChatLauncher` in the Chat family: a launcher button in a corner of the page and a chat window over it, which the launcher opens and closes, with the page usable beside it. You give it the content: a thread and a `Composer`, or intrface's `AskChat`. It has a title, header actions and a footer for your own ways on. Escape closes it, and its content stays while it is closed. Put it in the window's corner, or `contained` inside a box of yours.
-- f231695: `SearchField` gets `filled`: the field in the grey of a checkbox, with no line, for a search inside a panel, such as a long facet's own search field.
-
-## 2.25.0-beta.0
-
-### Minor Changes
-
-- c4f1ecb: Chip can be a toggle: with `onClick` it is a button, and `selected` shows it picked.
+- c53c26f: Chip can be a toggle: with `onClick` it is a button, and `selected` shows it picked.
 - a880596: HistogramRange: a range over a number field's values, picked by dragging across their histogram
   or typed in the from and to fields under it.
-- c3d895c: InputField has a `ghost` variant: no border until it is hovered or focused, for a value that sits
+- 1a01c50: InputField has a `ghost` variant: no border until it is hovered or focused, for a value that sits
   inline, such as a number beside its slider.
+- c69363a: Installing `@indxsearch/intrface` now brings only what its main entry uses. `@indxsearch/systm` and `@indxsearch/pixl` are optional peers, needed only for Indx's own look (`@indxsearch/intrface/indx`): add them to your project when you use it. React is optional too, so a page built on `@indxsearch/intrface/core` alone needs no React. UI SDK, which the components are built on, is still installed with intrface.
+
+  systm is now open source under the Apache License 2.0, as intrface and the types are: use it, change it and style it as your own, in commercial work too. The Indx name and marks stay Indx's (TRADEMARKS.md).
+
 - 1ba5cc7: Sidebar: `railFooter`, what the foot shows when the column is folded to a rail (the footer is hidden there), such as a small progress ring.
-- 9bd6669: SliderField: a slider and the number it holds, side by side. The slider moves in its steps; the
+- c53c26f: SliderField: a slider and the number it holds, side by side. The slider moves in its steps; the
   number takes any value, typed or stepped with the arrow keys. The InputField `ghost` variant now
   shows its border only while it is edited, and a ghost button's tint when hovered.
+- ca34bec: `SortableList`: a list people put in order by dragging each item by its grip, or with the grip and the arrow keys. A line shows where an item lands and the move cursor stays for the whole drag, with a mouse or a finger. The fields inside an item stay fields, since only the grip drags. `moveButtons` adds Move up and Move down after each item, and every move is read out to screen readers. `moveItem` gives the new order for lists kept elsewhere.
 - 4829cc7: StepProgress: progress through steps in parts, a thin bar per part as wide as its share of the steps and filled by its own steps done, with optional labels. A part of one step is a plain stepper.
+- fff9a3e: New `ChatLauncher` in the Chat family: a launcher button in a corner of the page and a chat window over it, which the launcher opens and closes, with the page usable beside it. You give it the content: a thread and a `Composer`, or intrface's `AskChat`. It has a title, header actions and a footer for your own ways on. Escape closes it, and its content stays while it is closed. Put it in the window's corner, or `contained` inside a box of yours.
+- 1e4c371: New `Pagination`: previous, the first and last pages, the current page with its neighbours, and next. The current page is marked as a current tab is. Controlled with `page`, `pageCount` and `onPageChange`, in micro and default sizes.
+- f231695: `SearchField` gets `filled`: the field in the grey of a checkbox, with no line, for a search inside a panel, such as a long facet's own search field.
 
 ### Patch Changes
 
 - c4ff027: A disabled `Slider` shows as the other disabled controls do: the whole slider dimmed, with its thumb still visible against the fill.
+- a127e45: `ChatLauncher` with `contained` fits the box it is in: the launcher 12px in from its corner and the window above it taking the height that is left, at most 560px. A box less tall than the window cut off its top before.
+- 8ceb7ef: `FilterPanelBase` takes its background, padding, radius, the gap below it and an optional divider from CSS custom properties (`--filter-panel-background`, `--filter-panel-padding`, `--filter-panel-radius`, `--filter-panel-gap`, `--filter-panel-divider`), so a layout can draw filter panels as sections on a plain page rather than cards. Unset, they look as before.
 
 ## 2.24.0
 
