@@ -411,7 +411,7 @@ export function useSearchOrAsk(options: UseSearchOrAskOptions = {}): SearchOrAsk
     : hinted ? 'hint'
     : m === 'open' || sweeps ? 'ask'
     : 'none';
-  // One value per surface (16 Nov 2026, Notes/search-or-ask-kit-plan-2026-11-16.md): the row has
+  // One value per surface (16 Nov 2026): the row has
   // something to say, or nothing; the door is there wherever asking is allowed.
   const sure = stands && state.offer === 'strong';
   const offerRow: OfferRow = !text ? 'none'

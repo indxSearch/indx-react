@@ -57,7 +57,7 @@ export interface SearchPageProps {
 }
 
 /**
- * Search or ask as a search page (16 Nov 2026, Notes/search-or-ask-kit-plan-2026-11-16.md): the page
+ * Search or ask as a search page (16 Nov 2026): the page
  * is the frame, no background. Searching, it is a title over two columns: the filters on the left, the
  * search field and the results on the right, the field never wider than the results, and the offer to
  * ask above the results. Asking switches the page to ask mode: the field and the filters step aside,

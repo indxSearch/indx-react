@@ -3,7 +3,7 @@ import { createChange, definePrimitive } from '@ui-sdk/core';
 import { usePart, usePrimitive } from '@ui-sdk/react/primitive';
 import { useFacetBinding, useRangeBinding, useResultsBinding, useSearchTextBinding, useSortBinding } from '../hooks/useBindings';
 
-// intrface's parts as UI SDK primitives (25 Nov 2026, Notes/intrface-agent-plan-2026-11-25.md). Each
+// intrface's parts as UI SDK primitives (25 Nov 2026). Each
 // wraps a part of the page and maps the search state SearchProvider already has, so an agent reads
 // and sets it through UI SDK's bridge. The parts keep their look: the wrapper is a plain element
 // around them, and what it adds is the binding.

@@ -108,7 +108,7 @@ function Working({ text }: { text: string }) {
 }
 
 /**
- * Search or ask as a search component (16 Nov 2026, Notes/search-or-ask-kit-plan-2026-11-16.md): the
+ * Search or ask as a search component (16 Nov 2026): the
  * field with its quiet Ask, the offer above the results, and beside them a column that two buttons
  * switch between the filters and the assistant. The conversation stays in the column while the list
  * becomes what the assistant found, so the answer and the records are side by side, and going back to

@@ -15,7 +15,7 @@ const datasets = ['pokedex', 'ecom', 'groceries', 'recipes', 'IndxDocsChunks', '
 export default function ComboboxPage() {
   const [field, setField] = useState('type1');
   const [dataset, setDataset] = useState('');
-  const [team, setTeam] = useState('indx-intern');
+  const [team, setTeam] = useState('my-team');
   return (
     <main className={styles.main}>
       <div className={styles.section}>
@@ -44,7 +44,7 @@ export default function ComboboxPage() {
         <h2 className={styles.heading}>Micro</h2>
         <div className={styles.fieldNarrow}>
           <Combobox size="micro" aria-label="Team" value={team} onValueChange={setTeam}
-                    options={['indx-intern', 'acme', 'globex', 'demo'].map(t => ({ label: t, value: t, icon: <Users /> }))} />
+                    options={['my-team', 'acme', 'globex', 'demo'].map(t => ({ label: t, value: t, icon: <Users /> }))} />
         </div>
       </div>
     </main>

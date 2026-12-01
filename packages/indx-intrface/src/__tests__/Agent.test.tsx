@@ -21,7 +21,7 @@ const DS_BASE = 'http://localhost/api/teams/team/datasets/test';
 globalThis.ResizeObserver ??= class { observe() {} unobserve() {} disconnect() {} } as unknown as typeof ResizeObserver;
 
 // UI SDK checks at once that a change took, which React does not do inside testing-library's act():
-// the agent's calls run outside it, as in a browser (Notes/intrface-agent-plan-2026-11-25.md).
+// the agent's calls run outside it, as in a browser.
 afterEach(() => { (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true; });
 async function asAgent<T>(run: () => Promise<T>): Promise<T> {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
@@ -100,7 +100,7 @@ describe('intrface for agents', () => {
     await waitFor(() => expect(selected).toMatchObject({ position: 1 }));
   });
 
-  // Step 4 (Gyldendal's case): a page of UI SDK's own components, wired with intrface's bindings and
+  // Step 4: a page of UI SDK's own components, wired with intrface's bindings and
   // no Agent wrappers. UI SDK's components are an agent's already; the bindings give them the search.
   it('UI SDK\'s own components, wired with the bindings, search and filter for an agent', async () => {
     function OwnPage({ onBridge }: { onBridge: (b: SearchAgentBridge) => void }) {

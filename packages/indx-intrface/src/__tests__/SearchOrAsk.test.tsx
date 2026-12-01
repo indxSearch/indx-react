@@ -996,7 +996,7 @@ describe('modes', () => {
 });
 
 describe('the surfaces: door, offerRow, offerKind, enterAsks', () => {
-  // The offers mockup's table (Notes/search-or-ask-kit-plan-2026-11-16.md): the door is a quiet Ask
+  // The offers mockup's table: the door is a quiet Ask
   // wherever asking is allowed, the row only when there is something to say, Enter only on the sure
   // offer. Three readings: nothing to say, a maybe (between invite and strong), sure and finished.
   const READINGS = { synonyms: 0.05, 'add synonyms': 0.5, 'how do I add synonyms': 0.8 };

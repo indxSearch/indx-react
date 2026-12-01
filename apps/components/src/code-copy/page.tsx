@@ -20,9 +20,9 @@ export default function CodeCopyPage() {
         <div className={styles.stateLabel}><div className={styles.stateTitle}>A command</div></div>
         <div className={styles.cell}><CodeCopy code="npm install @indxsearch/intrface" /></div>
         <div className={styles.stateLabel}><div className={styles.stateTitle}>A URL</div></div>
-        <div className={styles.cell}><CodeCopy code="https://localhost:5001/api/teams/indx-intern/datasets/pokedex/search" /></div>
+        <div className={styles.cell}><CodeCopy code="https://localhost:5001/api/teams/my-team/datasets/pokedex/search" /></div>
         <div className={styles.stateLabel}><div className={styles.stateTitle}>Longer than the column</div><div className={styles.stateWhen}>How it wraps or scrolls.</div></div>
-        <div className={styles.cell}><CodeCopy code="curl -X POST https://localhost:5001/api/teams/indx-intern/datasets/pokedex/search -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example' -d '{&quot;text&quot;:&quot;pikachu&quot;}'" /></div>
+        <div className={styles.cell}><CodeCopy code="curl -X POST https://localhost:5001/api/teams/my-team/datasets/pokedex/search -H 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.example' -d '{&quot;text&quot;:&quot;pikachu&quot;}'" /></div>
       </div>
     </main>
   );

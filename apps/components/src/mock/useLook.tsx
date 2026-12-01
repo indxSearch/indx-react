@@ -1,7 +1,7 @@
 // The look switch for intrface's showcases (27 Nov 2026): Indx's own, @indxsearch/intrface/indx, and the
 // neutral look, intrface's main entry. A page picks its component by `look`. A third choice, the neutral
 // look under a mock shadcn theme, went on 28 Nov: it never looked fully like shadcn, and a real shadcn
-// app was tested instead (Notes/intrface-looks).
+// app was tested instead.
 import { createContext, useContext, useState, type ComponentType } from 'react';
 import { SegmentedControl } from '@indxsearch/systm';
 

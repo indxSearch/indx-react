@@ -174,7 +174,7 @@ function Swatch({ color, theme, surface = LEVELS[theme ?? 'dark'][0], strength, 
 const DATASETS = [
   { name: 'ecom', records: '412,880', state: 'Ready', mem: [380, 210, 64, 0] },
   { name: 'tmdb23k', records: '23,439', state: 'Ready', mem: [96, 58, 12, 140] },
-  { name: 'boligmappa', records: '1,204,551', state: 'Hibernated', mem: [0, 0, 0, 0] },
+  { name: 'property-docs', records: '1,204,551', state: 'Hibernated', mem: [0, 0, 0, 0] },
   { name: 'pokedex', records: '801', state: 'Rebuilding', mem: [4, 3, 1, 0] },
 ];
 const MEM_PARTS = ['Index', 'Records', 'Filters', 'Vectors'];

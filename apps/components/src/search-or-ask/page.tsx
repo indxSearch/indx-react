@@ -9,8 +9,7 @@ import styles from '../search-input/page.module.css';
 /**
  * Search or ask in intrface: the offer in SearchInput's chip row (onAsk) and AskPanel, against a
  * mock server. The judge here is a few rules, not Jev: a question word or a question mark scores
- * high, three or more words middling, anything else low. Not on the published site until the
- * feature ships (Notes/search-or-ask-server.md).
+ * high, three or more words middling, anything else low.
  */
 
 

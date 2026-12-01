@@ -44,7 +44,7 @@ export default function PopoverPage() {
           <Popover
             role="menu"
             aria-label="Account"
-            trigger={<Button variant="ghost" size="micro" iconLeft={<User />} iconRight={<Chevron_down />}>anders</Button>}
+            trigger={<Button variant="ghost" size="micro" iconLeft={<User />} iconRight={<Chevron_down />}>alex</Button>}
           >
             <Button variant="ghost" size="micro" iconLeft={<User />}>Account</Button>
             <Button variant="ghost" size="micro" iconLeft={<Key />}>API keys</Button>

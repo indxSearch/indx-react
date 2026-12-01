@@ -48,7 +48,7 @@ export interface SearchLayoutProps {
 }
 
 /**
- * A search page put together from intrface's parts, or your own (26 Nov 2026, Anders' guidelines from
+ * A search page put together from intrface's parts, or your own (26 Nov 2026, the guidelines from
  * the mockup /composing-search). One component, three recipes: the same parts and search state,
  * arranged for where the search lives. Each recipe also sets how filter panels and result rows are
  * drawn on its ground (FilterPanelBase's `--filter-panel-*`, SearchResult's `--result-row-*`):

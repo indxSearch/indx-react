@@ -72,7 +72,7 @@ const renderResult = (item: any, { select }: SearchResultMeta) => (
 export default function App() {
   return (
     <SearchClient
-      team="indx-intern"
+      team="my-team"
       dataset="pokedex"
       fields={fields}
       filters={filters}
