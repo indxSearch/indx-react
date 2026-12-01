@@ -32,7 +32,9 @@ export default defineConfig({
         // and the components in Indx's own look; the main entry's are the neutral ones.
         parts: 'src/parts/index.ts', indx: 'src/indx/index.ts' },
       formats: ['es', 'cjs'],
-      fileName: (format, name) => `${name}.${format}.js`,
+      // .mjs and .cjs, so Node reads each as what it is without a "type" in package.json (a server
+      // rendering with /core warned on the .es.js it could not place).
+      fileName: (format, name) => `${name}.${format === 'es' ? 'mjs' : 'cjs'}`,
     },
     rollupOptions: {
       output: {

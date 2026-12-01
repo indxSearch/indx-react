@@ -35,3 +35,16 @@ cp .env.example .env.local
 npm install
 npm run dev
 ```
+
+## A local server's certificate
+
+An Indx server on your own machine answers on `https://localhost:5001` with the .NET development
+certificate. Your browser trusts it once `dotnet dev-certs https --trust` has run, but Node does not
+read that trust, so the Next.js example's server-side search fails with a certificate error. For local
+development only:
+
+```bash
+NODE_TLS_REJECT_UNAUTHORIZED=0 npm run dev
+```
+
+The Vite example searches from the browser alone and needs nothing extra.
