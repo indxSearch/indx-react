@@ -3,6 +3,9 @@
 // same components, the same props and behaviour, as Indx draws them on indx.co and in its console.
 // Every component that is drawn neutral in the main entry, here in Indx's look (27 Nov 2026).
 import '@indxsearch/systm/styles.css';
+// The provider and the hooks, as the main entry has them (1 Dec 2026): a page switches look by changing
+// the one import path, '@indxsearch/intrface' to '@indxsearch/intrface/indx'.
+export * from '../react';
 export { ValueFilterPanel } from '../components/ValueFilterPanel';
 export type { ValueFilterPanelProps } from '../hooks/useFacetList';
 export { SortByPanel } from '../components/SortByPanel';
