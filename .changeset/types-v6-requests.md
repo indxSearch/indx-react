@@ -2,7 +2,7 @@
 "@indxsearch/types": major
 ---
 
-The rest of the 6.0 server's requests and answers: `InFilterProxy`, `PositionFilterProxy`,
+The rest of Indx 2.0's requests and answers: `InFilterProxy`, `PositionFilterProxy`,
 `FilterExpressionProxy` with `FilterExpressionResultProxy` and `FilterExpressionErrorDetail`, the
 saved `BoostRule` and `BuryRule` (`RuleCondition`), a dataset's `DatasetQueryParameters` and
 `QueryParametersResponse`, and field profiles (`FieldProfile`, `FieldProfileView`,

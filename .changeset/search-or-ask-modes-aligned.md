@@ -2,7 +2,7 @@
 "@indxsearch/intrface": major
 ---
 
-Search or ask follows each of its five modes as the 6.0 server defines them.
+Search or ask follows each of its five modes as Indx 2.0 defines them.
 
 - The list under an offer is never cut. With the server's "strong matches only" gone, the cut emptied the list under most questions. `cutResults`, `cutRule`, `visibleResults`, `DEFAULT_CUT`, `CutRule` and `SCORE_SCALE` are removed.
 - `SearchResults` dims the list, with a line above it, when the judge reads what is asked about as not in the results (`found` below `thresholds.found`). The hook's state has `found` and `notFound`; `notFoundLabel` words the line.
