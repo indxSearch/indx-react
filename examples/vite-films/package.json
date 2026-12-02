@@ -10,7 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@indxsearch/intrface": "^4.0.0",
+    "@indxsearch/intrface": "^4.0.1",
     "react": "^19.2.1",
     "react-dom": "^19.2.1"
   },

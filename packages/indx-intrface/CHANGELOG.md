@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.1
+
+### Patch Changes
+
+- 3bb8ab4: intrface works beside newer versions of UI SDK. It asked for exactly 0.1.0-beta.17, so a project with a later beta could not install it; it now takes any 0.1 version from beta.17 on, and is tested with beta.23.
+- 21b9895: A filter panel with `valuesOnDemand` on a field that is not Facetable no longer asks the server for the field's values. Each search used to add a request the server refused with a 400.
+
 ## 4.0.0
 
 ### Major Changes

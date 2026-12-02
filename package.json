@@ -35,5 +35,10 @@
   },
   "dependencies": {
     "@indxsearch/pixl": "^1.6.0"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "fsevents": false,
+    "msw": false
   }
 }
