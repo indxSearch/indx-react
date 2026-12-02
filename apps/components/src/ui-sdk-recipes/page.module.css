@@ -1,0 +1,13 @@
+.main { padding: 2rem; max-width: var(--maxWidth); margin: 0 auto; min-width: 0; }
+.section { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 3rem; min-width: 0; }
+.title { font: var(--indx-text-2xl); margin: 0; }
+.heading { font: var(--indx-text-lg); margin: 0; }
+.desc { font: var(--indx-text-base); color: var(--lv5); margin: 0; max-width: 80ch; }
+.desc code { font-family: var(--indx-font-mono); background: var(--lv2); padding: 1px 5px; border-radius: 2px; }
+.demo { display: flex; flex-direction: column; align-items: stretch; gap: 1rem; padding: 1.5rem; border: 1px solid var(--lv3); border-radius: var(--indx-radius); background: var(--lv0); max-width: 560px; }
+.demo > button { align-self: flex-start; }
+.found { display: flex; flex-direction: column; gap: 4px; font: var(--indx-text-sm); }
+.count { font: var(--indx-text-xs); color: var(--lv5); margin: 0; }
+.code { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.code pre { box-sizing: border-box; width: 100%; max-height: 420px; margin: 0; padding: 12px; overflow: auto; background: var(--lv1); border-radius: var(--indx-radius); font: 12px/1.6 var(--indx-font-mono); }
+@media (max-width: 800px) { .main { padding: 1rem; } }

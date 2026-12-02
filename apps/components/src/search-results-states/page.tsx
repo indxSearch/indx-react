@@ -107,7 +107,7 @@ export default function SearchResultsStatesPage() {
               <div className={styles.labelWhen}>{r.when}</div>
             </div>
             <div className={styles.cell}>
-              <SearchResults fields={['name']} resultsPerPage={3}>{(item) => <div>{String(item.name ?? '')}</div>}</SearchResults>
+              <SearchResults fields={['name']} resultsPerPage={3}>{(item) => <div>{String((item as { name?: string }).name ?? '')}</div>}</SearchResults>
             </div>
           </MockSearchProvider>
         ))}

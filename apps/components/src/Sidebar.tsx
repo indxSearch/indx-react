@@ -125,6 +125,12 @@ export const navGroups: NavGroup[] = [
       { label: 'AI picks', path: '/ai-picks' },
     ],
   },
+  {
+    title: 'Build with UI SDK',
+    items: [
+      { label: 'Recipes', path: '/ui-sdk-recipes' },
+    ],
+  },
 ];
 
 interface SidebarProps {

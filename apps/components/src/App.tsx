@@ -48,6 +48,7 @@ import RangeFilterPanelPage from './range-filter-panel/page';
 import BucketFilterPanelPage from './bucket-filter-panel/page';
 import HistogramFilterPanelPage from './histogram-filter-panel/page';
 import NearFilterPanelPage from './near-filter-panel/page';
+import UiSdkRecipesPage from './ui-sdk-recipes/page';
 import SearchSectionsPage from './search-sections/page';
 import HierarchicalFilterPanelPage from './hierarchical-filter-panel/page';
 import BreadcrumbPage from './breadcrumb/page';
@@ -151,6 +152,7 @@ export default function App() {
         <Route path="/histogram-filter-panel" element={<HistogramFilterPanelPage />} />
         <Route path="/near-filter-panel" element={<NearFilterPanelPage />} />
         <Route path="/search-sections" element={<SearchSectionsPage />} />
+        <Route path="/ui-sdk-recipes" element={<UiSdkRecipesPage />} />
         <Route path="/hierarchical-filter-panel" element={<HierarchicalFilterPanelPage />} />
         <Route path="/breadcrumb" element={<BreadcrumbPage />} />
         <Route path="/pagination" element={<PaginationPage />} />
