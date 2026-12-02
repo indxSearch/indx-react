@@ -53,8 +53,8 @@
   "peerDependencies": {
     "@indxsearch/pixl": "^1.5.1",
     "@indxsearch/systm": "^3.0.0",
-    "@ui-sdk/core": "0.1.0-beta.17",
-    "@ui-sdk/react": "0.1.0-beta.17",
+    "@ui-sdk/core": "^0.1.0-beta.17",
+    "@ui-sdk/react": "^0.1.0-beta.17",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -80,8 +80,8 @@
     "@testing-library/react": "^16.3.2",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@ui-sdk/core": "0.1.0-beta.17",
-    "@ui-sdk/react": "0.1.0-beta.17",
+    "@ui-sdk/core": "0.1.0-beta.23",
+    "@ui-sdk/react": "0.1.0-beta.23",
     "@vitejs/plugin-react": "^6.0.2",
     "esbuild-css-modules-plugin": "^3.1.4",
     "jsdom": "^29.1.1",

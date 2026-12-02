@@ -908,11 +908,8 @@ the current tick is over, so changes made together are all in it.
 *Experimental.* AI agents are starting to search and shop on sites: a site's own assistant, or the
 visitor's agent in the browser. `@indxsearch/intrface/agent` makes your search page one they can
 read and operate as data rather than by clicking through screenshots. It is built on
-[UI SDK](https://ui-sdk.dev/)'s agent bridge, which is in beta, so install it beside intrface:
-
-```bash
-npm install @ui-sdk/core@0.1.0-beta.17 @ui-sdk/react@0.1.0-beta.17
-```
+[UI SDK](https://ui-sdk.dev/)'s agent bridge, which is in beta. npm installs UI SDK with intrface; a
+project that has it already keeps its own version, 0.1.0-beta.17 or a later 0.1.
 
 Wrap the page in `SearchAgent`, and each part you want agents to see in its `Agent…` wrapper. The
 parts keep their look; an agent sees each by its label, with its value, its items and what it may
