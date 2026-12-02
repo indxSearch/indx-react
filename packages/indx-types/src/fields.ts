@@ -15,7 +15,7 @@ export interface FieldProxy {
   filterable?: boolean | null;
   facetable?: boolean | null;
   sortable?: boolean | null;
-  /** Matched inside its words (true) or by whole words only (false, the default). */
+  /** Matched by pattern too, inside words and across the space between them (true), or by whole words only (false, the default). */
   patternMatching?: boolean | null;
   /** With pattern matching on: the index sizes, e.g. [3] or [2, 3]. */
   indexSizes?: number[] | null;
