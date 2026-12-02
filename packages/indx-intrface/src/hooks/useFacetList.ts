@@ -149,14 +149,16 @@ export function useFacetList({
   // On demand: the commonest `limit` in the visitor's search, asked again with each search's answer.
   const [top, setTop] = useState<[string, number][] | null>(null);
   const askedTop = useRef(0);
+  // A field that is not Facetable is the panel's 'misconfigured': the server would refuse each request.
+  const isFacetable = facetableFields?.includes(field) ?? false;
   useEffect(() => {
-    if (!onDemand || isFetchingInitial) return;
+    if (!onDemand || isFetchingInitial || !isFacetable) return;
     if (limit <= 0) { setTop([]); return; }
     const id = ++askedTop.current;
     searchFacetValuesInSearch!(field, '', Math.min(limit, 100))
       .then(served => { if (id === askedTop.current) setTop(served ? served.values.map(v => [v.value, v.count] as [string, number]) : []); })
       .catch(() => { if (id === askedTop.current) setTop([]); });
-  }, [onDemand, isFetchingInitial, field, limit, facets, filters, query, searchFacetValuesInSearch]);
+  }, [onDemand, isFetchingInitial, isFacetable, field, limit, facets, filters, query, searchFacetValuesInSearch]);
 
   // The panel's own search field: the server matches with Indx's matching among the values this panel
   // holds for the current search, and the panel shows its own counts; where the context has no facet

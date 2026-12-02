@@ -108,6 +108,15 @@ describe.each(RECIPES)('%s recipe', (_recipe, ValueFilterPanel) => {
       expect(screen.queryByLabelText('Tom Hanks')).toBeNull();
       expect(lookups.some(l => l.text === '')).toBe(false);
     });
+
+    it('asks for nothing while the field is not Facetable: the server would refuse each request', async () => {
+      serve();
+      server.use(http.get('http://localhost/api/teams/team/datasets/test/fields/facetable', () => HttpResponse.json(['genre'])));
+      renderPanel({ field: 'actors', valuesOnDemand: true, limit: 2 });
+      await waitFor(() => expect(searches.length).toBeGreaterThan(0));
+      await new Promise(r => setTimeout(r, 100));
+      expect(lookups).toEqual([]);
+    });
   });
 
   describe('nothing listed before typing', () => {
