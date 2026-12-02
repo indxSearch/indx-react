@@ -27,8 +27,8 @@ const FILMS: Film[] = ([
   ['Groundhog Day', 1993, 'Comedy', 'USA', ['Bill Murray', 'Andie MacDowell']],
   ['Lost in Translation', 2003, 'Drama', 'USA', ['Bill Murray', 'Scarlett Johansson']],
   ['The Big Lebowski', 1998, 'Comedy', 'USA', ['Jeff Bridges', 'John Goodman', 'Steve Buscemi']],
-  ['The Worst Person in the World', 2021, 'Drama', 'Norway', ['Renate Reinsve', 'Anders Danielsen Lie']],
-  ['Oslo, August 31st', 2011, 'Drama', 'Norway', ['Anders Danielsen Lie']],
+  ['The Worst Person in the World', 2021, 'Drama', 'Norway', ['Renate Reinsve', 'Herbert Nordrum']],
+  ['Elling', 2001, 'Comedy', 'Norway', ['Per Christian Ellefsen', 'Sven Nordin']],
   ['Headhunters', 2011, 'Thriller', 'Norway', ['Aksel Hennie', 'Nikolaj Coster-Waldau']],
 ] as [string, number, string, string, string[]][]).map(([title, year, genre, country, cast]) => ({ title, year, genre, country, cast }));
 
