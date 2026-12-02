@@ -53,6 +53,7 @@ export function CommandSearch<T>({ label = 'Search', titleField, describe, onOpe
         >
           <CommandInput className={styles.paletteInput} aria-label={label} placeholder={`${label}…`} />
           <CommandEmpty className={styles.note}>Nothing found.</CommandEmpty>
+          {state.isFallback && results.length > 0 && <p className={styles.note}>Nothing has all the words. The closest:</p>}
           <CommandList className={styles.list} aria-label="Results">
             {results.map(result => (
               <CommandItem key={result.documentKey} value={String(result.position)} className={styles.item}>

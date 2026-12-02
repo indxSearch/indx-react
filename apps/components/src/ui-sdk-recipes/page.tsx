@@ -64,7 +64,8 @@ export default function UiSdkRecipesPage() {
         <h1 className={styles.title}>Build with UI SDK</h1>
         <p className={styles.desc}>
           <a href="https://ui-sdk.dev" target="_blank" rel="noreferrer">UI SDK</a> comes with intrface: npm installs it beside it. Its
-          components bring the keyboard, focus and screen reader behaviour, intrface's hooks bring the search. Each recipe is one file to
+          components bring the keyboard, focus and screen reader behaviour, intrface's hooks bring the search. Start with intrface's own
+          components, and use a recipe for what they don't cover. Each recipe is one file to
           copy into your project, with one stylesheet for all of them, inside your <code>SearchProvider</code>. The films here are filtered
           on the page; with an Indx server behind it, typos are found too. UI SDK is in beta, so a later version may ask for a change.
         </p>

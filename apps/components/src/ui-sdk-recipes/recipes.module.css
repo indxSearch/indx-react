@@ -17,7 +17,7 @@
 .itemText { flex: 1; min-width: 0; }
 .itemText mark { background: none; color: inherit; font-weight: 600; }
 .quiet { font-size: 12px; opacity: 0.6; font-variant-numeric: tabular-nums; }
-.note { padding: 16px; font-size: 14px; opacity: 0.7; }
+.note { margin: 0; padding: 12px 16px; font-size: 14px; opacity: 0.7; }
 .note[hidden], .note:empty { display: none; }
 
 /* Layers */

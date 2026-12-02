@@ -6,7 +6,7 @@ import {
 import styles from './recipes.module.css';
 
 interface FacetComboboxProps {
-  /** A Filterable and Facetable field. */
+  /** A Filterable and Facetable field, with no other panel on the page: its values are not counted for one. */
   field: string;
   label: string;
   placeholder?: string;
@@ -19,6 +19,7 @@ interface FacetComboboxProps {
 export function FacetCombobox({ field, label, placeholder, match = 'all' }: FacetComboboxProps) {
   // valuesOnDemand: the values are asked for as they are needed, not counted in every search.
   const facet = useFacetList({ field, label, match, limit: 20, searchable: true, valuesOnDemand: true });
+  if (facet.status === 'misconfigured') return <p className={styles.note}>Make the field {field} {facet.missing.join(' and ')} in the dataset.</p>;
   if (facet.status !== 'list') return null;
   const { entries, selected, toggle, search } = facet;
 
